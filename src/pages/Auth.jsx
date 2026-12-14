@@ -1,12 +1,15 @@
 import React, { useState } from "react";
 import { api } from "../api";
 import { Brand, Mascot, Icon } from "../components/UI";
+import { AVATAR_CATALOG, CharacterAvatar } from "../components/Avatar";
 export default function Auth({ onAuthenticated }) {
   const [mode, setMode] = useState("register"),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [show, setShow] = useState(false),
-    [goal, setGoal] = useState(20);
+    [goal, setGoal] = useState(20),
+    [role, setRole] = useState("student"),
+    [avatarId, setAvatarId] = useState("luma-turtle");
   async function submit(e) {
     e.preventDefault();
     if (busy) return;
@@ -16,7 +19,12 @@ export default function Auth({ onAuthenticated }) {
     try {
       const r = await api(`/auth/${mode}`, {
         method: "POST",
-        body: { ...data, ...(mode === "register" ? { dailyGoal: goal } : {}) },
+        body: {
+          ...data,
+          ...(mode === "register"
+            ? { dailyGoal: goal, role, avatarId }
+            : {}),
+        },
       });
       onAuthenticated(r.user);
     } catch (e) {
@@ -82,18 +90,64 @@ export default function Auth({ onAuthenticated }) {
           </p>
           <form onSubmit={submit} key={mode}>
             {mode === "register" && (
-              <label>
-                Nama panggilan
-                <input
-                  name="name"
-                  autoComplete="nickname"
-                  placeholder="Panggil kamu siapa?"
-                  minLength={2}
-                  maxLength={40}
-                  required
-                  disabled={busy}
-                />
-              </label>
+              <>
+                <fieldset className="role-picker">
+                  <legend>Daftar sebagai</legend>
+                  <div className="role-grid">
+                    {[
+                      ["student", "Murid", "Belajar, kuis & tanya guru"],
+                      ["teacher", "Guru", "Kelola kuis & jawab murid"],
+                    ].map(([val, label, sub]) => (
+                      <button
+                        key={val}
+                        type="button"
+                        className={role === val ? "role-card selected" : "role-card"}
+                        aria-pressed={role === val}
+                        disabled={busy}
+                        onClick={() => setRole(val)}
+                      >
+                        <strong>{label}</strong>
+                        <span>{sub}</span>
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+                <label>
+                  Nama panggilan
+                  <input
+                    name="name"
+                    autoComplete="nickname"
+                    placeholder="Panggil kamu siapa?"
+                    minLength={2}
+                    maxLength={40}
+                    required
+                    disabled={busy}
+                  />
+                </label>
+                <fieldset className="avatar-picker compact">
+                  <legend>Pilih karakter avatar</legend>
+                  <div className="avatar-strip">
+                    {AVATAR_CATALOG.map((av) => (
+                      <button
+                        key={av.id}
+                        type="button"
+                        className={
+                          avatarId === av.id
+                            ? "avatar-option selected"
+                            : "avatar-option"
+                        }
+                        aria-label={`Pilih avatar ${av.name}`}
+                        aria-pressed={avatarId === av.id}
+                        disabled={busy}
+                        onClick={() => setAvatarId(av.id)}
+                        title={av.name}
+                      >
+                        <CharacterAvatar avatarId={av.id} size={42} />
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+              </>
             )}
             <label>
               Email

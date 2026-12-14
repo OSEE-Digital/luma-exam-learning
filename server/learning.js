@@ -7,6 +7,7 @@ import {
 } from "./catalog.js";
 import { gradeAnswer, publicQuestion, answerLabel } from "./grading.js";
 import { newId, safeUser, tokenDigest } from "./auth.js";
+import { enrichUser } from "./profiles.js";
 import { transact } from "./db.js";
 import { recordReview, reviewSummary } from "./review.js";
 import { defaultAudioStore } from "./audio.js";
@@ -40,7 +41,8 @@ export function installLearning({
  CREATE TABLE IF NOT EXISTS daily_activity(user_id TEXT REFERENCES users(id) ON DELETE CASCADE,day TEXT NOT NULL,xp INTEGER NOT NULL DEFAULT 0,sessions INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(user_id,day));
  CREATE TABLE IF NOT EXISTS lesson_reviews(user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,lesson_id TEXT NOT NULL,course_id TEXT NOT NULL,stage INTEGER NOT NULL CHECK(stage BETWEEN 0 AND 4),due_day TEXT NOT NULL,last_advanced_day TEXT,last_completed_day TEXT NOT NULL,last_completed_at INTEGER NOT NULL,last_mistakes INTEGER NOT NULL CHECK(last_mistakes>=0),PRIMARY KEY(user_id,lesson_id));
  CREATE INDEX IF NOT EXISTS lesson_reviews_user_course ON lesson_reviews(user_id,course_id);`);
-  const getUser = (id) => db.prepare("SELECT * FROM users WHERE id=?").get(id);
+  const getUser = (id) =>
+    enrichUser(db, db.prepare("SELECT * FROM users WHERE id=?").get(id));
   const getLesson = (id) =>
     findLesson(id) || fail(404, "Pelajaran tidak ditemukan.");
   const completed = (uid, lid) =>

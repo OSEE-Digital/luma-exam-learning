@@ -1,0 +1,1268 @@
+[
+  {
+    "id": "osee-toefl-itp",
+    "title": "TOEFL ITP Structure & Grammar",
+    "description": "Latihan kuis cepat TOEFL ITP dari dasar Structure, Error Recognition, hingga target skor 550+.",
+    "category": "TOEFL ITP",
+    "difficulty": "Campuran",
+    "color": "#2563eb",
+    "timeLimit": 25,
+    "questions": [
+      {
+        "id": "tip-b1",
+        "question": "Structure: '_______ the oldest continuously inhabited city in North America, St. Augustine was founded in 1565.'",
+        "options": [
+          "It is",
+          "Being that",
+          "Considered",
+          "That is"
+        ],
+        "correctIndex": 2,
+        "pronounce": "Considered the oldest continuously inhabited city",
+        "phonetic": "/kənˈsɪd.əd/",
+        "explanation": "This is a past participial phrase modifying the subject 'St. Augustine'. Options with a subject-verb (like 'It is') create a comma splice.",
+        "exampleSentence": "Recognized as a world heritage site, the monument attracts millions of visitors."
+      },
+      {
+        "id": "tip-b2",
+        "question": "Subject-Verb Agreement: 'Neither the manager nor the employees _______ informed about the schedule revision.'",
+        "options": [
+          "was",
+          "were",
+          "has",
+          "is"
+        ],
+        "correctIndex": 1,
+        "pronounce": "Neither the manager nor the employees were informed.",
+        "phonetic": "/wɜːr/",
+        "explanation": "With correlative conjunctions 'neither ... nor', the verb agrees with the closer subject ('employees' is plural, so 'were' is correct).",
+        "exampleSentence": "Neither the teacher nor the students were aware of the cancellation."
+      },
+      {
+        "id": "tip-b3",
+        "question": "Written Expression Error: 'The sun (A) gives off both (B) heat and (C) brightly light during (D) the daytime.' Which is incorrect?",
+        "options": [
+          "(A) gives off",
+          "(B) heat",
+          "(C) brightly",
+          "(D) the daytime"
+        ],
+        "correctIndex": 2,
+        "pronounce": "bright light",
+        "phonetic": "/braɪt laɪt/",
+        "explanation": "Before the noun 'light', an adjective is required ('bright'), not an adverb ('brightly').",
+        "exampleSentence": "The sun emits bright light and intense warmth."
+      },
+      {
+        "id": "tip-b4",
+        "question": "Structure: 'Photosynthesis is the process _______ green plants synthesize nutrients from carbon dioxide and water.'",
+        "options": [
+          "by which",
+          "which",
+          "that by",
+          "in that"
+        ],
+        "correctIndex": 0,
+        "pronounce": "by which",
+        "phonetic": "/baɪ wɪtʃ/",
+        "explanation": "'By which' introduces a relative clause describing the mechanism or instrument of the process.",
+        "exampleSentence": "This is the method by which data is encrypted."
+      },
+      {
+        "id": "tip-b5",
+        "question": "Structure: 'Not only _______ delicious meals, but she also manages the restaurant.'",
+        "options": [
+          "she cooks",
+          "does she cook",
+          "she is cooking",
+          "is she cook"
+        ],
+        "correctIndex": 1,
+        "pronounce": "does she cook",
+        "phonetic": "/dʌz ʃiː kʊk/",
+        "explanation": "When a sentence starts with 'Not only', the first clause requires subject-auxiliary inversion ('does she cook').",
+        "exampleSentence": "Not only did he win the race, but he also broke the world record."
+      },
+      {
+        "id": "tip-i1",
+        "question": "Structure: '_______ in 1876, Johns Hopkins University was modeled on the German research university.'",
+        "options": [
+          "Founded",
+          "It was founded",
+          "When was founded",
+          "Founding"
+        ],
+        "correctIndex": 0,
+        "pronounce": "Founded in 1876",
+        "phonetic": "/ˈfaʊn.dɪd/",
+        "explanation": "Past participle reduced clause modifying Johns Hopkins University. It passively received the action of being founded in 1876.",
+        "exampleSentence": "Built in the seventeenth century, the castle withstood multiple invasions."
+      },
+      {
+        "id": "tip-i2",
+        "question": "Parallel Structure: 'The coach praised the team for their endurance, determination, and _______.'",
+        "options": [
+          "they worked hard",
+          "discipline",
+          "to be disciplined",
+          "disciplining"
+        ],
+        "correctIndex": 1,
+        "pronounce": "discipline",
+        "phonetic": "/ˈdɪs.ə.plɪn/",
+        "explanation": "Parallel series of nouns: 'endurance' (noun), 'determination' (noun), and 'discipline' (noun).",
+        "exampleSentence": "The job demands patience, honesty, and punctuality."
+      },
+      {
+        "id": "tip-i3",
+        "question": "Written Expression: 'Elephants are (A) famous for their (B) intelligent, their social (C) bonds, and (D) their impressive memory.' Find error:",
+        "options": [
+          "(A) famous",
+          "(B) intelligent",
+          "(C) bonds",
+          "(D) their impressive"
+        ],
+        "correctIndex": 1,
+        "pronounce": "intelligence",
+        "phonetic": "/ɪnˈtel.ɪ.dʒəns/",
+        "explanation": "Parallelism error: 'their' must be followed by a noun ('intelligence'), not the adjective 'intelligent'.",
+        "exampleSentence": "Dolphins are known for their intelligence and playfulness."
+      },
+      {
+        "id": "tip-i4",
+        "question": "Structure: 'Rarely _______ so many species of migratory birds in a single wetland.'",
+        "options": [
+          "one sees",
+          "does one see",
+          "one does see",
+          "sees one"
+        ],
+        "correctIndex": 1,
+        "pronounce": "does one see",
+        "phonetic": "/dʌz wʌn siː/",
+        "explanation": "Negative adverb 'Rarely' at the beginning of a clause triggers inversion: auxiliary + subject + verb ('does one see').",
+        "exampleSentence": "Rarely does one find such dedication in junior developers."
+      },
+      {
+        "id": "tip-i5",
+        "question": "Comparative Structure: 'The climate of southern California is far more temperate than _______.'",
+        "options": [
+          "the Midwest",
+          "that of the Midwest",
+          "is the Midwest",
+          "the climate is"
+        ],
+        "correctIndex": 1,
+        "pronounce": "that of the Midwest",
+        "phonetic": "/ðæt əv ðə ˈmɪd.west/",
+        "explanation": "Illogical comparison rule: You cannot compare 'the climate' with a place ('the Midwest'). You must compare 'climate' with 'that of the Midwest'.",
+        "exampleSentence": "The population of Tokyo is larger than that of Paris."
+      },
+      {
+        "id": "tip-a1",
+        "question": "Structure: '_______ the ozone layer shield the Earth from ultraviolet rays, life on land would not have developed.'",
+        "options": [
+          "Did not",
+          "Had not",
+          "Should not",
+          "Were not"
+        ],
+        "correctIndex": 1,
+        "pronounce": "Had not the ozone layer shielded",
+        "phonetic": "/hæd nɒt/",
+        "explanation": "Inverted past conditional: 'Had [subject] not + past participle' replaces 'If the ozone layer had not shielded...'",
+        "exampleSentence": "Had he not arrived in time, the patient would have deteriorated."
+      },
+      {
+        "id": "tip-a2",
+        "question": "Structure: 'Only after the steam engine had been perfected _______ industrial manufacturing expand on a massive scale.'",
+        "options": [
+          "did",
+          "when",
+          "that",
+          "it was"
+        ],
+        "correctIndex": 0,
+        "pronounce": "did industrial manufacturing expand",
+        "phonetic": "/dɪd/",
+        "explanation": "'Only after [clause]' at the start requires subject-auxiliary inversion in the main clause: 'did industrial manufacturing expand'.",
+        "exampleSentence": "Only after extensive testing did the vaccine receive official authorization."
+      },
+      {
+        "id": "tip-a3",
+        "question": "Written Expression: 'Despite of (A) the severe drought (B) affecting the plains, agricultural yields (C) exceeded expectations (D) this season.' Find error:",
+        "options": [
+          "(A) Despite of",
+          "(B) affecting",
+          "(C) exceeded",
+          "(D) this season"
+        ],
+        "correctIndex": 0,
+        "pronounce": "Despite",
+        "phonetic": "/dɪˈspaɪt/",
+        "explanation": "'Despite' is a preposition and never takes 'of'. Correct form is either 'Despite the drought' or 'In spite of the drought'.",
+        "exampleSentence": "Despite the headwinds, company revenue grew 12%."
+      },
+      {
+        "id": "tip-a4",
+        "question": "Structure: 'The greater the variance in temperature, _______ the rate of physical weathering in rocks.'",
+        "options": [
+          "the fastest",
+          "the faster",
+          "more fast is",
+          "faster is"
+        ],
+        "correctIndex": 1,
+        "pronounce": "the faster the rate",
+        "phonetic": "/ðə ˈfɑːs.tər/",
+        "explanation": "Double comparative structure: 'The [comparative] ..., the [comparative] ...' -> 'The greater ..., the faster ...'",
+        "exampleSentence": "The higher you climb, the colder the air becomes."
+      },
+      {
+        "id": "tip-a5",
+        "question": "Subjunctive: 'It is imperative that every citizen _______ informed of the new public safety mandates.'",
+        "options": [
+          "is",
+          "be",
+          "was",
+          "are"
+        ],
+        "correctIndex": 1,
+        "pronounce": "be informed",
+        "phonetic": "/biː ɪnˈfɔːmd/",
+        "explanation": "Impersonal expressions of urgency ('It is imperative that ...', 'It is crucial that ...') require the base subjunctive verb ('be informed').",
+        "exampleSentence": "It is essential that everyone submit their report by Friday."
+      }
+    ]
+  },
+  {
+    "id": "osee-toefl-ibt",
+    "title": "TOEFL iBT Academic Mastery",
+    "description": "Kuis kosakata akademik, sintesis bacaan, dan struktur kalimat tingkat universitas untuk TOEFL iBT.",
+    "category": "TOEFL iBT",
+    "difficulty": "Campuran",
+    "color": "#7c3aed",
+    "timeLimit": 25,
+    "questions": [
+      {
+        "id": "tibt-b1",
+        "question": "Reading Vocabulary: In academic biology, what does 'HABITAT' mean?",
+        "options": [
+          "A regular habit or routine",
+          "The natural home or environment of an organism",
+          "A species of tropical tree",
+          "An artificial laboratory cage"
+        ],
+        "correctIndex": 1,
+        "pronounce": "habitat",
+        "phonetic": "/ˈhæb.ɪ.tæt/",
+        "explanation": "'Habitat' is the natural environment in which an animal or plant normally lives or grows.",
+        "exampleSentence": "Deforestation is destroying the natural habitat of endangered chimpanzees."
+      },
+      {
+        "id": "tibt-b2",
+        "question": "Transition Words: Which transition indicates that a professor is about to explain a CAUSE?",
+        "options": [
+          "Consequently",
+          "Due to the fact that",
+          "In contrast",
+          "Similarly"
+        ],
+        "correctIndex": 1,
+        "pronounce": "due to the fact that",
+        "phonetic": "/dʒuː tuː ðə fækt ðæt/",
+        "explanation": "'Due to the fact that' or 'Because' introduces the cause of an event, whereas 'Consequently' introduces the result.",
+        "exampleSentence": "The lake dried up due to the fact that rainfall was scarce for consecutive years."
+      },
+      {
+        "id": "tibt-b3",
+        "question": "Academic Vocabulary: What is the closest meaning of 'DEPICT' in an art history lecture?",
+        "options": [
+          "To erase completely",
+          "To represent or show in a picture or story",
+          "To sell at auction",
+          "To build with stone"
+        ],
+        "correctIndex": 1,
+        "pronounce": "depict",
+        "phonetic": "/dɪˈpɪkt/",
+        "explanation": "'Depict' means to show or represent by a drawing, painting, or other art form.",
+        "exampleSentence": "Cave paintings depict early humans hunting large mammals."
+      },
+      {
+        "id": "tibt-b4",
+        "question": "Lecture Signpost: When a professor says 'Let's shift gears for a second', what are they doing?",
+        "options": [
+          "Driving a motor vehicle",
+          "Changing to a new or related topic",
+          "Ending the lecture abruptly",
+          "Testing student comprehension"
+        ],
+        "correctIndex": 1,
+        "pronounce": "shift gears",
+        "phonetic": "/ʃɪft ɡɪəz/",
+        "explanation": "'To shift gears' is a common conversational lecture idiom meaning to change topic, approach, or perspective.",
+        "exampleSentence": "Now that we covered volcanic eruptions, let's shift gears and examine seismic waves."
+      },
+      {
+        "id": "tibt-b5",
+        "question": "Vocabulary in Context: 'The desert climate is ARID.' What does 'arid' mean?",
+        "options": [
+          "Extremely dry and barren",
+          "Cold and snowy",
+          "Tropical and humid",
+          "Mountainous"
+        ],
+        "correctIndex": 0,
+        "pronounce": "arid",
+        "phonetic": "/ˈær.ɪd/",
+        "explanation": "'Arid' means having little or no rain; too dry or barren to support vegetation.",
+        "exampleSentence": "Cacti thrive in arid environments where other vegetation withers."
+      },
+      {
+        "id": "tibt-i1",
+        "question": "Sentence Simplification: Which sentence best expresses the essential information in: 'Although early astronomers lacked precision instruments, their mathematical calculations regarding planetary orbits were remarkably accurate.'",
+        "options": [
+          "Early astronomers had primitive tools, but their orbit calculations were astonishingly precise.",
+          "Early astronomers failed to calculate orbits because they had no instruments.",
+          "Mathematical calculations replaced the need for precision instruments.",
+          "Planetary orbits were easy to calculate even without mathematical formulas."
+        ],
+        "correctIndex": 0,
+        "pronounce": "remarkably accurate",
+        "phonetic": "/rɪˈmɑː.kə.bli ˈæk.jə.rət/",
+        "explanation": "Option A preserves the two essential contrasting clauses: crude tools vs. highly precise calculations.",
+        "exampleSentence": "Despite limited resources, early scholars made profound breakthroughs in geometry."
+      },
+      {
+        "id": "tibt-i2",
+        "question": "Rhetorical Purpose: Why does the author mention 'the honeybee dance' in an animal communication passage?",
+        "options": [
+          "To prove that insects enjoy rhythmic music",
+          "To provide a concrete example of complex symbolic communication in non-human species",
+          "To describe the physical anatomy of beehives",
+          "To criticize human spoken language"
+        ],
+        "correctIndex": 1,
+        "pronounce": "symbolic communication",
+        "phonetic": "/sɪmˈbɒl.ɪk/",
+        "explanation": "In TOEFL iBT reading, specific examples (like the honeybee waggle dance) are almost always cited to support a broader thematic claim (symbolic communication).",
+        "exampleSentence": "The author mentions the waggle dance to illustrate how bees convey distant food coordinates."
+      },
+      {
+        "id": "tibt-i3",
+        "question": "Vocabulary in Context: 'The hypothesis seemed PLAUSIBLE based on preliminary findings.' 'Plausible' is closest in meaning to:",
+        "options": [
+          "Credible and believable",
+          "Completely impossible",
+          "Unproven and false",
+          "Outdated"
+        ],
+        "correctIndex": 0,
+        "pronounce": "plausible",
+        "phonetic": "/ˈplɔː.zə.bəl/",
+        "explanation": "'Plausible' means having an appearance of truth or reason; seemingly worthy of acceptance.",
+        "exampleSentence": "The detective proposed a plausible explanation for how the suspect entered the building."
+      },
+      {
+        "id": "tibt-i4",
+        "question": "Negative Factual: In a passage about Roman architecture, which of the following is NOT mentioned as a benefit of concrete?",
+        "options": [
+          "It could be molded into arches and domes",
+          "It dried even underwater",
+          "It was substantially lighter than pure titanium",
+          "It was cheaper than carving solid marble"
+        ],
+        "correctIndex": 2,
+        "pronounce": "titanium",
+        "phonetic": "/taɪˈteɪ.ni.əm/",
+        "explanation": "Titanium was unknown to ancient Rome. Roman volcanic pozzolana concrete was prized for hydraulic underwater curing and fluid casting.",
+        "exampleSentence": "Roman engineers revolutionized civil architecture by developing hydraulic concrete."
+      },
+      {
+        "id": "tibt-i5",
+        "question": "Inference: 'Unlike terrestrial plants that absorb carbon through stomata, submerged aquatic vegetation relies on diffusion across the thin cuticle.' What can be inferred?",
+        "options": [
+          "Submerged plants do not require carbon for photosynthesis.",
+          "Aquatic plants have anatomical adaptations distinct from land-based plants to acquire carbon.",
+          "Terrestrial plants are more ancient than aquatic plants.",
+          "Diffusion is impossible in freshwater environments."
+        ],
+        "correctIndex": 1,
+        "pronounce": "diffusion across cuticle",
+        "phonetic": "/dɪˈfjuː.ʒən/",
+        "explanation": "The explicit contrast ('Unlike terrestrial...') establishes that aquatic plants evolved distinct anatomical mechanisms for carbon intake.",
+        "exampleSentence": "Organisms adapt their respiratory structures to the specific medium they inhabit."
+      },
+      {
+        "id": "tibt-a1",
+        "question": "Academic Vocabulary: What is the closest synonym for 'TENTATIVE' in 'The research team reached a tentative conclusion'?",
+        "options": [
+          "Definitive",
+          "Provisional",
+          "Irreversible",
+          "Dogmatic"
+        ],
+        "correctIndex": 1,
+        "pronounce": "tentative",
+        "phonetic": "/ˈten.tə.tɪv/",
+        "explanation": "'Tentative' means not certain or fixed; provisional subject to further experimental verification.",
+        "exampleSentence": "The geologists made a tentative estimate regarding the fault line's active slip rate."
+      },
+      {
+        "id": "tibt-a2",
+        "question": "Vocabulary in Context: 'The volcanic eruption caused a PERVASIVE layer of ash across three continents.' 'Pervasive' means:",
+        "options": [
+          "Isolated and small",
+          "Spreading widely throughout an area",
+          "Temporary and harmless",
+          "Beneficial to farming"
+        ],
+        "correctIndex": 1,
+        "pronounce": "pervasive",
+        "phonetic": "/pəˈveɪ.sɪv/",
+        "explanation": "'Pervasive' describes an influence, smell, or physical presence that spreads widely through every part of an area.",
+        "exampleSentence": "Digital technology has a pervasive influence on contemporary childhood development."
+      },
+      {
+        "id": "tibt-a3",
+        "question": "Integrated Writing Synthesis: In TOEFL iBT, when the lecture casts doubt on the reading passage, what is the best reporting phrase?",
+        "options": [
+          "The professor agrees wholeheartedly with the text.",
+          "The lecturer refutes the claims in the reading by providing counter-evidence.",
+          "Both sources tell the same narrative without differences.",
+          "The speaker repeats the points from the passage verbatim."
+        ],
+        "correctIndex": 1,
+        "pronounce": "refutes the claims",
+        "phonetic": "/rɪˈfjuːts ðə kleɪmz/",
+        "explanation": "In Integrated Writing, professors typically challenge or refute the reading passage's assertions with fresh empirical rebuttals.",
+        "exampleSentence": "The professor refutes the asteroid theory by pointing out iridium discrepancies."
+      },
+      {
+        "id": "tibt-a4",
+        "question": "Which term describes a biological relationship where one organism benefits while the other is neither helped nor harmed?",
+        "options": [
+          "Parasitism",
+          "Mutualism",
+          "Commensalism",
+          "Predation"
+        ],
+        "correctIndex": 2,
+        "pronounce": "commensalism",
+        "phonetic": "/kəˈmen.səl.ɪ.zəm/",
+        "explanation": "Commensalism: (+ / 0). Mutualism is (+ / +); Parasitism is (+ / -). Essential vocabulary for TOEFL biology passages.",
+        "exampleSentence": "Barnacles attaching to a whale's skin represent a classic example of commensalism."
+      },
+      {
+        "id": "tibt-a5",
+        "question": "Rhetorical Function: In an economic passage discussing the Industrial Revolution, an author mentions 'child labor legislation'. This likely serves to:",
+        "options": [
+          "Demonstrate the societal and humanitarian reforms triggered by rapid industrialization",
+          "Prove that factories were universally loved by the public",
+          "Explain how textile machinery was engineered",
+          "Show that children were more efficient workers than adults"
+        ],
+        "correctIndex": 0,
+        "pronounce": "humanitarian reforms",
+        "phonetic": "/hjuːˌmæn.ɪˈteə.ri.ən/",
+        "explanation": "Legislative acts illustrate societal backlash and subsequent institutional corrections following unchecked industrial exploitation.",
+        "exampleSentence": "The passage introduces labor laws to highlight institutional responses to workplace abuses."
+      }
+    ]
+  },
+  {
+    "id": "osee-ielts-mastery",
+    "title": "IELTS Band 4.5–8.5 Builder",
+    "description": "Kuis komprehensif IELTS mencakup kosakata akademik, kolokasi, dan grammar tingkat lanjut.",
+    "category": "IELTS",
+    "difficulty": "Campuran",
+    "color": "#059669",
+    "timeLimit": 25,
+    "questions": [
+      {
+        "id": "ib-1",
+        "question": "In IELTS Writing Task 1, which word is the best formal synonym for 'SHOWS' in 'The graph shows the number of tourists'?",
+        "options": [
+          "illustrates",
+          "looks like",
+          "draws",
+          "talks about"
+        ],
+        "correctIndex": 0,
+        "pronounce": "illustrates",
+        "phonetic": "/ˈɪl.ə.streɪts/",
+        "explanation": "In academic IELTS Task 1, replace informal words like 'shows' with formal reporting verbs such as 'illustrates', 'depicts', or 'displays'.",
+        "exampleSentence": "The line graph illustrates fluctuations in global temperature between 1990 and 2020."
+      },
+      {
+        "id": "ib-2",
+        "question": "Choose the correct linking word: 'Public transportation is affordable; _______, it helps reduce air pollution.'",
+        "options": [
+          "moreover",
+          "but",
+          "although",
+          "whereas"
+        ],
+        "correctIndex": 0,
+        "pronounce": "moreover",
+        "phonetic": "/mɔːrˈoʊ.vər/",
+        "explanation": "'Moreover' is an academic transition used to add a supporting or reinforcing argument.",
+        "exampleSentence": "Cycling is cost-effective; moreover, it promotes physical fitness."
+      },
+      {
+        "id": "ib-3",
+        "question": "What is the opposite of 'SIGNIFICANT' in IELTS data analysis?",
+        "options": [
+          "Substantial",
+          "Negligible",
+          "Considerable",
+          "Noticeable"
+        ],
+        "correctIndex": 1,
+        "pronounce": "negligible",
+        "phonetic": "/ˈneɡ.lɪ.dʒə.bəl/",
+        "explanation": "'Significant' means important and large in quantity. 'Negligible' means so small that it is unimportant (opposite).",
+        "exampleSentence": "The difference in test scores between the two groups was negligible."
+      },
+      {
+        "id": "ib-4",
+        "question": "Fill in the blank: 'There was a _______ increase in online sales during December.'",
+        "options": [
+          "dramatically",
+          "dramatic",
+          "drama",
+          "dramatize"
+        ],
+        "correctIndex": 1,
+        "pronounce": "dramatic increase",
+        "phonetic": "/drəˈmæt.ɪk/",
+        "explanation": "Before a noun ('increase'), you must use an adjective ('dramatic'), not an adverb ('dramatically').",
+        "exampleSentence": "Retailers witnessed a dramatic increase in digital orders."
+      },
+      {
+        "id": "ib-5",
+        "question": "In IELTS Speaking, what does 'IN A NUTSHELL' mean?",
+        "options": [
+          "To crack an egg",
+          "In summary / in brief",
+          "Speaking quietly",
+          "In the countryside"
+        ],
+        "correctIndex": 1,
+        "pronounce": "in a nutshell",
+        "phonetic": "/ɪn ə ˈnʌt.ʃel/",
+        "explanation": "'In a nutshell' is a natural idiomatic phrase meaning in a few words, or briefly stated.",
+        "exampleSentence": "In a nutshell, sustainable energy is the key to combating climate change."
+      },
+      {
+        "id": "ii-1",
+        "question": "In IELTS Task 1, which phrase correctly describes a plateau in data?",
+        "options": [
+          "remained relatively stable",
+          "dropped upward steadily",
+          "fluctuated wildly to zero",
+          "skyrocketed downward"
+        ],
+        "correctIndex": 0,
+        "pronounce": "remained relatively stable",
+        "phonetic": "/rɪˈmeɪnd ˈrel.ə.tɪv.li ˈsteɪ.bəl/",
+        "explanation": "'Remained relatively stable' or 'levelled off' accurately describes data that shows little to no significant change over a period.",
+        "exampleSentence": "Car ownership remained relatively stable between 2005 and 2012."
+      },
+      {
+        "id": "ii-2",
+        "question": "Which cohesive device expresses direct contrast between two clauses?",
+        "options": [
+          "Consequently",
+          "Whereas",
+          "Furthermore",
+          "Likewise"
+        ],
+        "correctIndex": 1,
+        "pronounce": "whereas",
+        "phonetic": "/weərˈæz/",
+        "explanation": "'Whereas' connects two contrasting clauses within a single complex sentence, boosting grammatical range (Band 6.5+).",
+        "exampleSentence": "Men predominantly preferred action movies, whereas women opted for documentaries."
+      },
+      {
+        "id": "ii-3",
+        "question": "Choose the noun form: 'The government needs to _______ renewable energy technologies.'",
+        "options": [
+          "subsidize",
+          "subsidy",
+          "subsidization",
+          "subsidizing"
+        ],
+        "correctIndex": 0,
+        "pronounce": "subsidize",
+        "phonetic": "/ˈsʌb.sɪ.daɪz/",
+        "explanation": "Following modal 'needs to', you require the base verb 'subsidize' (to support financially).",
+        "exampleSentence": "Many nations subsidize solar panel installations to encourage green adoption."
+      },
+      {
+        "id": "ii-4",
+        "question": "What is a sophisticated synonym for 'POLLUTION' in academic writing?",
+        "options": [
+          "Contamination",
+          "Garbage",
+          "Dirtiness",
+          "Smell"
+        ],
+        "correctIndex": 0,
+        "pronounce": "contamination",
+        "phonetic": "/kənˌtæm.ɪˈneɪ.ʃən/",
+        "explanation": "'Contamination' of water/air is an academic term that elevates your Lexical Resource criterion.",
+        "exampleSentence": "Agricultural runoff has caused severe contamination of local waterways."
+      },
+      {
+        "id": "ii-5",
+        "question": "Select the sentence with correct hedging language (essential for IELTS Task 2 academic tone):",
+        "options": [
+          "Technology always destroys human communication completely.",
+          "It is universally proven that phones cause mental illness.",
+          "Evidence suggests that excessive screen time may adversely affect cognitive focus.",
+          "Nobody can deny that internet is bad."
+        ],
+        "correctIndex": 2,
+        "pronounce": "Evidence suggests that excessive screen time may adversely affect focus.",
+        "phonetic": "/ˈev.ɪ.dəns səˈdʒests/",
+        "explanation": "Academic hedging ('Evidence suggests', 'may adversely affect') avoids sweeping, unprovable claims and demonstrates critical maturity.",
+        "exampleSentence": "Studies suggest that remote work may improve employee retention."
+      },
+      {
+        "id": "ia-1",
+        "question": "Which adjective means 'having harmful effects that spread gradually and subtly'?",
+        "options": [
+          "Insidious",
+          "Ephemeral",
+          "Meticulous",
+          "Benevolent"
+        ],
+        "correctIndex": 0,
+        "pronounce": "insidious",
+        "phonetic": "/ɪnˈsɪd.i.əs/",
+        "explanation": "'Insidious' describes something proceeding in a gradual, subtle way, but with harmful consequences (e.g. insidious effects of misinformation).",
+        "exampleSentence": "The insidious spread of counterfeit goods poses a major threat to genuine inventors."
+      },
+      {
+        "id": "ia-2",
+        "question": "Choose the correct collocation: 'The new environmental regulations were introduced to _______ the negative impacts of deforestation.'",
+        "options": [
+          "curtail",
+          "mitigate",
+          "dilute",
+          "abolish"
+        ],
+        "correctIndex": 1,
+        "pronounce": "mitigate",
+        "phonetic": "/ˈmɪt.ɪ.ɡeɪt/",
+        "explanation": "'Mitigate impact/effects/risk' is a high-level academic collocation heavily rewarded in IELTS Band 8+ Lexical Resource.",
+        "exampleSentence": "Aggressive afforestation policies helped mitigate soil erosion along coastal banks."
+      },
+      {
+        "id": "ia-3",
+        "question": "Identify the advanced grammatical structure: 'Had the government intervened sooner, the crisis _______ prevented.'",
+        "options": [
+          "would be",
+          "could have been",
+          "will have been",
+          "might be"
+        ],
+        "correctIndex": 1,
+        "pronounce": "could have been",
+        "phonetic": "/kʊd hæv biːn/",
+        "explanation": "Inverted Third Conditional without 'if': 'Had + subject + past participle ... would/could have been + past participle'. Demonstrates Band 9 grammatical mastery.",
+        "exampleSentence": "Had the authorities recognized the early symptoms, the outbreak could have been contained."
+      },
+      {
+        "id": "ia-4",
+        "question": "What does 'EXACERBATE' mean in academic discourse?",
+        "options": [
+          "To improve substantially",
+          "To make a bad situation or disease worse",
+          "To explain with diagrams",
+          "To terminate immediately"
+        ],
+        "correctIndex": 1,
+        "pronounce": "exacerbate",
+        "phonetic": "/ɪɡˈzæs.ə.beɪt/",
+        "explanation": "'Exacerbate' means to make a problem, bad situation, or negative feeling worse (e.g. exacerbate climate change).",
+        "exampleSentence": "Inflationary pressures have exacerbated poverty across lower-income demographics."
+      },
+      {
+        "id": "ia-5",
+        "question": "Which word best completes the sentence: 'The candidate’s argument lacked empirical evidence and was deemed largely _______.'",
+        "options": [
+          "spurious",
+          "lucid",
+          "indispensable",
+          "pragmatic"
+        ],
+        "correctIndex": 0,
+        "pronounce": "spurious",
+        "phonetic": "/ˈspjʊə.ri.əs/",
+        "explanation": "'Spurious' means not being what it purports to be; false, ungrounded, or fake.",
+        "exampleSentence": "The researcher dismissed the claims as spurious after inspecting the flawed data."
+      }
+    ]
+  },
+  {
+    "id": "osee-cefr-placement",
+    "title": "Diagnostic CEFR Placement (A1–C1)",
+    "description": "Ukur level Bahasa Inggris dari A1 sampai C1 lewat 10 soal diagnostik singkat.",
+    "category": "Diagnostic",
+    "difficulty": "Semua Level",
+    "color": "#ea580c",
+    "timeLimit": 25,
+    "questions": [
+      {
+        "id": "diag-1",
+        "question": "[Level A1] Choose the correct sentence to complete: 'Sarah _______ a doctor at the city hospital.'",
+        "options": [
+          "is",
+          "are",
+          "be",
+          "am"
+        ],
+        "correctIndex": 0,
+        "pronounce": "Sarah is a doctor at the city hospital.",
+        "phonetic": "/sɪm.pəl ˈprez.ənt/",
+        "explanation": "Level A1 Grammar: With third-person singular subjects ('Sarah' / 'she'), the present tense of the verb 'to be' is 'is'.",
+        "exampleSentence": "Sarah is a doctor and her brother is an engineer."
+      },
+      {
+        "id": "diag-2",
+        "question": "[Level A2] 'Yesterday, we _______ to the new shopping mall downtown.'",
+        "options": [
+          "go",
+          "goed",
+          "went",
+          "have gone"
+        ],
+        "correctIndex": 2,
+        "pronounce": "Yesterday, we went to the new shopping mall downtown.",
+        "phonetic": "/went/",
+        "explanation": "Level A2 Grammar: 'Yesterday' indicates a completed past time, requiring the Past Simple form of 'go', which is irregular: 'went'.",
+        "exampleSentence": "We went to the beach last summer."
+      },
+      {
+        "id": "diag-3",
+        "question": "[Level B1] 'I can't find my keys! I think I _______ them in the cafeteria.'",
+        "options": [
+          "lose",
+          "have lost",
+          "was losing",
+          "am lost"
+        ],
+        "correctIndex": 1,
+        "pronounce": "I think I have lost them in the cafeteria.",
+        "phonetic": "/hæv lɒst/",
+        "explanation": "Level B1 Grammar: Present Perfect ('have lost') connects a past action to a present result (they are currently missing).",
+        "exampleSentence": "I have lost my wallet, so I cannot buy tickets right now."
+      },
+      {
+        "id": "diag-4",
+        "question": "[Level B1] 'If the weather _______ nice tomorrow, we will go for a hike in the mountains.'",
+        "options": [
+          "will be",
+          "is",
+          "was",
+          "would be"
+        ],
+        "correctIndex": 1,
+        "pronounce": "If the weather is nice tomorrow, we will go for a hike.",
+        "phonetic": "/ɪf ðə ˈweð.ər ɪz naɪs/",
+        "explanation": "Level B1 Grammar: In First Conditional clauses (real future possibility), the 'if' clause takes Present Simple ('is'), not 'will'.",
+        "exampleSentence": "If you study hard, you will pass the exam."
+      },
+      {
+        "id": "diag-5",
+        "question": "[Level B2] 'The new bridge _______ by the end of next year.'",
+        "options": [
+          "will complete",
+          "is completing",
+          "will have been completed",
+          "has completed"
+        ],
+        "correctIndex": 2,
+        "pronounce": "The new bridge will have been completed by the end of next year.",
+        "phonetic": "/wɪl hæv biːn kəmˈpliːtɪd/",
+        "explanation": "Level B2 Grammar: 'By the end of next year' + passive voice requires the Future Perfect Passive ('will have been completed').",
+        "exampleSentence": "All renovations will have been completed before the grand opening."
+      },
+      {
+        "id": "diag-6",
+        "question": "[Level B2] 'He looks exhausted. He _______ all night long.'",
+        "options": [
+          "must have worked",
+          "should work",
+          "can work",
+          "could work"
+        ],
+        "correctIndex": 0,
+        "pronounce": "He must have worked all night long.",
+        "phonetic": "/mʌst hæv wɜːkt/",
+        "explanation": "Level B2 Grammar: Modal verb of past deduction. 'Must have + past participle' expresses logical certainty about a past event.",
+        "exampleSentence": "The ground is soaking wet; it must have rained heavily last night."
+      },
+      {
+        "id": "diag-7",
+        "question": "[Level C1] 'Seldom _______ such an extraordinary musical performance.'",
+        "options": [
+          "I have witnessed",
+          "have I witnessed",
+          "I witnessed",
+          "did I witnessed"
+        ],
+        "correctIndex": 1,
+        "pronounce": "Seldom have I witnessed such an extraordinary musical performance.",
+        "phonetic": "/ˈsel.dəm hæv aɪ/",
+        "explanation": "Level C1 Grammar: Negative adverb inversion. When sentences begin with negative or restrictive adverbs ('Seldom', 'Rarely', 'Never'), the auxiliary verb precedes the subject.",
+        "exampleSentence": "Rarely had she encountered such resilience in a young student."
+      },
+      {
+        "id": "diag-8",
+        "question": "[Level C1] 'The committee recommended that the proposal _______ immediately.'",
+        "options": [
+          "is reviewed",
+          "be reviewed",
+          "was reviewed",
+          "must review"
+        ],
+        "correctIndex": 1,
+        "pronounce": "The committee recommended that the proposal be reviewed immediately.",
+        "phonetic": "/biː rɪˈvjuːd/",
+        "explanation": "Level C1 Grammar: Present Subjunctive. Verbs of demand or suggestion ('recommend', 'demand', 'insist') require the base form ('be reviewed') in the 'that' clause.",
+        "exampleSentence": "The doctor insisted that she take a complete week off work."
+      },
+      {
+        "id": "diag-9",
+        "question": "[Level C1 Idiom] 'Take his claims with a grain of salt.' This advice suggests you should:",
+        "options": [
+          "Believe him completely without question",
+          "Be skeptical and not take his statements as entirely literal or true",
+          "Season your meal before listening",
+          "Argue aggressively with him"
+        ],
+        "correctIndex": 1,
+        "pronounce": "with a grain of salt",
+        "phonetic": "/wɪð ə ɡreɪn əv sɒlt/",
+        "explanation": "Level C1 Idioms: 'To take something with a grain of salt' means to maintain healthy skepticism because the source may be exaggerating.",
+        "exampleSentence": "Internet rumors should always be taken with a grain of salt."
+      },
+      {
+        "id": "diag-10",
+        "question": "[Level C1 Vocabulary] Which word means 'characterized by rapid, unpredictable change, especially for the worse'?",
+        "options": [
+          "Volatile",
+          "Stagnant",
+          "Resilient",
+          "Monotonous"
+        ],
+        "correctIndex": 0,
+        "pronounce": "volatile",
+        "phonetic": "/ˈvɒl.ə.taɪl/",
+        "explanation": "Level C1 Vocabulary: 'Volatile' describes situations, stock markets, or temperaments that shift abruptly and unpredictably.",
+        "exampleSentence": "The political climate in the region remains highly volatile."
+      }
+    ]
+  },
+  {
+    "id": "osee-toeic-business",
+    "title": "TOEIC & Workplace English",
+    "description": "Kuis Bahasa Inggris dunia kerja, email kantor, negosiasi, dan kosakata bisnis TOEIC.",
+    "category": "TOEIC",
+    "difficulty": "Menengah",
+    "color": "#0284c7",
+    "timeLimit": 20,
+    "questions": [
+      {
+        "id": "toeic-1",
+        "question": "'Please review the attached contract and return the signed copy by _______ Friday at 5:00 PM.'",
+        "options": [
+          "at most",
+          "no later than",
+          "prior",
+          "until to"
+        ],
+        "correctIndex": 1,
+        "pronounce": "no later than",
+        "phonetic": "/noʊ ˈleɪ.tər ðæn/",
+        "explanation": "'No later than [day/time]' is standard business English for a firm deadline.",
+        "exampleSentence": "Invoices must be submitted no later than the 25th of each month."
+      },
+      {
+        "id": "toeic-2",
+        "question": "'Due to an unexpected increase in demand, shipment of order #4092 may be _______ delayed.'",
+        "options": [
+          "temporary",
+          "temporarily",
+          "temporal",
+          "temporariness"
+        ],
+        "correctIndex": 1,
+        "pronounce": "temporarily delayed",
+        "phonetic": "/ˈtem.pə.rər.əl.i/",
+        "explanation": "Modify the passive verb phrase 'delayed' with an adverb: 'temporarily delayed'.",
+        "exampleSentence": "Customer service phone lines are temporarily unavailable due to maintenance."
+      },
+      {
+        "id": "toeic-3",
+        "question": "'All employees traveling on business are eligible for _______ of authorized expenses.'",
+        "options": [
+          "reimbursement",
+          "reimburse",
+          "reimbursed",
+          "reimbursable"
+        ],
+        "correctIndex": 0,
+        "pronounce": "reimbursement",
+        "phonetic": "/ˌriː.ɪmˈbɜːs.mənt/",
+        "explanation": "After preposition 'for', use the noun 'reimbursement' (repayment of out-of-pocket expenses).",
+        "exampleSentence": "Submit your hotel receipts to accounting to request reimbursement."
+      },
+      {
+        "id": "toeic-4",
+        "question": "'The board of directors unanimously voted to _______ the merger with Apex Logistics.'",
+        "options": [
+          "approve",
+          "approving",
+          "approval",
+          "approves"
+        ],
+        "correctIndex": 0,
+        "pronounce": "approve the merger",
+        "phonetic": "/əˈpruːv/",
+        "explanation": "After infinitive 'to', use the base verb form 'approve'.",
+        "exampleSentence": "The committee agreed to approve the annual capital budget."
+      },
+      {
+        "id": "toeic-5",
+        "question": "'Ms. Tanaka was commended for her _______ contribution to the quarterly sales revenue.'",
+        "options": [
+          "exception",
+          "exceptional",
+          "exceptionally",
+          "except"
+        ],
+        "correctIndex": 1,
+        "pronounce": "exceptional contribution",
+        "phonetic": "/ɪkˈsep.ʃən.əl/",
+        "explanation": "Modify the noun 'contribution' with the adjective 'exceptional' (unusually good).",
+        "exampleSentence": "The design department delivered exceptional results within tight time constraints."
+      },
+      {
+        "id": "be-1",
+        "question": "In negotiations, what does the idiom 'TO GET DOWN TO BRASS TACKS' mean?",
+        "options": [
+          "To purchase hardware supplies",
+          "To focus on the basic, essential facts and practical details",
+          "To end the conversation angrily",
+          "To count physical inventory"
+        ],
+        "correctIndex": 1,
+        "pronounce": "down to brass tacks",
+        "phonetic": "/brɑːs tæks/",
+        "explanation": "'To get down to brass tacks' means to cut through pleasantries and deal with the core financial or operational details.",
+        "exampleSentence": "Now that introductions are out of the way, let's get down to brass tacks regarding pricing."
+      },
+      {
+        "id": "be-2",
+        "question": "What does 'DUE DILIGENCE' signify in corporate acquisitions?",
+        "options": [
+          "A mandatory company party",
+          "A thorough audit and investigation of a potential investment's finances and legal standing",
+          "Paying overdue invoices immediately",
+          "Arriving on time to work"
+        ],
+        "correctIndex": 1,
+        "pronounce": "due diligence",
+        "phonetic": "/dʒuː ˈdɪl.ɪ.dʒəns/",
+        "explanation": "'Due diligence' is the comprehensive appraisal of a business or asset undertaken by a prospective buyer before signing.",
+        "exampleSentence": "Our legal team conducted rigorous due diligence before finalizing the takeover."
+      },
+      {
+        "id": "be-3",
+        "question": "In executive emails, which closing phrase is the most formal and professional for diplomatic correspondence?",
+        "options": [
+          "Cheers,",
+          "Yours sincerely,",
+          "Later alligator,",
+          "Sent from my iPhone,"
+        ],
+        "correctIndex": 1,
+        "pronounce": "Yours sincerely",
+        "phonetic": "/jɔːz sɪnˈsɪə.li/",
+        "explanation": "'Yours sincerely' (when addressing a named person) or 'Yours faithfully' (unnamed) represent standard high-level business etiquette.",
+        "exampleSentence": "We appreciate your partnership. Yours sincerely, Jane Doe."
+      },
+      {
+        "id": "be-4",
+        "question": "If a company's strategic pivot 'BEARS FRUIT', this means the strategy:",
+        "options": [
+          "Fails completely",
+          "Produces successful and rewarding results",
+          "Attracts wild animals",
+          "Is agricultural in nature"
+        ],
+        "correctIndex": 1,
+        "pronounce": "bears fruit",
+        "phonetic": "/beəz fruːt/",
+        "explanation": "'To bear fruit' means to yield positive, fruitful, or profitable outcomes after an investment of effort.",
+        "exampleSentence": "Our heavy R&D investments in artificial intelligence are finally bearing fruit."
+      },
+      {
+        "id": "be-5",
+        "question": "What does 'SCALABILITY' mean for a modern enterprise?",
+        "options": [
+          "The weight of physical hardware",
+          "The capacity to grow and manage increased workload without sacrificing performance or efficiency",
+          "The height of corporate headquarters",
+          "The number of stairs in the building"
+        ],
+        "correctIndex": 1,
+        "pronounce": "scalability",
+        "phonetic": "/ˌskeɪ.ləˈbɪl.ə.ti/",
+        "explanation": "Scalability is the characteristic of an architecture, software, or business model to expand smoothly as volume increases.",
+        "exampleSentence": "Cloud microservices provide the scalability needed to handle sudden spikes in web traffic."
+      }
+    ]
+  },
+  {
+    "id": "osee-school-english",
+    "title": "School English Essentials (SD–SMA/UTBK)",
+    "description": "Bank kuis Bahasa Inggris sekolah dari dasar harian hingga persiapan UTBK.",
+    "category": "School English",
+    "difficulty": "Campuran",
+    "color": "#db2777",
+    "timeLimit": 20,
+    "questions": [
+      {
+        "id": "elem-1",
+        "question": "Complete the sentence: 'Every morning, Tommy _______ milk with his breakfast.'",
+        "options": [
+          "drink",
+          "drinks",
+          "drinking",
+          "dranked"
+        ],
+        "correctIndex": 1,
+        "pronounce": "drinks milk",
+        "phonetic": "/drɪŋks/",
+        "explanation": "With singular subjects like 'Tommy' (he), in Simple Present we add '-s' to the verb: 'drinks'.",
+        "exampleSentence": "Tommy drinks a glass of fresh milk every morning."
+      },
+      {
+        "id": "elem-2",
+        "question": "What is the plural of 'CHILD'?",
+        "options": [
+          "Childs",
+          "Children",
+          "Childrens",
+          "Childes"
+        ],
+        "correctIndex": 1,
+        "pronounce": "children",
+        "phonetic": "/ˈtʃɪl.drən/",
+        "explanation": "'Child' is an irregular noun. One child -> two children.",
+        "exampleSentence": "The children are playing happily in the park."
+      },
+      {
+        "id": "elem-3",
+        "question": "Which word is an OPPOSITE of 'COLD'?",
+        "options": [
+          "Hot",
+          "Freeze",
+          "Rainy",
+          "Dark"
+        ],
+        "correctIndex": 0,
+        "pronounce": "hot",
+        "phonetic": "/hɒt/",
+        "explanation": "The antonym of 'cold' is 'hot'.",
+        "exampleSentence": "In winter it is cold, but in summer it is hot."
+      },
+      {
+        "id": "elem-4",
+        "question": "Which of the following is an ANIMAL that can fly?",
+        "options": [
+          "Elephant",
+          "Bird",
+          "Whale",
+          "Kangaroo"
+        ],
+        "correctIndex": 1,
+        "pronounce": "bird",
+        "phonetic": "/bɜːd/",
+        "explanation": "A bird has wings and feathers that allow it to fly in the sky.",
+        "exampleSentence": "The little bird built a nest in the tall tree."
+      },
+      {
+        "id": "elem-5",
+        "question": "Fill in the blank: '_______ is a book on the table.'",
+        "options": [
+          "There",
+          "Their",
+          "They're",
+          "Where"
+        ],
+        "correctIndex": 0,
+        "pronounce": "There is a book on the table.",
+        "phonetic": "/ðeər ɪz/",
+        "explanation": "Use 'There is' to indicate the existence or presence of a singular object.",
+        "exampleSentence": "There is an apple in my backpack."
+      },
+      {
+        "id": "jhs-1",
+        "question": "Degrees of Comparison: 'Mount Everest is the _______ mountain in the world.'",
+        "options": [
+          "higher",
+          "highest",
+          "most high",
+          "high"
+        ],
+        "correctIndex": 1,
+        "pronounce": "highest mountain",
+        "phonetic": "/ˈhaɪ.ɪst/",
+        "explanation": "Superlative form for single-syllable adjectives: 'high' -> 'the highest'.",
+        "exampleSentence": "Mount Everest is the highest mountain on Earth."
+      },
+      {
+        "id": "jhs-2",
+        "question": "Recount Text Structure: What is the main communicative purpose of a Recount Text?",
+        "options": [
+          "To persuade readers to buy a product",
+          "To tell about past personal experiences or historical events in chronological order",
+          "To explain how a toaster works step-by-step",
+          "To entertain with mythical dragons and fairytales"
+        ],
+        "correctIndex": 1,
+        "pronounce": "tell past personal experiences",
+        "phonetic": "/rɪˈkaʊnt/",
+        "explanation": "A recount text retells past experiences, events, or field trips sequentially using Past Tense.",
+        "exampleSentence": "Last holiday, my family visited Yogyakarta and explored Borobudur temple."
+      },
+      {
+        "id": "jhs-3",
+        "question": "Narrative Text: 'Once upon a time, there lived a humble fisherman.' In narrative grammar, this section is called the:",
+        "options": [
+          "Complication",
+          "Orientation",
+          "Resolution",
+          "Reorientation"
+        ],
+        "correctIndex": 1,
+        "pronounce": "Orientation",
+        "phonetic": "/ˌɔː.ri.enˈteɪ.ʃən/",
+        "explanation": "The Orientation introduces the characters, setting (where), and time (when) at the start of a story.",
+        "exampleSentence": "The orientation of Malin Kundang introduces the poor boy and his loving mother."
+      },
+      {
+        "id": "jhs-4",
+        "question": "Modal Auxiliary: 'You _______ wear a helmet when riding a motorcycle. It is the traffic law.'",
+        "options": [
+          "must",
+          "might",
+          "could",
+          "may"
+        ],
+        "correctIndex": 0,
+        "pronounce": "must wear a helmet",
+        "phonetic": "/mʌst/",
+        "explanation": "'Must' expresses strong obligation or legal requirement.",
+        "exampleSentence": "Motorcyclists must obey all traffic lights."
+      },
+      {
+        "id": "jhs-5",
+        "question": "Passive Voice: 'The telephone _______ by Alexander Graham Bell in 1876.'",
+        "options": [
+          "invented",
+          "was invented",
+          "is invented",
+          "has invented"
+        ],
+        "correctIndex": 1,
+        "pronounce": "was invented",
+        "phonetic": "/wɒz ɪnˈven.tɪd/",
+        "explanation": "Past Simple Passive: 'was/were + past participle'. The telephone was invented by Bell.",
+        "exampleSentence": "The printing press was invented in the fifteenth century."
+      },
+      {
+        "id": "shs-1",
+        "question": "Analytical Exposition: What is the main thesis of an analytical exposition text?",
+        "options": [
+          "To narrate a fictional romance",
+          "To present arguments persuading the reader that an issue is important or requires action",
+          "To teach the reader a cooking recipe",
+          "To report biometric laboratory numbers without opinion"
+        ],
+        "correctIndex": 1,
+        "pronounce": "present arguments persuading the reader",
+        "phonetic": "/ˌæn.əlˈɪt.ɪ.kəl ˌek.spəˈzɪʃ.ən/",
+        "explanation": "An analytical exposition evaluates an issue critically, presenting clear arguments to persuade the audience.",
+        "exampleSentence": "The editorial functions as an analytical exposition advocating for plastic bag bans."
+      },
+      {
+        "id": "shs-2",
+        "question": "Cause & Effect Connector: 'The flight was cancelled _______ the thick volcanic ash covering the runway.'",
+        "options": [
+          "because",
+          "because of",
+          "so that",
+          "in order to"
+        ],
+        "correctIndex": 1,
+        "pronounce": "because of the thick ash",
+        "phonetic": "/bɪˈkɒz əv/",
+        "explanation": "'Because of' is followed by a noun phrase ('the thick volcanic ash'), whereas 'because' is followed by a subject + verb clause.",
+        "exampleSentence": "Matches were postponed because of heavy thunder and lighting."
+      },
+      {
+        "id": "shs-3",
+        "question": "Reported Speech: Direct speech: 'I am studying for my biology exam,' David said. Reported: David said that he _______ for his biology exam.",
+        "options": [
+          "is studying",
+          "was studying",
+          "has studied",
+          "studied"
+        ],
+        "correctIndex": 1,
+        "pronounce": "was studying",
+        "phonetic": "/wɒz ˈstʌd.i.ɪŋ/",
+        "explanation": "Backshift in indirect speech: Present Continuous ('am studying') shifts back to Past Continuous ('was studying').",
+        "exampleSentence": "She told me that she was leaving for Jakarta the following morning."
+      },
+      {
+        "id": "shs-4",
+        "question": "Conditional Type 3: 'If we _______ earlier, we wouldn't have missed the opening ceremony.'",
+        "options": [
+          "left",
+          "had left",
+          "have left",
+          "would leave"
+        ],
+        "correctIndex": 1,
+        "pronounce": "If we had left earlier",
+        "phonetic": "/ɪf wiː hæd left/",
+        "explanation": "Third Conditional (regrets about unchangeable past): If + Past Perfect ('had left'), would have + past participle ('wouldn't have missed').",
+        "exampleSentence": "If she had checked her tire pressure, the blowout wouldn't have occurred."
+      },
+      {
+        "id": "shs-5",
+        "question": "Conjunction of Purpose: 'He set three alarms _______ he wouldn't oversleep on exam day.'",
+        "options": [
+          "so that",
+          "despite",
+          "although",
+          "unless"
+        ],
+        "correctIndex": 0,
+        "pronounce": "so that he wouldn't oversleep",
+        "phonetic": "/soʊ ðæt/",
+        "explanation": "'So that' or 'in order that' expresses purpose (why someone takes a deliberate action).",
+        "exampleSentence": "She saved money every month so that she could study abroad."
+      }
+    ]
+  }
+]

@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { Brand, Icon, Mascot, Modal } from "./UI";
+import { CharacterAvatar } from "./Avatar";
+import LiveChatWidget from "./LiveChatWidget";
 export default function Layout({ page, data, navigate, children }) {
   const [info, setInfo] = useState(null),
     u = data.user;
@@ -7,6 +9,7 @@ export default function Layout({ page, data, navigate, children }) {
     ["courses", "book", "Jalur"],
     ["learn", "home", "Belajar"],
     ["practice", "practice", "Latihan"],
+    ["quiz", "trophy", "Kuis"],
     ["profile", "user", "Profil"],
   ];
   return (
@@ -87,6 +90,14 @@ export default function Layout({ page, data, navigate, children }) {
               <Icon name="heart" filled />
               <b>{u.hearts}</b>
             </button>
+            <a
+              href="#/profile"
+              className="topbar-profile-chip"
+              title={`${u.name} (${u.role === "teacher" ? "Guru" : "Murid"})`}
+            >
+              <CharacterAvatar avatarId={u.avatarId} size={28} />
+              <span>{u.name}</span>
+            </a>
           </div>
         </header>
         <div className="workspace">
@@ -218,6 +229,7 @@ export default function Layout({ page, data, navigate, children }) {
           </button>
         </Modal>
       )}
+      <LiveChatWidget user={u} />
     </div>
   );
 }

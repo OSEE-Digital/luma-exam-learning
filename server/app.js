@@ -3,6 +3,15 @@ import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import { openDatabase } from "./db.js";
 import { installLearning } from "./learning.js";
+import { installQuiz } from "./quiz.js";
+import { installChat, sanitizeAnychatWidgetId } from "./chat.js";
+import {
+  AVATAR_IDS,
+  VALID_ROLES,
+  enrichUser,
+  listTeachers,
+  upsertUserProfile,
+} from "./profiles.js";
 import {
   hashPassword,
   verifyPassword,
@@ -21,20 +30,35 @@ export function createApp({
   apiLimit = 300,
   audioStore,
   origin = process.env.APP_ORIGIN,
+  anychatWidgetId = process.env.ANYCHAT_WIDGET_ID,
+  supportWhatsapp = process.env.SUPPORT_WA_NUMBER,
 } = {}) {
   const db = openDatabase(dbPath),
-    app = express();
+    app = express(),
+    safeAnychatId = sanitizeAnychatWidgetId(anychatWidgetId);
   app.disable("x-powered-by");
+  const cspDirectives = {
+    "upgrade-insecure-requests": null,
+    "script-src": safeAnychatId
+      ? ["'self'", "https://api.anychat.one", "https://*.anychat.one"]
+      : ["'self'"],
+    "style-src": safeAnychatId
+      ? ["'self'", "'unsafe-inline'", "https://api.anychat.one", "https://*.anychat.one"]
+      : ["'self'", "'unsafe-inline'"],
+    "img-src": safeAnychatId
+      ? ["'self'", "data:", "https://api.anychat.one", "https://*.anychat.one"]
+      : ["'self'", "data:"],
+    "connect-src": safeAnychatId
+      ? ["'self'", "https://api.anychat.one", "https://*.anychat.one"]
+      : ["'self'"],
+    ...(safeAnychatId
+      ? { "frame-src": ["'self'", "https://api.anychat.one", "https://*.anychat.one"] }
+      : {}),
+  };
   app.use(
     helmet({
       contentSecurityPolicy: {
-        directives: {
-          "upgrade-insecure-requests": null,
-          "script-src": ["'self'"],
-          "style-src": ["'self'", "'unsafe-inline'"],
-          "img-src": ["'self'", "data:"],
-          "connect-src": ["'self'"],
-        },
+        directives: cspDirectives,
       },
       strictTransportSecurity: origin?.startsWith("https://")
         ? undefined
@@ -68,7 +92,13 @@ export function createApp({
       },
     }),
   );
-  app.use(express.json({ limit: "12kb" }));
+  const jsonStandard = express.json({ limit: "12kb" });
+  const jsonBankImport = express.json({ limit: "512kb" });
+  app.use((req, res, next) =>
+    req.path.startsWith("/api/quizzes/decks")
+      ? jsonBankImport(req, res, next)
+      : jsonStandard(req, res, next),
+  );
   app.use(
     "/api/auth",
     rateLimit({
@@ -94,7 +124,7 @@ export function createApp({
       createSession(db, user.id, now()),
       cookieOptions,
     );
-    return { user: safeUser(user) };
+    return { user: safeUser(enrichUser(db, user)) };
   };
   app.post("/api/auth/register", async (req, res) => {
     const data = cleanCredentials(req.body, true);
@@ -103,11 +133,18 @@ export function createApp({
         .status(409)
         .json({ error: "Email sudah terdaftar. Silakan masuk." });
     const passwordHash = await hashPassword(data.password),
-      id = newId();
+      id = newId(),
+      ts = now();
     try {
       db.prepare(
         "INSERT INTO users(id,name,email,password_hash,created_at,daily_goal) VALUES(?,?,?,?,?,?)",
-      ).run(id, data.name, data.email, passwordHash, now(), data.dailyGoal);
+      ).run(id, data.name, data.email, passwordHash, ts, data.dailyGoal);
+      upsertUserProfile(
+        db,
+        id,
+        { role: data.role, avatarId: data.avatarId, bio: data.bio },
+        ts,
+      );
     } catch (error) {
       if (
         error.code?.includes("CONSTRAINT") ||
@@ -156,36 +193,71 @@ export function createApp({
       return res
         .status(401)
         .json({ error: "Silakan masuk untuk melanjutkan." });
-    req.user = row;
+    req.user = enrichUser(db, row);
     next();
   };
   app.get("/api/me", requireUser, (req, res) =>
     res.json({ user: safeUser(req.user) }),
   );
+  app.get("/api/teachers", requireUser, (_req, res) =>
+    res.json({ teachers: listTeachers(db) }),
+  );
   app.patch("/api/profile", requireUser, (req, res) => {
-    const { name, dailyGoal } = req.body ?? {};
+    const body = req.body ?? {};
+    const allowedKeys = ["name", "dailyGoal", "avatarId", "role", "bio"];
+    if (Object.keys(body).some((k) => !allowedKeys.includes(k))) {
+      return res
+        .status(400)
+        .json({ error: "Periksa nama dan target harianmu." });
+    }
+    const name = body.name ?? req.user.name;
+    const dailyGoal = body.dailyGoal ?? req.user.daily_goal;
+    const avatarId = body.avatarId ?? req.user.avatar_id;
+    const role = body.role ?? req.user.role;
+    const bio = body.bio ?? req.user.bio ?? "";
+
     if (
       typeof name !== "string" ||
       name.trim().length < 2 ||
       name.trim().length > 40 ||
       ![10, 20, 30].includes(dailyGoal) ||
-      Object.keys(req.body).some((k) => !["name", "dailyGoal"].includes(k))
-    )
+      !AVATAR_IDS.includes(avatarId) ||
+      !VALID_ROLES.includes(role) ||
+      typeof bio !== "string" ||
+      bio.trim().length > 120
+    ) {
       return res
         .status(400)
-        .json({ error: "Periksa nama dan target harianmu." });
+        .json({ error: "Periksa nama, peran, karakter avatar, atau target harianmu." });
+    }
+
     db.prepare("UPDATE users SET name=?,daily_goal=? WHERE id=?").run(
       name.trim(),
       dailyGoal,
       req.user.id,
     );
+    upsertUserProfile(
+      db,
+      req.user.id,
+      { role, avatarId, bio: bio.trim() },
+      now(),
+    );
     res.json({
       user: safeUser(
-        db.prepare("SELECT * FROM users WHERE id=?").get(req.user.id),
+        enrichUser(db, db.prepare("SELECT * FROM users WHERE id=?").get(req.user.id)),
       ),
     });
   });
   installLearning({ app, db, now, requireUser, audioStore });
+  installQuiz({ app, db, now, requireUser });
+  installChat({
+    app,
+    db,
+    now,
+    requireUser,
+    anychatWidgetId: safeAnychatId,
+    supportWhatsapp,
+  });
   app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);
     const status = error.status || 500;

@@ -6,6 +6,12 @@ import {
   randomUUID,
 } from "node:crypto";
 import { promisify } from "node:util";
+import {
+  AVATAR_IDS,
+  DEFAULT_AVATAR_ID,
+  DEFAULT_ROLE,
+  VALID_ROLES,
+} from "./profiles.js";
 const derive = promisify(scrypt);
 export const tokenDigest = (value) =>
   createHash("sha256").update(value).digest("hex");
@@ -32,7 +38,15 @@ export async function verifyPassword(password, stored) {
   return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
 export function cleanCredentials(body, register = false) {
-  const { email, password, name, dailyGoal = 20 } = body ?? {};
+  const {
+    email,
+    password,
+    name,
+    dailyGoal = 20,
+    role = DEFAULT_ROLE,
+    avatarId = DEFAULT_AVATAR_ID,
+    bio = "",
+  } = body ?? {};
   if (
     typeof email !== "string" ||
     email.length > 254 ||
@@ -60,11 +74,26 @@ export function cleanCredentials(body, register = false) {
       new Error("Nama harus 2–40 karakter dan target harian harus valid."),
       { status: 400 },
     );
+  if (register && !VALID_ROLES.includes(role))
+    throw Object.assign(new Error("Peran akun harus murid atau guru."), {
+      status: 400,
+    });
+  if (register && !AVATAR_IDS.includes(avatarId))
+    throw Object.assign(new Error("Karakter avatar tidak valid."), {
+      status: 400,
+    });
+  if (register && (typeof bio !== "string" || bio.trim().length > 120))
+    throw Object.assign(new Error("Bio maksimal 120 karakter."), {
+      status: 400,
+    });
   return {
     email: email.trim().toLowerCase(),
     password,
     name: name?.trim(),
     dailyGoal,
+    role,
+    avatarId,
+    bio: typeof bio === "string" ? bio.trim() : "",
   };
 }
 export function sessionCookie(req) {
@@ -95,5 +124,8 @@ export function safeUser(u) {
     lastStudyDay: u.last_study_day,
     dailyGoal: u.daily_goal,
     activeCourseId: u.active_course_id ?? null,
+    role: u.role ?? DEFAULT_ROLE,
+    avatarId: u.avatar_id ?? DEFAULT_AVATAR_ID,
+    bio: u.bio ?? "",
   };
 }

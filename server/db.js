@@ -1,6 +1,7 @@
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
+import { installProfilesSchema } from "./profiles.js";
 export function openDatabase(filename = "data/luma.sqlite") {
   if (filename !== ":memory:")
     mkdirSync(dirname(resolve(filename)), { recursive: true });
@@ -27,6 +28,7 @@ export function openDatabase(filename = "data/luma.sqlite") {
     db.close();
     throw error;
   }
+  installProfilesSchema(db);
   return db;
 }
 export function transact(db, fn) {

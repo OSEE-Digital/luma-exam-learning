@@ -6,6 +6,7 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
 import { createApp } from "../server/app.js";
+import { assertAdditiveUpgrade } from "./helpers/additive-schema.js";
 import { findCourse } from "../server/catalog.js";
 import { copyV18Runtime } from "./helpers/v18-runtime.js";
 import {
@@ -77,8 +78,7 @@ for (const cid of ["ielts-academic", "ielts-general-training"])
         old.close();
         old = null;
         current = createApp({ dbPath: f.dbPath, now });
-        assert.deepEqual(schema(current), sql);
-        assert.deepEqual(rows(current), before);
+        assertAdditiveUpgrade(current.db, sql, before);
         let b = request.agent(current.app).set("Cookie", cookie),
           d = await dashboard(b);
         assert.equal(d.totalLessons, 8);
@@ -165,8 +165,7 @@ test("actual v1.8 TOEIC choice audio retains its captured bytes and exact receip
     old.close();
     old = null;
     current = createApp({ dbPath: f.dbPath, now });
-    assert.deepEqual(schema(current), sql);
-    assert.deepEqual(rows(current), before);
+    assertAdditiveUpgrade(current.db, sql, before);
     const b = request.agent(current.app).set("Cookie", cookie);
     assert.deepEqual((await b.get(`/api/attempts/${s.id}`)).body, s);
     const played = await b.get(url).buffer(true).parse(binary);
@@ -180,7 +179,7 @@ test("actual v1.8 TOEIC choice audio retains its captured bytes and exact receip
       first.receipt.audioTranscript,
       l.questions[0].audio.transcript,
     );
-    assert.deepEqual(rows(current), before);
+    assertAdditiveUpgrade(current.db, sql, before);
     await finish(b, s, l);
     const d = await dashboard(b);
     assert.equal(d.completedLessons, 7);

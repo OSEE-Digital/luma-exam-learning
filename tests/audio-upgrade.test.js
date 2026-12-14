@@ -5,6 +5,7 @@ import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createApp } from "../server/app.js";
+import { assertAdditiveUpgrade } from "./helpers/additive-schema.js";
 import { findCourse } from "../server/catalog.js";
 import { copyV16Runtime } from "./helpers/v16-runtime.js";
 import {
@@ -63,23 +64,7 @@ test("actual v1.6 review history and active word session survive the first audio
     old = null;
     current = createApp({ dbPath, now });
     const b = request.agent(current.app).set("Cookie", cookie);
-    assert.deepEqual(
-      current.db
-        .prepare(
-          "SELECT name,sql FROM sqlite_master WHERE sql IS NOT NULL ORDER BY name",
-        )
-        .all(),
-      schema,
-    );
-    assert.deepEqual(
-      Object.fromEntries(
-        tables.map((n) => [
-          n,
-          current.db.prepare("SELECT * FROM " + n + " ORDER BY rowid").all(),
-        ]),
-      ),
-      before,
-    );
+    assertAdditiveUpgrade(current.db, schema, before);
     let d = await dashboard(b);
     assert.equal(d.totalLessons, 8);
     assert.equal(d.completedLessons, 2);

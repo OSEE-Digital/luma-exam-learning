@@ -6,6 +6,7 @@ import { resolve, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
 import { createApp } from "../server/app.js";
+import { assertAdditiveUpgrade } from "./helpers/additive-schema.js";
 import { findCourse } from "../server/catalog.js";
 import { copyV17Runtime } from "./helpers/v17-runtime.js";
 import {
@@ -69,8 +70,7 @@ test("actual v1.7 TOEIC history and active evidence attempt upgrade into workpla
     old.close();
     old = null;
     current = createApp({ dbPath: f.dbPath, now });
-    assert.deepEqual(schema(current), sql);
-    assert.deepEqual(rows(current), before);
+    assertAdditiveUpgrade(current.db, sql, before);
     let b = request.agent(current.app).set("Cookie", cookie),
       d = await dashboard(b);
     assert.equal(d.totalLessons, 8);
@@ -154,8 +154,7 @@ test("actual v1.7 active iBT audio retains its bytes transcript and exact receip
     old.close();
     old = null;
     current = createApp({ dbPath: f.dbPath, now });
-    assert.deepEqual(schema(current), sql);
-    assert.deepEqual(rows(current), before);
+    assertAdditiveUpgrade(current.db, sql, before);
     const b = request.agent(current.app).set("Cookie", cookie);
     const read = (await b.get(`/api/attempts/${s.id}`)).body;
     assert.deepEqual(read, s);

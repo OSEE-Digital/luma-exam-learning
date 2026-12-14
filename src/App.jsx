@@ -6,9 +6,11 @@ import Auth from "./pages/Auth";
 import Learn from "./pages/Learn";
 import Practice from "./pages/Practice";
 import Profile from "./pages/Profile";
+import Quiz from "./pages/Quiz";
 import Session from "./pages/Session";
 import Courses from "./pages/Courses";
 import "./courses.css";
+import "./enhancements.css";
 const getRoute = () => window.location.hash.replace(/^#\/?/, "") || "learn";
 export default function App() {
   const [route, setRoute] = useState(getRoute),
@@ -96,7 +98,7 @@ export default function App() {
       user &&
       !user.activeCourseId &&
       !route.startsWith("session/") &&
-      !["courses", "profile"].includes(route)
+      !["courses", "profile", "quiz"].includes(route)
     )
       navigate("courses");
   }, [user?.id, user?.activeCourseId, route, navigate]);
@@ -207,7 +209,9 @@ export default function App() {
         <Spinner label="Menyiapkan jalur belajarmu…" />
       </div>
     );
-  const page = ["courses", "learn", "practice", "profile"].includes(route)
+  const page = ["courses", "learn", "practice", "quiz", "profile"].includes(
+    route,
+  )
     ? route
     : "learn";
   return (
@@ -224,6 +228,8 @@ export default function App() {
         <Learn data={data} onStart={start} busy={starting} />
       ) : page === "practice" ? (
         <Practice data={data} onStart={start} busy={starting} />
+      ) : page === "quiz" ? (
+        <Quiz user={data.user} onRefresh={refresh} onNavigate={navigate} />
       ) : (
         <Profile data={data} onRefresh={refresh} onLogout={logout} />
       )}

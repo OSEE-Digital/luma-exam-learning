@@ -33,6 +33,11 @@ export default defineConfig({
   },
   projects: [
     {
+      name: "enhancements",
+      testMatch: "enhancements.spec.js",
+      use: { baseURL: "http://127.0.0.1:4332" },
+    },
+    {
       name: "itp-listening",
       testMatch: "itp-listening.spec.js",
       use: { baseURL: "http://127.0.0.1:4331" },
@@ -89,6 +94,7 @@ export default defineConfig({
     },
   ],
   webServer: [
+    server(4332, "enhancements-v11"),
     server(4331, "itp-listening"),
     server(4330, "ielts-listening-v10"),
     server(4329, "toeic-listening-v9"),

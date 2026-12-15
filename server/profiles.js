@@ -60,8 +60,8 @@ export function enrichUser(db, userRow) {
   const profile = getProfileRow(db, userRow.id);
   return {
     ...userRow,
-    role: profile?.role ?? DEFAULT_ROLE,
-    avatar_id: profile?.avatar_id ?? DEFAULT_AVATAR_ID,
+    role: userRow.role ?? DEFAULT_ROLE,
+    avatar_id: userRow.avatar_id ?? profile?.avatar_id ?? DEFAULT_AVATAR_ID,
     bio: profile?.bio ?? "",
   };
 }

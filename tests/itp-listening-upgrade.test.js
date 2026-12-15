@@ -1,12 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {
+  assertSchemaCompatible,
+  snapshotRowsByOldColumns,
+} from "./helpers/schema-compat.js";
 import request from "supertest";
 import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
 import { createApp } from "../server/app.js";
-import { assertAdditiveUpgrade } from "./helpers/additive-schema.js";
 import { findCourse } from "../server/catalog.js";
 import { copyV19Runtime } from "./helpers/v19-runtime.js";
 import {
@@ -78,7 +81,8 @@ for (const cid of ["itp-level-1", "itp-level-2"])
         old.close();
         old = null;
         current = createApp({ dbPath: f.dbPath, now });
-        assertAdditiveUpgrade(current.db, sql, before);
+        assertSchemaCompatible(sql, schema(current));
+        assert.deepEqual(snapshotRowsByOldColumns(current.db, before), before);
         let b = request.agent(current.app).set("Cookie", cookie),
           d = await dashboard(b);
         assert.equal(d.totalLessons, 8);

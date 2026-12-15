@@ -1,0 +1,46 @@
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  padding: 26px 18px;
+  border: 1px dashed var(--line);
+  border-radius: 16px;
+  background: #fbfdf9;
+}
+.empty-art {
+  margin-bottom: 6px;
+  line-height: 0;
+}
+.empty-art svg {
+  width: 116px;
+  height: 92px;
+}
+.empty-title {
+  margin: 0;
+  font-weight: 900;
+  font-size: 15px;
+  color: var(--ink);
+}
+.empty-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  max-width: 320px;
+}
+.empty-state.compact {
+  padding: 16px 12px;
+  border-radius: 14px;
+}
+.empty-state.compact .empty-art svg {
+  width: 76px;
+  height: 60px;
+}
+.empty-state.compact .empty-title {
+  font-size: 13.5px;
+}
+.empty-state.compact .empty-hint {
+  font-size: 12px;
+}

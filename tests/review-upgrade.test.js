@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { snapshotRowsByOldColumns } from "./helpers/schema-compat.js";
 import request from "supertest";
 import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -87,15 +88,7 @@ test("actual v1.5 progress and active word attempt upgrade without invented hist
       current.db.prepare("SELECT count(*) n FROM lesson_reviews").get().n,
       0,
     );
-    assert.deepEqual(
-      Object.fromEntries(
-        names.map((n) => [
-          n,
-          current.db.prepare("SELECT * FROM " + n + " ORDER BY rowid").all(),
-        ]),
-      ),
-      before,
-    );
+    assert.deepEqual(snapshotRowsByOldColumns(current.db, before), before);
     const resumed = (await b.get(`/api/attempts/${pending.id}`)).body;
     assert.equal(resumed.step, 2);
     assert.deepEqual(resumed.question.completion, {

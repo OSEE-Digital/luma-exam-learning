@@ -11,6 +11,29 @@
   margin-bottom: 20px;
   max-width: 580px;
 }
+.course-choice-note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: #fff8e8;
+  border: 1px solid #f0dfb8;
+  border-radius: 13px;
+  padding: 13px 15px;
+  margin-bottom: 14px;
+  color: #7a5a14;
+}
+.course-choice-note svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+.course-choice-note p {
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+.course-choice-note strong {
+  font-weight: 900;
+}
 .course-release-note {
   display: flex;
   gap: 12px;

@@ -1,15 +1,63 @@
 import React, { useState } from "react";
 import { Brand, Icon, Mascot, Modal } from "./UI";
-import { CharacterAvatar } from "./Avatar";
-import LiveChatWidget from "./LiveChatWidget";
+
+const AVATAR_COLORS = {
+  "turtle-green": "#4fae2d",
+  "owl-blue": "#1f9fd6",
+  "fox-orange": "#e78b16",
+  "cat-pink": "#ee6472",
+  "bear-brown": "#a9743f",
+  panda: "#3c4a52",
+};
+
+const FALLBACK_COLORS = [
+  "#4fae2d",
+  "#1f9fd6",
+  "#e78b16",
+  "#ee6472",
+  "#a9743f",
+  "#3c4a52",
+];
+
+function avatarColor(avatarId, name) {
+  if (avatarId && AVATAR_COLORS[avatarId]) return AVATAR_COLORS[avatarId];
+  let hash = 0;
+  for (const ch of name || "?") hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return FALLBACK_COLORS[hash % FALLBACK_COLORS.length];
+}
+
+function Avatar({ avatarId, name, size = 30 }) {
+  const initial = (name || avatarId || "?").trim().slice(0, 1).toUpperCase();
+  return (
+    <span
+      className="avatar-tile"
+      style={{
+        width: size,
+        height: size,
+        fontSize: Math.round(size * 0.42),
+        background: avatarColor(avatarId, name),
+      }}
+      aria-hidden="true"
+    >
+      {initial}
+    </span>
+  );
+}
+
+const ROLE_LABEL = { murid: "Murid", guru: "Guru", admin: "Admin" };
+
 export default function Layout({ page, data, navigate, children }) {
   const [info, setInfo] = useState(null),
     u = data.user;
   const menu = [
+    ["roadmap", "guide", "Roadmap"],
+    ["padepokan", "star", "Padepokan"],
+    ["vouchers", "trophy", "Voucher"],
+    ["payment", "flag", "Pembayaran"],
+    ["bank", "target", "Bank"],
     ["courses", "book", "Jalur"],
     ["learn", "home", "Belajar"],
     ["practice", "practice", "Latihan"],
-    ["quiz", "trophy", "Kuis"],
     ["profile", "user", "Profil"],
   ];
   return (
@@ -17,6 +65,23 @@ export default function Layout({ page, data, navigate, children }) {
       <aside className="sidebar">
         <a href="#/learn" className="brand-link" aria-label="Luma — beranda">
           <Brand />
+        </a>
+        <a
+          href="#/profile"
+          className="sidebar-user"
+          title={u.email || u.name}
+          aria-label={`Profil ${u.name}`}
+        >
+          <Avatar avatarId={u.avatarId} name={u.name} size={36} />
+          <span className="sidebar-user-main">
+            <span className="sidebar-user-name">{u.name}</span>
+            <span className="sidebar-user-role">
+              {ROLE_LABEL[u.role] ?? "Murid"}
+            </span>
+          </span>
+          <span className="sidebar-user-chevron" aria-hidden="true">
+            ›
+          </span>
         </a>
         <nav aria-label="Navigasi utama">
           {menu.map(([id, icon, label]) => (
@@ -90,14 +155,6 @@ export default function Layout({ page, data, navigate, children }) {
               <Icon name="heart" filled />
               <b>{u.hearts}</b>
             </button>
-            <a
-              href="#/profile"
-              className="topbar-profile-chip"
-              title={`${u.name} (${u.role === "teacher" ? "Guru" : "Murid"})`}
-            >
-              <CharacterAvatar avatarId={u.avatarId} size={28} />
-              <span>{u.name}</span>
-            </a>
           </div>
         </header>
         <div className="workspace">
@@ -229,7 +286,6 @@ export default function Layout({ page, data, navigate, children }) {
           </button>
         </Modal>
       )}
-      <LiveChatWidget user={u} />
     </div>
   );
 }

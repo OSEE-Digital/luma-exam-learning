@@ -1,4 +1,9 @@
 import { defineConfig } from "@playwright/test";
+const channel =
+  process.env.PW_CHANNEL === "bundled"
+    ? null
+    : process.env.PW_CHANNEL || "msedge";
+const legacyPort = Number(process.env.E2E_LEGACY_PORT || 4321);
 const server = (port, name) => ({
   command: "node server/index.js",
   url: `http://127.0.0.1:${port}/api/health`,
@@ -24,7 +29,7 @@ export default defineConfig({
   ],
   use: {
     browserName: "chromium",
-    channel: "msedge",
+    ...(channel ? { channel } : {}),
     headless: true,
     actionTimeout: 10000,
     trace: "off",
@@ -32,11 +37,6 @@ export default defineConfig({
     video: "off",
   },
   projects: [
-    {
-      name: "enhancements",
-      testMatch: "enhancements.spec.js",
-      use: { baseURL: "http://127.0.0.1:4332" },
-    },
     {
       name: "itp-listening",
       testMatch: "itp-listening.spec.js",
@@ -60,7 +60,12 @@ export default defineConfig({
     {
       name: "legacy",
       testMatch: "app.spec.js",
-      use: { baseURL: "http://127.0.0.1:4321" },
+      use: { baseURL: `http://127.0.0.1:${legacyPort}` },
+    },
+    {
+      name: "cohort",
+      testMatch: "cohort.spec.js",
+      use: { baseURL: "http://127.0.0.1:4332" },
     },
     {
       name: "exams",
@@ -94,13 +99,13 @@ export default defineConfig({
     },
   ],
   webServer: [
-    server(4332, "enhancements-v11"),
     server(4331, "itp-listening"),
     server(4330, "ielts-listening-v10"),
     server(4329, "toeic-listening-v9"),
     server(4328, "listening-v8"),
-    server(4321, "legacy-v2"),
+    server(legacyPort, "legacy-v2"),
     server(4322, "exams-v2"),
+    server(4332, "cohort"),
     server(4323, "evidence-v3"),
     server(4324, "ielts-v4"),
     server(4325, "itp-v5"),

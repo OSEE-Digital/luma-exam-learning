@@ -1,16 +1,26 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api";
-import { Brand, Spinner, ErrorBox } from "./components/UI";
+import { Brand, Icon, Spinner, ErrorBox } from "./components/UI";
 import Layout from "./components/Layout";
 import Auth from "./pages/Auth";
 import Learn from "./pages/Learn";
 import Practice from "./pages/Practice";
 import Profile from "./pages/Profile";
-import Quiz from "./pages/Quiz";
 import Session from "./pages/Session";
 import Courses from "./pages/Courses";
+import Roadmap from "./pages/Roadmap";
+import Padepokan from "./pages/Padepokan";
+import Payment from "./pages/Payment";
+import Vouchers from "./pages/Vouchers";
+import Quiz from "./pages/Quiz";
+import ClassRoom from "./pages/ClassRoom";
+import Bank from "./pages/Bank";
+import ProfileEdit from "./pages/ProfileEdit";
+import QuizSession from "./pages/QuizSession";
+import ChatWidget from "./pages/ChatWidget";
+import Teacher from "./pages/Teacher";
+import Admin from "./pages/Admin";
 import "./courses.css";
-import "./enhancements.css";
 const getRoute = () => window.location.hash.replace(/^#\/?/, "") || "learn";
 export default function App() {
   const [route, setRoute] = useState(getRoute),
@@ -96,12 +106,12 @@ export default function App() {
   useEffect(() => {
     if (
       user &&
+      (user.role ?? "murid") === "murid" &&
       !user.activeCourseId &&
-      !route.startsWith("session/") &&
-      !["courses", "profile", "quiz"].includes(route)
+      ["learn", "practice"].includes(route)
     )
       navigate("courses");
-  }, [user?.id, user?.activeCourseId, route, navigate]);
+  }, [user?.id, user?.activeCourseId, user?.role, route, navigate]);
   async function selectCourse(id) {
     if (startLock.current) return;
     startLock.current = true;
@@ -184,7 +194,86 @@ export default function App() {
         onAuthenticated={(u) => {
           setData(null);
           setUser(u);
-          navigate(u.activeCourseId ? "learn" : "courses");
+          navigate(
+            u.role === "guru"
+              ? "teacher"
+              : u.role === "admin"
+                ? "admin"
+                : u.activeCourseId
+                  ? "learn"
+                  : "courses",
+          );
+        }}
+      />
+    );
+  if (route.startsWith("class/"))
+    return (
+      <ClassRoom
+        key={route}
+        sessionId={route.slice(6)}
+        onExit={() => {
+          setData(null);
+          navigate(
+            user.role === "guru"
+              ? "teacher"
+              : user.role === "admin"
+                ? "admin"
+                : "roadmap",
+          );
+        }}
+      />
+    );
+  if (
+    (user.role === "guru" || user.role === "admin") &&
+    route === "profile-edit"
+  )
+    return (
+      <div className="tea-shell">
+        <header className="tea-top">
+          <div className="tea-brand">
+            <Brand />
+            <span className="tea-role">
+              {user.role === "admin" ? "ADMIN" : "GURU"}
+            </span>
+          </div>
+          <div className="tea-actions">
+            <a
+              className="btn secondary small"
+              href={user.role === "admin" ? "#/admin" : "#/teacher"}
+            >
+              ‹ Kembali
+            </a>
+            <button className="btn logout small" onClick={logout}>
+              <Icon name="exit" size={16} /> Keluar
+            </button>
+          </div>
+        </header>
+        <main className="tea-main">
+          <ProfileEdit standalone />
+        </main>
+      </div>
+    );
+  if (user.role === "guru") return <Teacher user={user} onLogout={logout} />;
+  if (user.role === "admin") return <Admin user={user} onLogout={logout} />;
+  if (route.startsWith("quiz/"))
+    return (
+      <Quiz
+        key={route}
+        quizId={route.slice(5)}
+        onExit={() => {
+          setData(null);
+          navigate("roadmap");
+        }}
+        onFinished={() => setData(null)}
+      />
+    );
+  if (route === "quiz-session")
+    return (
+      <QuizSession
+        key={route}
+        onExit={() => {
+          setData(null);
+          navigate("bank");
         }}
       />
     );
@@ -209,9 +298,18 @@ export default function App() {
         <Spinner label="Menyiapkan jalur belajarmu…" />
       </div>
     );
-  const page = ["courses", "learn", "practice", "quiz", "profile"].includes(
-    route,
-  )
+  const page = [
+    "courses",
+    "learn",
+    "practice",
+    "profile",
+    "roadmap",
+    "vouchers",
+    "bank",
+    "profile-edit",
+    "padepokan",
+    "payment",
+  ].includes(route)
     ? route
     : "learn";
   return (
@@ -228,11 +326,22 @@ export default function App() {
         <Learn data={data} onStart={start} busy={starting} />
       ) : page === "practice" ? (
         <Practice data={data} onStart={start} busy={starting} />
-      ) : page === "quiz" ? (
-        <Quiz user={data.user} onRefresh={refresh} onNavigate={navigate} />
+      ) : page === "roadmap" ? (
+        <Roadmap navigate={navigate} />
+      ) : page === "padepokan" ? (
+        <Padepokan />
+      ) : page === "vouchers" ? (
+        <Vouchers />
+      ) : page === "payment" ? (
+        <Payment />
+      ) : page === "bank" ? (
+        <Bank />
+      ) : page === "profile-edit" ? (
+        <ProfileEdit />
       ) : (
         <Profile data={data} onRefresh={refresh} onLogout={logout} />
       )}
+      <ChatWidget />
     </Layout>
   );
 }

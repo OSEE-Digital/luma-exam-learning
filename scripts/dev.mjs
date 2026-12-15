@@ -1,4 +1,12 @@
 import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
+if (typeof process.loadEnvFile === "function" && existsSync(".env")) {
+  try {
+    process.loadEnvFile(".env");
+  } catch (error) {
+    console.warn("Gagal memuat .env:", error.message);
+  }
+}
 const children = [
   spawn(process.execPath, ["--watch", "server/index.js"], {
     stdio: "inherit",

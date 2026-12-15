@@ -19,10 +19,271 @@ export function openDatabase(filename = "data/luma.sqlite") {
   try {
     transact(db, () => {
       const columns = db.prepare("PRAGMA table_info(users)").all();
-      if (!columns.some((c) => c.name === "active_course_id")) {
+      const has = (name) => columns.some((c) => c.name === name);
+      if (!has("active_course_id")) {
         db.exec("ALTER TABLE users ADD COLUMN active_course_id TEXT");
         db.prepare("UPDATE users SET active_course_id=?").run("foundation-a1");
       }
+      if (!has("role"))
+        db.exec(
+          "ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'murid'",
+        );
+      if (!has("teacher_id"))
+        db.exec("ALTER TABLE users ADD COLUMN teacher_id TEXT");
+      if (!has("payment_status"))
+        db.exec("ALTER TABLE users ADD COLUMN payment_status TEXT");
+      if (!has("avatar_id"))
+        db.exec("ALTER TABLE users ADD COLUMN avatar_id TEXT");
+      db.exec(`CREATE TABLE IF NOT EXISTS cycles (
+        id TEXT PRIMARY KEY,
+        day1_date TEXT NOT NULL,
+        label TEXT,
+        status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','closed')),
+        created_at INTEGER NOT NULL
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS cycles_day1 ON cycles(day1_date);
+      CREATE TABLE IF NOT EXISTS enrollments (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        cycle_id TEXT NOT NULL REFERENCES cycles(id) ON DELETE CASCADE,
+        teacher_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+        day1_date TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','completed','withdrawn')),
+        created_at INTEGER NOT NULL
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS enrollment_user_active ON enrollments(user_id) WHERE status='active';
+      CREATE INDEX IF NOT EXISTS enrollment_teacher ON enrollments(teacher_id);
+      CREATE TABLE IF NOT EXISTS materials (
+        id TEXT PRIMARY KEY,
+        type TEXT NOT NULL CHECK(type IN ('text','video','audio')),
+        title TEXT NOT NULL,
+        section TEXT NOT NULL CHECK(section IN ('listening','structure','written','reading')),
+        body TEXT,
+        url TEXT,
+        created_by TEXT REFERENCES users(id) ON DELETE SET NULL,
+        created_at INTEGER NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS material_progress (
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        material_id TEXT NOT NULL,
+        completed_at INTEGER NOT NULL,
+        PRIMARY KEY(user_id,material_id)
+      );
+      CREATE TABLE IF NOT EXISTS quizzes (
+        id TEXT PRIMARY KEY,
+        title TEXT NOT NULL,
+        section TEXT NOT NULL CHECK(section IN ('listening','structure','written','reading')),
+        time_limit INTEGER,
+        questions TEXT NOT NULL,
+        created_by TEXT REFERENCES users(id) ON DELETE SET NULL,
+        created_at INTEGER NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS quiz_attempts (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        quiz_id TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','completed')),
+        state TEXT NOT NULL,
+        created_at INTEGER NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS quiz_receipts (
+        attempt_id TEXT REFERENCES quiz_attempts(id) ON DELETE CASCADE,
+        request_id TEXT NOT NULL,
+        fingerprint TEXT NOT NULL,
+        response TEXT NOT NULL,
+        PRIMARY KEY(attempt_id,request_id)
+      );
+      CREATE TABLE IF NOT EXISTS assignments (
+        id TEXT PRIMARY KEY,
+        cycle_id TEXT NOT NULL REFERENCES cycles(id) ON DELETE CASCADE,
+        day INTEGER NOT NULL CHECK(day BETWEEN 1 AND 7),
+        kind TEXT NOT NULL CHECK(kind IN ('material','quiz')),
+        ref_id TEXT NOT NULL,
+        user_id TEXT REFERENCES users(id) ON DELETE CASCADE,
+        created_by TEXT REFERENCES users(id) ON DELETE SET NULL,
+        created_at INTEGER NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS assignments_cycle ON assignments(cycle_id,day);
+      CREATE TABLE IF NOT EXISTS class_sessions (
+        id TEXT PRIMARY KEY,
+        cycle_id TEXT NOT NULL REFERENCES cycles(id) ON DELETE CASCADE,
+        day INTEGER NOT NULL CHECK(day IN (1,3,5)),
+        room_url TEXT NOT NULL,
+        scheduled_at INTEGER,
+        started_at INTEGER,
+        created_at INTEGER NOT NULL,
+        UNIQUE(cycle_id,day)
+      );
+      CREATE TABLE IF NOT EXISTS attendance (
+        session_id TEXT NOT NULL REFERENCES class_sessions(id) ON DELETE CASCADE,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        joined_at INTEGER NOT NULL,
+        PRIMARY KEY(session_id,user_id)
+      );
+      CREATE TABLE IF NOT EXISTS vouchers (
+        id TEXT PRIMARY KEY,
+        code TEXT NOT NULL UNIQUE,
+        type TEXT NOT NULL CHECK(type IN ('mockup','official')),
+        status TEXT NOT NULL DEFAULT 'unused' CHECK(status IN ('unused','assigned','used')),
+        expires_at INTEGER,
+        created_at INTEGER NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS voucher_grants (
+        id TEXT PRIMARY KEY,
+        enrollment_id TEXT NOT NULL REFERENCES enrollments(id) ON DELETE CASCADE,
+        voucher_id TEXT NOT NULL REFERENCES vouchers(id) ON DELETE CASCADE,
+        type TEXT NOT NULL CHECK(type IN ('mockup','official')),
+        created_at INTEGER NOT NULL,
+        used_at INTEGER,
+        UNIQUE(voucher_id)
+      );
+      CREATE INDEX IF NOT EXISTS voucher_grants_enrollment ON voucher_grants(enrollment_id);
+      CREATE TABLE IF NOT EXISTS orders (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','paid','failed','refunded')),
+        amount INTEGER,
+        provider_ref TEXT,
+        created_at INTEGER NOT NULL,
+        paid_at INTEGER
+      );
+      CREATE INDEX IF NOT EXISTS orders_user ON orders(user_id);
+      CREATE TABLE IF NOT EXISTS question_bank (
+        id TEXT PRIMARY KEY,
+        subject TEXT NOT NULL CHECK(subject IN ('listening','structure','written','reading')),
+        payload TEXT NOT NULL,
+        created_at INTEGER NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS question_bank_subject ON question_bank(subject);
+      CREATE TABLE IF NOT EXISTS question_rotation (
+        id TEXT PRIMARY KEY,
+        cycle_week TEXT NOT NULL,
+        subject TEXT NOT NULL,
+        item_ids TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        UNIQUE(cycle_week, subject)
+      );
+      CREATE TABLE IF NOT EXISTS bank_materials (
+        id TEXT PRIMARY KEY,
+        kind TEXT NOT NULL,
+        section TEXT,
+        test_type TEXT,
+        title TEXT NOT NULL,
+        payload TEXT NOT NULL,
+        created_at INTEGER NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS bank_materials_kind ON bank_materials(kind);
+      CREATE TABLE IF NOT EXISTS quiz_sessions (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','completed')),
+        state TEXT NOT NULL,
+        created_at INTEGER NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS quiz_session_receipts (
+        attempt_id TEXT REFERENCES quiz_sessions(id) ON DELETE CASCADE,
+        request_id TEXT NOT NULL,
+        fingerprint TEXT NOT NULL,
+        response TEXT NOT NULL,
+        PRIMARY KEY(attempt_id, request_id)
+      );
+      CREATE TABLE IF NOT EXISTS support_messages (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        recipient_role TEXT NOT NULL CHECK(recipient_role IN ('guru','admin')),
+        body TEXT NOT NULL,
+        provider_status TEXT,
+        created_at INTEGER NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS cycle_blueprint_config (
+        cycle_id TEXT PRIMARY KEY REFERENCES cycles(id) ON DELETE CASCADE,
+        enabled INTEGER NOT NULL DEFAULT 0,
+        drip_policy TEXT NOT NULL DEFAULT 'completion' CHECK(drip_policy IN ('completion','time')),
+        live_provider TEXT NOT NULL DEFAULT 'jitsi' CHECK(live_provider IN ('jitsi','zoom')),
+        updated_at INTEGER NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS diagnostic_results (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        cycle_id TEXT NOT NULL REFERENCES cycles(id) ON DELETE CASCADE,
+        assessment_type TEXT NOT NULL CHECK(assessment_type IN ('pre_test','post_test')),
+        attempt_ref TEXT NOT NULL,
+        total_score INTEGER,
+        subtopics TEXT,
+        weak_topics TEXT,
+        raw TEXT,
+        created_at INTEGER NOT NULL,
+        UNIQUE(user_id, assessment_type, attempt_ref)
+      );
+      CREATE TABLE IF NOT EXISTS sync_events (
+        event_id TEXT PRIMARY KEY,
+        created_at INTEGER NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS additional_unlocks (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        cycle_id TEXT NOT NULL REFERENCES cycles(id) ON DELETE CASCADE,
+        material_id TEXT NOT NULL,
+        topic TEXT,
+        created_at INTEGER NOT NULL,
+        UNIQUE(user_id, cycle_id, material_id)
+      );
+      CREATE TABLE IF NOT EXISTS blueprint_node_progress (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        cycle_id TEXT NOT NULL REFERENCES cycles(id) ON DELETE CASCADE,
+        day INTEGER NOT NULL CHECK(day BETWEEN 2 AND 6),
+        node TEXT NOT NULL CHECK(node IN ('listening','structure','written','additional','roblox')),
+        completed_at INTEGER NOT NULL,
+        UNIQUE(user_id, cycle_id, day, node)
+      );
+      CREATE TABLE IF NOT EXISTS roblox_codes (
+        id TEXT PRIMARY KEY,
+        code TEXT NOT NULL UNIQUE,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        cycle_id TEXT NOT NULL REFERENCES cycles(id) ON DELETE CASCADE,
+        day INTEGER NOT NULL CHECK(day BETWEEN 2 AND 6),
+        expires_at INTEGER,
+        redeemed_at INTEGER,
+        created_at INTEGER NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS certificates (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        cycle_id TEXT NOT NULL REFERENCES cycles(id) ON DELETE CASCADE,
+        issued_at INTEGER NOT NULL,
+        UNIQUE(user_id, cycle_id)
+      );
+      CREATE TABLE IF NOT EXISTS blueprint_sessions (
+        id TEXT PRIMARY KEY,
+        cycle_id TEXT NOT NULL REFERENCES cycles(id) ON DELETE CASCADE,
+        kind TEXT NOT NULL CHECK(kind IN ('live_briefing','mentor_checkup')),
+        day INTEGER NOT NULL CHECK(day IN (1,3,6)),
+        provider TEXT NOT NULL DEFAULT 'jitsi' CHECK(provider IN ('jitsi','zoom')),
+        join_url TEXT,
+        external_meeting_id TEXT,
+        scheduled_at INTEGER,
+        started_at INTEGER,
+        created_at INTEGER NOT NULL,
+        UNIQUE(cycle_id, kind, day)
+      );
+      CREATE TABLE IF NOT EXISTS blueprint_attendance (
+        session_id TEXT NOT NULL REFERENCES blueprint_sessions(id) ON DELETE CASCADE,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        joined_at INTEGER NOT NULL,
+        PRIMARY KEY(session_id, user_id)
+      );
+      CREATE TABLE IF NOT EXISTS lynk_checkouts (
+        id TEXT PRIMARY KEY,
+        order_id TEXT NOT NULL UNIQUE REFERENCES orders(id) ON DELETE CASCADE,
+        product_block_id TEXT,
+        product_name TEXT,
+        price INTEGER,
+        checkout_url TEXT,
+        mode TEXT NOT NULL DEFAULT 'link',
+        lynk_order_id TEXT,
+        created_at INTEGER NOT NULL
+      );`);
     });
   } catch (error) {
     db.close();

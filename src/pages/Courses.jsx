@@ -54,6 +54,16 @@ export default function Courses({ onSelect, busy }) {
         Mulai dari latihan yang tersedia. Kamu bisa berpindah jalur tanpa
         kehilangan progress.
       </p>
+      {!catalog.selectedCourseId && (
+        <div className="course-choice-note" role="status">
+          <Icon name="lock" size={18} />
+          <p>
+            Pilih satu jalur dulu. Setelah kamu menekan <strong>MULAI</strong>,
+            menu <strong>Belajar</strong> dan <strong>Latihan</strong> di
+            sidebar akan aktif.
+          </p>
+        </div>
+      )}
       <div className="course-release-note">
         <Icon name="leaf" size={21} />
         <p>

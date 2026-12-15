@@ -122,13 +122,52 @@ Password tidak disimpan plaintext. Session berlaku tujuh hari, disimpan sebagai 
 
 Untuk backup, hentikan server dengan normal, lalu salin database beserta file SQLite `-wal`/`-shm` jika masih ada. Jangan menghapus `data/` untuk memperbaiki tes; tes memakai `tests/.tmp/` sendiri. Tidak ada endpoint publik untuk reset akun/data.
 
+## Cohort ITP 7 hari (Task 1)
+
+Selain jalur latihan mandiri, aplikasi kini punya alur cohort TOEFL ITP (mengacu `docs/WIKI.md`):
+
+- **Peran**: `murid`, `guru`, `admin`. Registrasi default `murid`. Bootstrap admin pertama: daftar akun di aplikasi, lalu `node scripts/make-admin.mjs email@contoh.test`.
+- **Cycle 7 hari**: Day 1 = Senin (WIB); konfirmasi pembayaran ≤ Minggu → Senin berikutnya, setelah Minggu → minggu depannya. Day 1 dicatat otomatis dan tidak berubah.
+- **Roadmap murid**: Day 1–7 dengan materi & quiz yang di-assign guru, tombol Masuk Kelas (Day 1/3/5), dan voucher.
+- **Materi & quiz**: guru membuat materi (teks/video/audio) dan quiz A–D dengan timer + pembahasan, lalu assign ke cycle/hari. Quiz dinilai di server.
+- **Voucher osee.co.id**: admin mengunggah kode dan meng-assign ke murid; voucher resmi kedaluwarsa Day 1 + 30 hari; status Aktif/Sudah Dipakai/Kadaluarsa; salin 1 klik + tautan + panduan.
+- **Video conference**: embed Jitsi Meet di dalam webapp (Day 1/3/5); kehadiran dicatat saat murid bergabung.
+- **Pantauan guru**: daftar murid cycle aktif + matriks per hari (materi selesai, skor quiz, kehadiran, status voucher).
+- **Kelas & progres**: guru membuka kelas via **Kelola Materi → Sesi kelas → Masuk Kelas**; murid melihat ringkasan progres (hari/materi/quiz, kelas berikutnya, status voucher) di atas Roadmap, materi/quiz dikelompokkan per 4 mapel, dan Day 6 punya blok **Post-Test**.
+- **Pembayaran**: order dibuat saat registrasi; admin bisa konfirmasi manual, atau provider memanggil `/api/payments/webhook` (header `x-webhook-secret`, env `PAYMENT_WEBHOOK_SECRET`).
+
+Env opsional: `OSEE_URL`, `OSEE_GUIDE`, `VC_DOMAIN` (default `meet.jit.si`), `PAYMENT_WEBHOOK_SECRET`. Salin `.env.example` → `.env` (jangan commit; `.env` di-gitignore). `npm run dev` memuat `.env` otomatis dan memakai Vite di **5174** (`APP_ORIGIN` harus sama, sudah diset di `.env`); `npm start` tidak memuat `.env`. Spesifikasi Task 2 (bank soal + rotasi mingguan) dan Task 3 (profil/avatar, quiz gaya Quizizz, live chat AnyChat) ada di `openspec/changes/`.
+
+### Task 2 & 3 — fondasi yang sudah ada
+
+- **Bank soal + rotasi** (`#/bank`): `GET /api/bank/slice` mengembalikan soal per mapel untuk rotasi mingguan (batas **Minggu 00:00 WIB**). Admin mengimpor soal lewat `POST /api/admin/bank/import`; tab **Bank** di konsol admin juga menampilkan **daftar soal** (prompt/opsi/kunci) + tombol hapus. Seed asli masih menunggu 3 dokumen kurikulum.
+- **Quiz sesi gaya Quizizz** (`#/quiz-session`): 10–20 soal dari bank, dinilai server + pembahasan per soal.
+- **Profil/avatar** (`#/profile-edit`): nama panggilan + 6 avatar placeholder; aset avatar final menyusul.
+- **Live chat bantuan** (widget pojok kanan bawah): kirim ke Guru/Admin; diteruskan ke chat AnyChat lewat `POST /public/v1/chat/{id}/message` (header `x-api-key`) bila `ANYCHAT_API_KEY` + `ANYCHAT_CHAT_ID` diset (`ANYCHAT_BASE_URL` opsional), jika tidak tersimpan dengan status `skipped`. Retensi pesan bisa dimatikan dengan `SUPPORT_RETENTION=off`.
+
+E2E role-flow (macOS, bundled Chromium): `PW_CHANNEL=bundled E2E_LEGACY_PORT=4341 npx playwright test --project=cohort`.
+
+### Padepokan TOEFL blueprint (alignment)
+
+Layer tambahan di atas flow cohort WIKI (tanpa mengubah Task 1–3):
+
+- **Hari 0–7**: Hari 0 Pre-Test (sinkron skor + topik lemah dari Sistem Mock-up), Hari 1 Live Briefing + Rapor Diagnostik + auto-unlock Additional Materials, Hari 2–6 **5 node/hari** (Listening/Structure/Written 45m + Additional + Roblox Redeem Code), Hari 7 Post-Test + grafik perbandingan + Auto-Certificate.
+- **Drip content** per-cycle (`completion` default / `time` 00:00 WIB), **Roblox Redeem Code**, **live check-up Hari 3 & 6** (Jitsi default / Zoom adapter), dan monitoring guru blueprint.
+- Aktifkan per cycle: `PATCH /api/admin/cycles/:id/blueprint { enabled, drip_policy, live_provider }`.
+- Detail kontrak/endpoint/env/rollback: `docs/padepokan-blueprint.md`.
+- Halaman murid: `#/padepokan`.
+
+### Pembayaran Lynk.id
+
+Integrasi Open API Lynk.id untuk pendaftaran (checkout link + webhook `payment.received`/`payment.expired` dengan verifikasi `X-Lynk-Signature`, auto-enroll ke cycle Senin berikutnya). Halaman murid `#/payment`. Env: `LYNK_API_KEY`, `LYNK_BLOCK_ID`, `LYNK_MERCHANT_KEY`, `LYNK_BASE_URL`, `LYNK_AUTO_ENROLL`, `LYNK_DEFAULT_TEACHER_ID`. Detail: `docs/lynk-payment.md`.
+
 ## Batas rilis
 
 Ini **starter preview lokal multiuser**, belum public production deployment. Kurikulum panjang lengkap, Listening bagian penuh/lintas aksen, recording/speaking dan feedback writing berbasis rubric belum tersedia. Listening awal ITP/iBT/TOEIC/IELTS memakai72 klip sintetis, belum mendapat review akustik manusia/independen. Tidak ada prediksi band atau skor resmi. Materi telah diperiksa secara internal, belum mendapat review pedagogis independen.
 
 Migrasi menambah pilihan course tanpa menghapus data; akun lama tetap masuk ke prototipe A1. Akun baru memilih jalur. Snapshot attempt baru melindungi sesi dari perubahan isi; ID legacy dipertahankan sebagai jalur kompatibilitas.
 
-Belum ada email verification, reset password, admin CMS, offline sync, pembayaran, leaderboard, AI tutor, atau seluruh fitur/soal Duolingo. Email adalah identifier akun dan belum dibuktikan kepemilikannya; jangan pakai password yang sama dengan layanan lain. Browser di perangkat fisik, Safari/Firefox, deployment HTTPS, backup restore operasional, dan beban multi-instance belum diverifikasi.
+Belum ada email verification, reset password, offline sync, leaderboard, AI tutor, integrasi pembayaran otomatis lynk.id (baru kerangka order + webhook/manual), integrasi AnyChat nyata (adapter API sudah ada; tinggal `ANYCHAT_API_KEY` + `ANYCHAT_CHAT_ID` dan channel WhatsApp aktif), seed bank soal asli (3 dokumen kurikulum), maupun aset avatar final — fondasi Task 2/3 (bank rotasi, quiz sesi, avatar placeholder, live chat) sudah tersedia. Email adalah identifier akun dan belum dibuktikan kepemilikannya; jangan pakai password yang sama dengan layanan lain. Browser di perangkat fisik, Safari/Firefox, deployment HTTPS, backup restore operasional, dan beban multi-instance belum diverifikasi.
 
 Sebelum publikasi internet perlu scope terpisah untuk hosting persisten, HTTPS, pengaturan trusted proxy/rate limit, backup, pengelolaan akun dan privasi. Jangan deploy SQLite ini ke filesystem serverless yang sementara.
 

@@ -10,7 +10,8 @@ const fail = (status, message, code) => {
 function anychatConfig() {
   const apiKey = process.env.ANYCHAT_API_KEY;
   const chatId = process.env.ANYCHAT_CHAT_ID;
-  if (!apiKey || !chatId) return null;
+  const agentId = process.env.ANYCHAT_AGENT_ID;
+  if (!apiKey || !chatId || !agentId) return null;
   return {
     baseUrl: (process.env.ANYCHAT_BASE_URL || DEFAULT_ANYCHAT_BASE_URL).replace(
       /\/+$/,
@@ -18,6 +19,7 @@ function anychatConfig() {
     ),
     apiKey,
     chatId,
+    agentId,
   };
 }
 
@@ -50,6 +52,7 @@ export function installSupport({ app, db, now, requireUser }) {
             },
             body: JSON.stringify({
               message: `[Luma · ke ${recipientRole}] ${req.user.name}: ${message}`,
+              agent: provider.agentId,
             }),
             signal: AbortSignal.timeout(5000),
           },

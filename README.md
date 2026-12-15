@@ -143,7 +143,7 @@ Env opsional: `OSEE_URL`, `OSEE_GUIDE`, `VC_DOMAIN` (default `meet.jit.si`), `PA
 - **Bank soal + rotasi** (`#/bank`): `GET /api/bank/slice` mengembalikan soal per mapel untuk rotasi mingguan (batas **Minggu 00:00 WIB**). Admin mengimpor soal lewat `POST /api/admin/bank/import`; tab **Bank** di konsol admin juga menampilkan **daftar soal** (prompt/opsi/kunci) + tombol hapus. Seed asli masih menunggu 3 dokumen kurikulum.
 - **Quiz sesi gaya Quizizz** (`#/quiz-session`): 10–20 soal dari bank, dinilai server + pembahasan per soal.
 - **Profil/avatar** (`#/profile-edit`): nama panggilan + 6 avatar placeholder; aset avatar final menyusul.
-- **Live chat bantuan** (widget pojok kanan bawah): kirim ke Guru/Admin; diteruskan ke chat AnyChat lewat `POST /public/v1/chat/{id}/message` (header `x-api-key`) bila `ANYCHAT_API_KEY` + `ANYCHAT_CHAT_ID` diset (`ANYCHAT_BASE_URL` opsional), jika tidak tersimpan dengan status `skipped`. Retensi pesan bisa dimatikan dengan `SUPPORT_RETENTION=off`.
+- **Live chat bantuan** (widget pojok kanan bawah): kirim ke Guru/Admin; diteruskan ke chat AnyChat lewat `POST /public/v1/chat/{id}/message` (header `x-api-key`, body `agent`) bila `ANYCHAT_API_KEY` + `ANYCHAT_CHAT_ID` + `ANYCHAT_AGENT_ID` diset (`ANYCHAT_BASE_URL` opsional), jika tidak tersimpan dengan status `skipped`. Retensi pesan bisa dimatikan dengan `SUPPORT_RETENTION=off`.
 
 E2E role-flow (macOS, bundled Chromium): `PW_CHANNEL=bundled E2E_LEGACY_PORT=4341 npx playwright test --project=cohort`.
 
@@ -167,7 +167,7 @@ Ini **starter preview lokal multiuser**, belum public production deployment. Kur
 
 Migrasi menambah pilihan course tanpa menghapus data; akun lama tetap masuk ke prototipe A1. Akun baru memilih jalur. Snapshot attempt baru melindungi sesi dari perubahan isi; ID legacy dipertahankan sebagai jalur kompatibilitas.
 
-Belum ada email verification, reset password, offline sync, leaderboard, AI tutor, integrasi pembayaran otomatis lynk.id (baru kerangka order + webhook/manual), integrasi AnyChat nyata (adapter API sudah ada; tinggal `ANYCHAT_API_KEY` + `ANYCHAT_CHAT_ID` dan channel WhatsApp aktif), seed bank soal asli (3 dokumen kurikulum), maupun aset avatar final — fondasi Task 2/3 (bank rotasi, quiz sesi, avatar placeholder, live chat) sudah tersedia. Email adalah identifier akun dan belum dibuktikan kepemilikannya; jangan pakai password yang sama dengan layanan lain. Browser di perangkat fisik, Safari/Firefox, deployment HTTPS, backup restore operasional, dan beban multi-instance belum diverifikasi.
+Belum ada email verification, reset password, offline sync, leaderboard, AI tutor, integrasi pembayaran otomatis lynk.id (baru kerangka order + webhook/manual), integrasi AnyChat nyata (adapter API sudah ada; tinggal `ANYCHAT_API_KEY` + `ANYCHAT_CHAT_ID` + `ANYCHAT_AGENT_ID` dan channel WhatsApp aktif), seed bank soal asli (3 dokumen kurikulum), maupun aset avatar final — fondasi Task 2/3 (bank rotasi, quiz sesi, avatar placeholder, live chat) sudah tersedia. Email adalah identifier akun dan belum dibuktikan kepemilikannya; jangan pakai password yang sama dengan layanan lain. Browser di perangkat fisik, Safari/Firefox, deployment HTTPS, backup restore operasional, dan beban multi-instance belum diverifikasi.
 
 Sebelum publikasi internet perlu scope terpisah untuk hosting persisten, HTTPS, pengaturan trusted proxy/rate limit, backup, pengelolaan akun dan privasi. Jangan deploy SQLite ini ke filesystem serverless yang sementara.
 

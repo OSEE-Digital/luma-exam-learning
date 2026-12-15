@@ -30,6 +30,7 @@ function clearAnychatEnv() {
     ANYCHAT_BASE_URL: process.env.ANYCHAT_BASE_URL,
     ANYCHAT_API_KEY: process.env.ANYCHAT_API_KEY,
     ANYCHAT_CHAT_ID: process.env.ANYCHAT_CHAT_ID,
+    ANYCHAT_AGENT_ID: process.env.ANYCHAT_AGENT_ID,
   };
   for (const key of Object.keys(saved)) delete process.env[key];
   return () => {
@@ -125,6 +126,7 @@ test("with AnyChat API key and chat id the message is forwarded and marked sent"
   const calls = [];
   process.env.ANYCHAT_API_KEY = "anychat-test-key";
   process.env.ANYCHAT_CHAT_ID = "chat-123";
+  process.env.ANYCHAT_AGENT_ID = "agent-456";
   globalThis.fetch = async (url, options) => {
     calls.push({
       url: String(url),
@@ -158,6 +160,7 @@ test("with AnyChat API key and chat id the message is forwarded and marked sent"
     assert.equal(calls[0].headers["Content-Type"], "application/json");
     assert.deepEqual(JSON.parse(calls[0].body), {
       message: "[Luma · ke guru] Sari: Halo guru",
+      agent: "agent-456",
     });
   } finally {
     globalThis.fetch = originalFetch;
@@ -172,6 +175,7 @@ test("AnyChat API failure stores the message with failed status", async () => {
   const originalFetch = globalThis.fetch;
   process.env.ANYCHAT_API_KEY = "anychat-test-key";
   process.env.ANYCHAT_CHAT_ID = "chat-123";
+  process.env.ANYCHAT_AGENT_ID = "agent-456";
   globalThis.fetch = async () => new Response("nope", { status: 500 });
   try {
     const post = await agent

@@ -1868,6 +1868,7 @@ button.stat {
   .nav-item > span {
     display: none;
   }
+  .sidebar-user,
   .sidebar-bottom {
     display: none;
   }
@@ -1898,17 +1899,29 @@ button.stat {
   }
   .sidebar nav {
     flex-direction: row;
-    gap: 8px;
+    gap: 6px;
     height: 62px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+  }
+  .sidebar nav::-webkit-scrollbar {
+    display: none;
   }
   .nav-item {
-    flex: 1;
+    flex: 0 0 auto;
+    min-width: 56px;
     flex-direction: column;
     gap: 4px;
     height: 60px;
+    padding: 0 8px;
     border: 0;
     border-radius: 13px;
-    font-size: 11px;
+    font-size: 10.5px;
+    white-space: nowrap;
+    scroll-snap-align: center;
   }
   .nav-item > span {
     display: block;

@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { api } from "../api";
 import { Brand, Mascot, Icon } from "../components/UI";
 import { AVATAR_CATALOG, CharacterAvatar } from "../components/Avatar";
+import "../auth.css";
+
 export default function Auth({ onAuthenticated }) {
   const [mode, setMode] = useState("register"),
     [busy, setBusy] = useState(false),
@@ -21,9 +23,7 @@ export default function Auth({ onAuthenticated }) {
         method: "POST",
         body: {
           ...data,
-          ...(mode === "register"
-            ? { dailyGoal: goal, role, avatarId }
-            : {}),
+          ...(mode === "register" ? { dailyGoal: goal, role, avatarId } : {}),
         },
       });
       onAuthenticated(r.user);
@@ -34,11 +34,11 @@ export default function Auth({ onAuthenticated }) {
     }
   }
   return (
-    <div className="auth-page">
-      <header className="auth-header">
+    <div className="au">
+      <header className="au-header">
         <Brand />
         <button
-          className="btn ghost"
+          className="btn ghost au-switch"
           onClick={() => {
             setMode(mode === "register" ? "login" : "register");
             setError("");
@@ -47,13 +47,13 @@ export default function Auth({ onAuthenticated }) {
           {mode === "register" ? "SUDAH PUNYA AKUN?" : "BUAT AKUN BARU"}
         </button>
       </header>
-      <main className="auth-main">
-        <section className="auth-story">
-          <div className="speech-tag">Pelan-pelan juga sampai.</div>
-          <div className="auth-mascot">
-            <span className="orbit orbit-one">hello!</span>
-            <Mascot size={255} />
-            <span className="orbit orbit-two">halo!</span>
+      <main className="au-main">
+        <section className="au-story">
+          <span className="au-speech">Pelan-pelan juga sampai.</span>
+          <div className="au-mascot">
+            <span className="au-orbit one">hello!</span>
+            <Mascot size={230} />
+            <span className="au-orbit two">halo!</span>
           </div>
           <h1>
             Langkah kecil.
@@ -65,7 +65,7 @@ export default function Auth({ onAuthenticated }) {
             <br />
             Satu pelajaran, satu pencapaian baru.
           </p>
-          <div className="auth-benefits">
+          <div className="au-benefits">
             <span>
               <Icon name="check" />
               Latihan singkat
@@ -76,24 +76,26 @@ export default function Auth({ onAuthenticated }) {
             </span>
           </div>
         </section>
-        <section className="auth-form-area">
-          <span className="eyebrow">BAHASA INGGRIS · UNTUK PEMULA</span>
-          <h2>
-            {mode === "register"
-              ? "Mulai cerita barumu."
-              : "Senang kamu kembali!"}
-          </h2>
-          <p>
-            {mode === "register"
-              ? "Buat akun, lalu ambil langkah pertamamu."
-              : "Masuk dan lanjutkan langkah terakhir."}
-          </p>
-          <form onSubmit={submit} key={mode}>
+        <section className="au-panel">
+          <div className="au-panel-head">
+            <span className="eyebrow">BAHASA INGGRIS · UNTUK PEMULA</span>
+            <h2>
+              {mode === "register"
+                ? "Mulai cerita barumu."
+                : "Senang kamu kembali!"}
+            </h2>
+            <p>
+              {mode === "register"
+                ? "Buat akun, lalu ambil langkah pertamamu."
+                : "Masuk dan lanjutkan langkah terakhir."}
+            </p>
+          </div>
+          <form onSubmit={submit} key={mode} className="au-form">
             {mode === "register" && (
               <>
-                <fieldset className="role-picker">
+                <fieldset className="au-fieldset">
                   <legend>Daftar sebagai</legend>
-                  <div className="role-grid">
+                  <div className="au-roles">
                     {[
                       ["student", "Murid", "Belajar, kuis & tanya guru"],
                       ["teacher", "Guru", "Kelola kuis & jawab murid"],
@@ -101,7 +103,9 @@ export default function Auth({ onAuthenticated }) {
                       <button
                         key={val}
                         type="button"
-                        className={role === val ? "role-card selected" : "role-card"}
+                        className={
+                          role === val ? "au-role selected" : "au-role"
+                        }
                         aria-pressed={role === val}
                         disabled={busy}
                         onClick={() => setRole(val)}
@@ -112,8 +116,8 @@ export default function Auth({ onAuthenticated }) {
                     ))}
                   </div>
                 </fieldset>
-                <label>
-                  Nama panggilan
+                <label className="au-field">
+                  <span>Nama panggilan</span>
                   <input
                     name="name"
                     autoComplete="nickname"
@@ -124,17 +128,17 @@ export default function Auth({ onAuthenticated }) {
                     disabled={busy}
                   />
                 </label>
-                <fieldset className="avatar-picker compact">
+                <fieldset className="au-fieldset au-avatars">
                   <legend>Pilih karakter avatar</legend>
-                  <div className="avatar-strip">
+                  <div className="au-avatar-strip">
                     {AVATAR_CATALOG.map((av) => (
                       <button
                         key={av.id}
                         type="button"
                         className={
                           avatarId === av.id
-                            ? "avatar-option selected"
-                            : "avatar-option"
+                            ? "au-avatar selected"
+                            : "au-avatar"
                         }
                         aria-label={`Pilih avatar ${av.name}`}
                         aria-pressed={avatarId === av.id}
@@ -142,15 +146,15 @@ export default function Auth({ onAuthenticated }) {
                         onClick={() => setAvatarId(av.id)}
                         title={av.name}
                       >
-                        <CharacterAvatar avatarId={av.id} size={42} />
+                        <CharacterAvatar avatarId={av.id} size={40} />
                       </button>
                     ))}
                   </div>
                 </fieldset>
               </>
             )}
-            <label>
-              Email
+            <label className="au-field">
+              <span>Email</span>
               <input
                 name="email"
                 type="email"
@@ -161,8 +165,10 @@ export default function Auth({ onAuthenticated }) {
                 disabled={busy}
               />
             </label>
-            <label htmlFor="password">Kata sandi</label>
-            <div className="password-field">
+            <label className="au-field" htmlFor="password">
+              <span>Kata sandi</span>
+            </label>
+            <div className="au-password">
               <input
                 id="password"
                 name="password"
@@ -187,14 +193,14 @@ export default function Auth({ onAuthenticated }) {
               </button>
             </div>
             {mode === "register" && (
-              <fieldset className="goals">
+              <fieldset className="au-fieldset au-goals">
                 <legend>Target kecilmu setiap hari</legend>
-                <div>
+                <div className="au-goal-grid">
                   {[10, 20, 30].map((n, i) => (
                     <button
                       key={n}
                       type="button"
-                      className={goal === n ? "goal selected" : "goal"}
+                      className={goal === n ? "au-goal selected" : "au-goal"}
                       aria-pressed={goal === n}
                       onClick={() => setGoal(n)}
                     >
@@ -210,19 +216,23 @@ export default function Auth({ onAuthenticated }) {
                 {error}
               </p>
             )}
-            <button className="btn primary full" type="submit" disabled={busy}>
+            <button
+              className="btn primary full au-submit"
+              type="submit"
+              disabled={busy}
+            >
               {busy ? "SEBENTAR…" : mode === "register" ? "BUAT AKUN" : "MASUK"}
               <Icon name="arrow" size={19} />
             </button>
           </form>
-          <p className="auth-note">
+          <p className="au-note">
             Akun disimpan di server Luma, bukan akun Duolingo. Gunakan kata
             sandi khusus untuk versi awal ini. Verifikasi email dan reset kata
             sandi belum tersedia.
           </p>
         </section>
       </main>
-      <footer className="auth-footer">
+      <footer className="au-footer">
         Dibuat untuk langkah pertamamu.{" "}
         <span>Konten orisinal · Tidak berafiliasi dengan Duolingo</span>
       </footer>

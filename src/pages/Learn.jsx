@@ -10,6 +10,12 @@ export default function Learn({ data, onStart, busy }) {
   const total = data.totalLessons || 0,
     done = data.completedLessons || 0,
     pct = total ? Math.round((done / total) * 100) : 0;
+  const continuing = Boolean(
+    current &&
+    data.activeAttempts.some(
+      (a) => a.lesson_id === current.id && a.mode === "learn",
+    ),
+  );
   return (
     <div className="lrn">
       <section className="lrn-hero">
@@ -33,6 +39,19 @@ export default function Learn({ data, onStart, busy }) {
               {done} / {total} selesai
             </span>
           </div>
+          {current && (
+            <div className="lrn-hero-actions">
+              <button
+                type="button"
+                className="lrn-cta"
+                disabled={busy}
+                onClick={() => onStart(current.id)}
+              >
+                {continuing ? "Lanjutkan belajar" : "Mulai belajar"}
+                <Icon name="arrow" size={17} />
+              </button>
+            </div>
+          )}
         </div>
         <div className="lrn-progress">
           <span className="lrn-progress-num">{pct}%</span>
@@ -86,6 +105,13 @@ export default function Learn({ data, onStart, busy }) {
                 </button>
               </div>
             </header>
+            <div className="lrn-unit-bar" aria-hidden="true">
+              <span
+                style={{
+                  width: `${unitTotal ? (unitDone / unitTotal) * 100 : 0}%`,
+                }}
+              />
+            </div>
             <div className="lrn-path">
               {u.lessons.map((l, j) => {
                 const isCurrent = l.id === current?.id;

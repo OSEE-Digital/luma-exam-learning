@@ -640,3 +640,168 @@
     font-size: 16px;
   }
 }
+
+/* Hero CTA & unit progress bar */
+.lrn-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.lrn-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+  color: #1f4f13;
+  font-size: 12.5px;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  box-shadow: 0 10px 22px -14px rgba(0, 0, 0, 0.45);
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s,
+    filter 0.15s;
+}
+.lrn-cta:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.02);
+  box-shadow: 0 14px 26px -14px rgba(0, 0, 0, 0.5);
+}
+.lrn-cta:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.lrn-cta svg {
+  color: #3f8a22;
+}
+.lrn-node:focus-visible,
+.lrn-guide-btn:focus-visible,
+.lrn-cta:focus-visible {
+  outline: 3px solid rgba(104, 190, 60, 0.45);
+  outline-offset: 2px;
+}
+.lrn-unit-bar {
+  height: 3px;
+  background: #eef3ea;
+}
+.lrn-unit-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 0 999px 999px 0;
+  background: linear-gradient(90deg, var(--unit-accent), #8fdf5f);
+  transition: width 0.3s ease;
+}
+
+/* Modern rightbar for the Learn page */
+.page-learn .rightbar {
+  top: 104px;
+  gap: 14px;
+}
+.page-learn .rightbar > section {
+  padding: 18px;
+  border: 1px solid #e6ece1;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow:
+    0 1px 2px rgba(31, 55, 20, 0.03),
+    0 14px 30px -24px rgba(35, 75, 18, 0.35);
+}
+.page-learn .card-title h2 {
+  font-size: 15px;
+  letter-spacing: -0.2px;
+}
+.page-learn .card-title > svg {
+  width: 21px;
+  height: 21px;
+}
+.page-learn .goal-line {
+  gap: 10px;
+  margin: 14px 0 12px;
+}
+.page-learn .goal-line > svg {
+  width: 28px;
+  height: 28px;
+}
+.page-learn .goal-line strong {
+  font-size: 20px;
+  letter-spacing: -0.4px;
+}
+.page-learn .goal-line strong span {
+  font-size: 12.5px;
+}
+.page-learn .goal-line p {
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.page-learn .meter {
+  height: 9px;
+}
+.page-learn .meter > span {
+  background: linear-gradient(90deg, #7cc64c, #5aa832);
+}
+.page-learn .meter > span:after {
+  display: none;
+}
+.page-learn .streak-card > p {
+  margin: 10px 0 14px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.page-learn .week {
+  gap: 4px;
+}
+.page-learn .week > div {
+  gap: 6px;
+  font-size: 10px;
+}
+.page-learn .day {
+  width: 28px;
+  height: 28px;
+  background: #f2f5ef;
+}
+.page-learn .day.active {
+  background: linear-gradient(160deg, #ffe9ac, #ffd668);
+  color: #9a650f;
+}
+.page-learn .streak-card > small {
+  margin-top: 12px;
+  font-size: 10px;
+  color: #98a58f;
+}
+.page-learn .rightbar .buddy-card {
+  padding-bottom: 18px;
+  border-color: #e2eed8;
+  background: linear-gradient(160deg, #f8fcf5, #edf7e6);
+}
+.page-learn .buddy-card > h2 {
+  margin-bottom: 6px;
+  font-size: 16px;
+}
+.page-learn .buddy-card > p {
+  margin-bottom: 14px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.page-learn .buddy-card .btn {
+  min-height: 42px;
+  border-radius: 12px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+.page-learn .sidebar-disclaimer {
+  color: #9aa796;
+}
+
+@media (max-width: 1050px) {
+  .page-learn .rightbar {
+    display: none;
+  }
+}

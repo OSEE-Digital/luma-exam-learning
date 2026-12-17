@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { Icon, Modal, Spinner, ErrorBox } from "../components/UI";
+import "../catalog.css";
+
 const families = [
   ["all", "Semua"],
   ["itp", "ITP"],
@@ -8,6 +10,7 @@ const families = [
   ["toeic", "TOEIC"],
   ["ielts", "IELTS"],
 ];
+
 export default function Courses({ onSelect, busy }) {
   const [catalog, setCatalog] = useState(null),
     [filter, setFilter] = useState("all"),
@@ -43,20 +46,29 @@ export default function Courses({ onSelect, busy }) {
     ),
     ready = catalog.courses.filter((c) => c.availability === "preview");
   return (
-    <>
-      <div className="page-heading course-heading">
-        <div>
-          <span className="eyebrow">SATU TUJUAN, BANYAK LANGKAH</span>
-          <h1>Pilih tujuan belajarmu</h1>
+    <div className="crs">
+      <section className="crs-hero">
+        <span className="eyebrow">SATU TUJUAN, BANYAK LANGKAH</span>
+        <h1>Pilih tujuan belajarmu</h1>
+        <p className="crs-intro">
+          Mulai dari latihan yang tersedia. Kamu bisa berpindah jalur tanpa
+          kehilangan progress.
+        </p>
+        <div className="crs-hero-meta">
+          <span className="crs-badge-info ok">
+            {ready.length} jalur pratinjau siap
+          </span>
+          <span className="crs-badge-info">
+            {catalog.courses.length} jalur tersedia
+          </span>
         </div>
-      </div>
-      <p className="course-intro">
-        Mulai dari latihan yang tersedia. Kamu bisa berpindah jalur tanpa
-        kehilangan progress.
-      </p>
+      </section>
+
       {!catalog.selectedCourseId && (
-        <div className="course-choice-note" role="status">
-          <Icon name="lock" size={18} />
+        <div className="crs-note" role="status">
+          <span className="crs-note-icon">
+            <Icon name="lock" size={18} />
+          </span>
           <p>
             Pilih satu jalur dulu. Setelah kamu menekan <strong>MULAI</strong>,
             menu <strong>Belajar</strong> dan <strong>Latihan</strong> di
@@ -64,21 +76,23 @@ export default function Courses({ onSelect, busy }) {
           </p>
         </div>
       )}
-      <div className="course-release-note">
-        <Icon name="leaf" size={21} />
+
+      <div className="crs-release">
+        <span className="crs-release-icon">
+          <Icon name="leaf" size={20} />
+        </span>
         <p>
           <strong>Masih bertumbuh.</strong> {ready.length} jalur punya starter
           lessons. Ini pratinjau materi, belum kurikulum lengkap atau prediksi
           skor ujian.
         </p>
       </div>
-      <div className="course-filters" role="group" aria-label="Filter ujian">
+
+      <div className="crs-filters" role="group" aria-label="Filter ujian">
         {families.map(([id, label]) => (
           <button
             key={id}
-            className={
-              filter === id ? "course-filter selected" : "course-filter"
-            }
+            className={filter === id ? "crs-filter selected" : "crs-filter"}
             aria-pressed={filter === id}
             onClick={() => setFilter(id)}
           >
@@ -86,27 +100,25 @@ export default function Courses({ onSelect, busy }) {
           </button>
         ))}
       </div>
-      <p className="course-results-count">{shown.length} jalur ditampilkan</p>
-      <div className="course-grid">
+      <p className="crs-count">{shown.length} jalur ditampilkan</p>
+      <div className="crs-grid">
         {shown.map((c) => (
           <article
             key={c.id}
             data-course-id={c.id}
-            className={`course-card ${catalog.selectedCourseId === c.id ? "current-course" : ""}`}
+            className={`crs-card ${catalog.selectedCourseId === c.id ? "current" : ""} ${c.availability === "planned" ? "planned" : ""}`}
           >
-            <div className="course-card-top">
-              <span className={`course-badge course-badge-${c.color}`}>
-                {c.badge}
-              </span>
+            <div className="crs-card-top">
+              <span className={`crs-badge ${c.color}`}>{c.badge}</span>
               <span
-                className={`availability ${c.availability === "planned" ? "planned" : ""}`}
+                className={`crs-avail ${c.availability === "planned" ? "planned" : ""}`}
               >
                 {c.availability === "planned" ? "Belum tersedia" : "Pratinjau"}
               </span>
             </div>
             <h2>{c.name}</h2>
-            <p className="course-description">{c.description}</p>
-            <div className="course-card-progress">
+            <p className="crs-desc">{c.description}</p>
+            <div className="crs-progress">
               {c.availability === "planned" ? (
                 <span>Engine dan materi masih disiapkan.</span>
               ) : (
@@ -120,7 +132,7 @@ export default function Courses({ onSelect, busy }) {
             </div>
             {c.availability === "preview" && (
               <div
-                className="meter"
+                className="crs-meter"
                 role="progressbar"
                 aria-label={`Progress ${c.name}`}
                 aria-valuemin={0}
@@ -134,10 +146,10 @@ export default function Courses({ onSelect, busy }) {
                 />
               </div>
             )}
-            <div className="course-card-actions">
+            <div className="crs-actions">
               {c.availability === "preview" && (
                 <button
-                  className="btn primary"
+                  className="btn primary crs-start"
                   disabled={busy}
                   aria-label={`Belajar ${c.name}`}
                   onClick={() => onSelect(c.id)}
@@ -151,7 +163,7 @@ export default function Courses({ onSelect, busy }) {
                 </button>
               )}
               <button
-                className={`btn ${c.availability === "planned" ? "secondary full" : "course-plan"}`}
+                className={`crs-plan ${c.availability === "planned" ? "full" : ""}`}
                 aria-label={`Rencana ${c.name}`}
                 onClick={() => setDetail(c)}
               >
@@ -161,7 +173,7 @@ export default function Courses({ onSelect, busy }) {
           </article>
         ))}
       </div>
-      <details className="legacy-access">
+      <details className="crs-legacy">
         <summary>Prototipe awal A1</summary>
         <p>
           Latihan Bahasa Inggris umum dari versi awal tetap ada. Ini bukan
@@ -177,28 +189,35 @@ export default function Courses({ onSelect, busy }) {
       </details>
       {detail && (
         <Modal title={detail.name} onClose={() => setDetail(null)}>
-          <span className="roadmap-status">
-            {detail.availability === "planned"
-              ? "Belum tersedia untuk belajar"
-              : "Starter tersedia · kurikulum belum lengkap"}
-          </span>
-          <p className="roadmap-coverage">{detail.coverageNote}</p>
-          <h3 className="roadmap-heading">Arah materi berikutnya</h3>
-          <ol className="course-roadmap">
-            {detail.roadmap.map((item, i) => (
-              <li key={i}>{item}</li>
-            ))}
-          </ol>
-          <p className="muted-note">
-            Daftar ini adalah rencana, bukan pelajaran yang sudah diterbitkan.
-            Konten original Luma; bukan materi resmi atau layanan yang
-            berafiliasi dengan penyelenggara ujian.
-          </p>
-          <button className="btn primary full" onClick={() => setDetail(null)}>
-            MENGERTI
-          </button>
+          <div className="crs-modal">
+            <span
+              className={`crs-modal-status ${detail.availability === "planned" ? "planned" : ""}`}
+            >
+              {detail.availability === "planned"
+                ? "Belum tersedia untuk belajar"
+                : "Starter tersedia · kurikulum belum lengkap"}
+            </span>
+            <p className="crs-modal-coverage">{detail.coverageNote}</p>
+            <h3>Arah materi berikutnya</h3>
+            <ol className="crs-roadmap">
+              {detail.roadmap.map((item, i) => (
+                <li key={i}>{item}</li>
+              ))}
+            </ol>
+            <p className="muted-note">
+              Daftar ini adalah rencana, bukan pelajaran yang sudah diterbitkan.
+              Konten original Luma; bukan materi resmi atau layanan yang
+              berafiliasi dengan penyelenggara ujian.
+            </p>
+            <button
+              className="btn primary full"
+              onClick={() => setDetail(null)}
+            >
+              MENGERTI
+            </button>
+          </div>
         </Modal>
       )}
-    </>
+    </div>
   );
 }

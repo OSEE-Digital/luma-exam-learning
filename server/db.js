@@ -191,9 +191,24 @@ export function openDatabase(filename = "data/luma.sqlite") {
         id TEXT PRIMARY KEY,
         user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
         recipient_role TEXT NOT NULL CHECK(recipient_role IN ('guru','admin')),
+        teacher_id TEXT,
         body TEXT NOT NULL,
         provider_status TEXT,
         created_at INTEGER NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS support_replies (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        provider_message_id TEXT NOT NULL UNIQUE,
+        sender_label TEXT,
+        sender_user_id TEXT,
+        thread_role TEXT,
+        body TEXT NOT NULL,
+        created_at INTEGER NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS support_reads (
+        user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+        last_read_at INTEGER NOT NULL
       );
       CREATE TABLE IF NOT EXISTS cycle_blueprint_config (
         cycle_id TEXT PRIMARY KEY REFERENCES cycles(id) ON DELETE CASCADE,
@@ -284,6 +299,20 @@ export function openDatabase(filename = "data/luma.sqlite") {
         lynk_order_id TEXT,
         created_at INTEGER NOT NULL
       );`);
+      const supportMessageCols = db
+        .prepare("PRAGMA table_info(support_messages)")
+        .all()
+        .map((c) => c.name);
+      if (!supportMessageCols.includes("teacher_id"))
+        db.exec("ALTER TABLE support_messages ADD COLUMN teacher_id TEXT");
+      const supportReplyCols = db
+        .prepare("PRAGMA table_info(support_replies)")
+        .all()
+        .map((c) => c.name);
+      if (!supportReplyCols.includes("sender_user_id"))
+        db.exec("ALTER TABLE support_replies ADD COLUMN sender_user_id TEXT");
+      if (!supportReplyCols.includes("thread_role"))
+        db.exec("ALTER TABLE support_replies ADD COLUMN thread_role TEXT");
     });
   } catch (error) {
     db.close();

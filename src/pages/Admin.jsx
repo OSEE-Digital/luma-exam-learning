@@ -3,6 +3,7 @@ import { api } from "../api";
 import { Brand, Icon, Spinner, ErrorBox } from "../components/UI";
 import { formatCycleRange, formatDate } from "../format";
 import EmptyState from "../components/EmptyState";
+import SupportInbox, { useSupportUnread } from "../components/SupportInbox";
 import "../program.css";
 import "../admin-bank.css";
 import "../admin.css";
@@ -58,6 +59,7 @@ export default function Admin({ user, onLogout }) {
   const [bankTotal, setBankTotal] = useState(0);
   const [bankPages, setBankPages] = useState(1);
   const [bankLoading, setBankLoading] = useState(false);
+  const [supportUnread, setSupportUnread] = useSupportUnread();
 
   const refresh = useCallback(async () => {
     try {
@@ -169,23 +171,36 @@ export default function Admin({ user, onLogout }) {
       <header className="staff-top">
         <Brand />
         <div className="staff-tabs">
-          {["users", "cycles", "vouchers", "orders", "bank"].map((t) => (
-            <button
-              key={t}
-              className={tab === t ? "active" : ""}
-              onClick={() => setTab(t)}
-            >
-              {t === "users"
-                ? "Pengguna"
-                : t === "cycles"
-                  ? "Cycle"
-                  : t === "vouchers"
-                    ? "Voucher"
-                    : t === "orders"
-                      ? "Pembayaran"
-                      : "Bank Soal"}
-            </button>
-          ))}
+          {["users", "cycles", "vouchers", "orders", "bank", "support"].map(
+            (t) => (
+              <button
+                key={t}
+                className={tab === t ? "active" : ""}
+                onClick={() => setTab(t)}
+              >
+                {t === "support" ? (
+                  <>
+                    Bantuan
+                    {supportUnread > 0 && tab !== "support" && (
+                      <span className="support-tab-badge">
+                        {supportUnread > 9 ? "9+" : supportUnread}
+                      </span>
+                    )}
+                  </>
+                ) : t === "users" ? (
+                  "Pengguna"
+                ) : t === "cycles" ? (
+                  "Cycle"
+                ) : t === "vouchers" ? (
+                  "Voucher"
+                ) : t === "orders" ? (
+                  "Pembayaran"
+                ) : (
+                  "Bank Soal"
+                )}
+              </button>
+            ),
+          )}
           <a className="btn secondary small" href="#/profile-edit">
             Profil
           </a>
@@ -1042,6 +1057,9 @@ export default function Admin({ user, onLogout }) {
               )}
             </section>
           </>
+        )}
+        {tab === "support" && (
+          <SupportInbox role="admin" onRead={setSupportUnread} />
         )}
       </main>
     </div>

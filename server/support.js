@@ -2,14 +2,17 @@ import { newId } from "./auth.js";
 
 const RECIPIENTS = ["guru", "admin"];
 const ALLOWED_KEYS = ["recipientRole", "body"];
+const REPLY_KEYS = ["body"];
 const DEFAULT_ANYCHAT_BASE_URL = "https://api.anychat.one/public/v1";
+const LUMA_PREFIX = "[Luma · ke ";
 const fail = (status, message, code) => {
   throw Object.assign(new Error(message), { status, code });
 };
 
 function anychatConfig() {
   const apiKey = process.env.ANYCHAT_API_KEY;
-  const chatId = process.env.ANYCHAT_CHAT_ID;
+  const chatId =
+    process.env.ANYCHAT_ADMIN_CHAT_ID || process.env.ANYCHAT_CHAT_ID;
   const agentId = process.env.ANYCHAT_AGENT_ID;
   if (!apiKey || !chatId || !agentId) return null;
   return {
@@ -23,7 +26,199 @@ function anychatConfig() {
   };
 }
 
+function assignedTeacherId(db, userId) {
+  const enrollment = db
+    .prepare(
+      "SELECT teacher_id FROM enrollments WHERE user_id=? AND status='active' ORDER BY created_at DESC LIMIT 1",
+    )
+    .get(userId);
+  if (enrollment?.teacher_id) return enrollment.teacher_id;
+  const user = db
+    .prepare("SELECT teacher_id FROM users WHERE id=?")
+    .get(userId);
+  return user?.teacher_id || null;
+}
+
+function requireStaff(req) {
+  if (!["guru", "admin"].includes(req.user.role))
+    fail(
+      403,
+      "Hanya guru atau admin yang dapat membuka inbox bantuan.",
+      "FORBIDDEN",
+    );
+}
+
+function replyItem(row) {
+  return {
+    id: row.id,
+    direction: "in",
+    senderLabel:
+      row.sender_label || (row.thread_role === "guru" ? "Guru" : "Admin"),
+    body: row.body,
+    createdAt: row.created_at,
+  };
+}
+
+async function syncReplies(db, provider, now) {
+  if (!provider) return [];
+  try {
+    const response = await fetch(
+      `${provider.baseUrl}/chat/${encodeURIComponent(provider.chatId)}/message`,
+      {
+        headers: { "x-api-key": provider.apiKey },
+        signal: AbortSignal.timeout(4000),
+      },
+    );
+    if (!response.ok) return [];
+    const payload = await response.json().catch(() => null);
+    const items = Array.isArray(payload?.data)
+      ? payload.data
+      : Array.isArray(payload)
+        ? payload
+        : [];
+    if (!items.length) return [];
+    const insert = db.prepare(
+      "INSERT OR IGNORE INTO support_replies(id,user_id,provider_message_id,sender_label,sender_user_id,thread_role,body,created_at) VALUES(?,?,?,?,?,?,?,?)",
+    );
+    const findOwner = db.prepare(
+      "SELECT user_id FROM support_messages WHERE recipient_role='admin' AND created_at <= ? ORDER BY created_at DESC, rowid DESC LIMIT 1",
+    );
+    const inserted = [];
+    for (const item of items) {
+      if (!item || item.id == null) continue;
+      const body = typeof item.message === "string" ? item.message.trim() : "";
+      if (!body) continue;
+      if (item.is_service || item.is_bot) continue;
+      if (item.from_guid === provider.agentId && body.startsWith(LUMA_PREFIX))
+        continue;
+      const createdAt = Number(item.created_at) * 1000;
+      if (!Number.isFinite(createdAt) || createdAt <= 0) continue;
+      const owner = findOwner.get(createdAt);
+      if (!owner) continue;
+      const replyId = newId();
+      const result = insert.run(
+        replyId,
+        owner.user_id,
+        String(item.id),
+        "Admin",
+        null,
+        "admin",
+        body,
+        createdAt,
+      );
+      if (result.changes > 0)
+        inserted.push({
+          userId: owner.user_id,
+          reply: {
+            id: replyId,
+            direction: "in",
+            senderLabel: "Admin",
+            body,
+            createdAt,
+          },
+        });
+    }
+    return inserted;
+  } catch {
+    return [];
+  }
+}
+
 export function installSupport({ app, db, now, requireUser }) {
+  const streamClients = new Set();
+  let syncTimer = null;
+  let syncing = false;
+
+  const broadcast = (predicate, payload) => {
+    const data = `data: ${JSON.stringify(payload)}\n\n`;
+    for (const client of streamClients) {
+      if (!predicate(client.user)) continue;
+      try {
+        client.res.write(data);
+      } catch {
+        streamClients.delete(client);
+      }
+    }
+  };
+
+  const notifyReplies = (inserted) => {
+    for (const item of inserted) {
+      const teacherId = assignedTeacherId(db, item.userId);
+      broadcast((user) => user.id === item.userId, {
+        type: "support",
+        kind: "reply",
+        userId: item.userId,
+        reply: item.reply,
+      });
+      broadcast(
+        (user) =>
+          user.role === "admin" ||
+          (user.role === "guru" && user.id === teacherId),
+        { type: "support", kind: "inbox", userId: item.userId },
+      );
+    }
+  };
+
+  const ensureSyncTimer = () => {
+    if (syncTimer) return;
+    syncTimer = setInterval(async () => {
+      if (syncing) return;
+      const provider = anychatConfig();
+      if (!provider) return;
+      syncing = true;
+      try {
+        const inserted = await syncReplies(db, provider, now);
+        notifyReplies(inserted);
+      } catch {
+        return;
+      } finally {
+        syncing = false;
+      }
+    }, 5000);
+    syncTimer.unref?.();
+  };
+
+  app.get("/api/support/stream", requireUser, (req, res) => {
+    res.writeHead(200, {
+      "Content-Type": "text/event-stream; charset=utf-8",
+      "Cache-Control": "no-cache, no-transform",
+      Connection: "keep-alive",
+      "X-Accel-Buffering": "no",
+    });
+    res.write(": connected\n\n");
+    const client = { res, user: req.user };
+    streamClients.add(client);
+    ensureSyncTimer();
+    const heartbeat = setInterval(() => {
+      try {
+        res.write(": ping\n\n");
+      } catch {
+        clearInterval(heartbeat);
+        streamClients.delete(client);
+      }
+    }, 25000);
+    heartbeat.unref?.();
+    req.on("close", () => {
+      clearInterval(heartbeat);
+      streamClients.delete(client);
+      if (!streamClients.size && syncTimer) {
+        clearInterval(syncTimer);
+        syncTimer = null;
+      }
+    });
+  });
+
+  app.get("/api/support/context", requireUser, (req, res) => {
+    const teacherId =
+      req.user.role === "murid" ? assignedTeacherId(db, req.user.id) : null;
+    const teacher = teacherId
+      ? db.prepare("SELECT id, name FROM users WHERE id=?").get(teacherId)
+      : null;
+    res.json({
+      teacher: teacher ? { id: teacher.id, name: teacher.name } : null,
+    });
+  });
+
   app.post("/api/support/messages", requireUser, async (req, res) => {
     const input = req.body ?? {};
     if (Object.keys(input).some((key) => !ALLOWED_KEYS.includes(key)))
@@ -40,7 +235,12 @@ export function installSupport({ app, db, now, requireUser }) {
     const provider = anychatConfig();
     let providerStatus = "skipped";
     let delivered = false;
-    if (provider) {
+    let teacherId = null;
+
+    if (recipientRole === "guru") {
+      teacherId = assignedTeacherId(db, req.user.id);
+      providerStatus = "web";
+    } else if (provider) {
       try {
         const response = await fetch(
           `${provider.baseUrl}/chat/${encodeURIComponent(provider.chatId)}/message`,
@@ -51,7 +251,7 @@ export function installSupport({ app, db, now, requireUser }) {
               "Content-Type": "application/json",
             },
             body: JSON.stringify({
-              message: `[Luma · ke ${recipientRole}] ${req.user.name}: ${message}`,
+              message: `[Luma · ke admin] ${req.user.name}: ${message}`,
               agent: provider.agentId,
             }),
             signal: AbortSignal.timeout(5000),
@@ -69,34 +269,280 @@ export function installSupport({ app, db, now, requireUser }) {
     }
 
     const stored = (process.env.SUPPORT_RETENTION || "session") !== "off";
-    if (stored)
+    const createdAt = now();
+    if (stored) {
       db.prepare(
-        "INSERT INTO support_messages(id,user_id,recipient_role,body,provider_status,created_at) VALUES(?,?,?,?,?,?)",
+        "INSERT INTO support_messages(id,user_id,recipient_role,teacher_id,body,provider_status,created_at) VALUES(?,?,?,?,?,?,?)",
       ).run(
         newId(),
         req.user.id,
         recipientRole,
+        teacherId,
         message,
         providerStatus,
-        now(),
+        createdAt,
       );
+      broadcast(
+        (user) =>
+          user.role === "admin" ||
+          (user.role === "guru" &&
+            recipientRole === "guru" &&
+            user.id === teacherId),
+        {
+          type: "support",
+          kind: "message",
+          userId: req.user.id,
+          studentName: req.user.name,
+          recipientRole,
+          body: message,
+          createdAt,
+        },
+      );
+    }
     res.json({ ok: true, delivered, providerStatus, stored });
   });
 
-  app.get("/api/support/messages", requireUser, (req, res) => {
-    const rows = db
+  app.get("/api/support/messages", requireUser, async (req, res) => {
+    const inserted = await syncReplies(db, anychatConfig(), now);
+    notifyReplies(inserted);
+    const sent = db
       .prepare(
         "SELECT * FROM support_messages WHERE user_id=? ORDER BY created_at DESC, rowid DESC LIMIT 20",
       )
       .all(req.user.id);
-    res.json({
-      messages: rows.map((m) => ({
+    const replies = db
+      .prepare(
+        "SELECT * FROM support_replies WHERE user_id=? ORDER BY created_at DESC, rowid DESC LIMIT 20",
+      )
+      .all(req.user.id);
+    const messages = [
+      ...sent.map((m) => ({
         id: m.id,
+        direction: "out",
         recipientRole: m.recipient_role,
         body: m.body,
         providerStatus: m.provider_status,
         createdAt: m.created_at,
       })),
+      ...replies.map(replyItem),
+    ]
+      .sort((a, b) => a.createdAt - b.createdAt)
+      .slice(-20);
+    res.json({ messages });
+  });
+
+  app.get("/api/support/unread", requireUser, (req, res) => {
+    const readRow = db
+      .prepare("SELECT last_read_at FROM support_reads WHERE user_id=?")
+      .get(req.user.id);
+    const lastRead = readRow?.last_read_at || 0;
+    if (req.user.role === "guru") {
+      const row = db
+        .prepare(
+          "SELECT COUNT(*) AS n FROM support_messages WHERE recipient_role='guru' AND teacher_id=? AND created_at > ?",
+        )
+        .get(req.user.id, lastRead);
+      return res.json({ unread: row?.n || 0 });
+    }
+    if (req.user.role === "admin") {
+      const row = db
+        .prepare(
+          "SELECT COUNT(*) AS n FROM support_messages WHERE created_at > ?",
+        )
+        .get(lastRead);
+      return res.json({ unread: row?.n || 0 });
+    }
+    const row = db
+      .prepare(
+        "SELECT COUNT(*) AS n FROM support_replies WHERE user_id=? AND created_at > ?",
+      )
+      .get(req.user.id, lastRead);
+    const latest = db
+      .prepare(
+        "SELECT * FROM support_replies WHERE user_id=? AND created_at > ? ORDER BY created_at DESC, rowid DESC LIMIT 1",
+      )
+      .get(req.user.id, lastRead);
+    res.json({
+      unread: row?.n || 0,
+      latest: latest ? replyItem(latest) : null,
     });
+  });
+
+  app.post("/api/support/read", requireUser, (req, res) => {
+    const at = now();
+    db.prepare(
+      "INSERT INTO support_reads(user_id,last_read_at) VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET last_read_at=excluded.last_read_at",
+    ).run(req.user.id, at);
+    res.json({ ok: true, lastReadAt: at });
+  });
+
+  app.get("/api/support/inbox", requireUser, (req, res) => {
+    requireStaff(req);
+    const isGuru = req.user.role === "guru";
+    const messageRows = isGuru
+      ? db
+          .prepare(
+            `SELECT m.user_id, m.body, m.created_at, 'out' AS direction, u.name AS student_name
+             FROM support_messages m JOIN users u ON u.id=m.user_id
+             WHERE m.recipient_role='guru' AND m.teacher_id=?
+             ORDER BY m.created_at DESC, m.rowid DESC LIMIT 200`,
+          )
+          .all(req.user.id)
+      : db
+          .prepare(
+            `SELECT m.user_id, m.body, m.created_at, 'out' AS direction, u.name AS student_name
+             FROM support_messages m JOIN users u ON u.id=m.user_id
+             ORDER BY m.created_at DESC, m.rowid DESC LIMIT 200`,
+          )
+          .all();
+    const replyRows = isGuru
+      ? db
+          .prepare(
+            `SELECT r.user_id, r.body, r.created_at, 'in' AS direction, u.name AS student_name
+             FROM support_replies r JOIN users u ON u.id=r.user_id
+             WHERE r.thread_role='guru'
+               AND EXISTS (SELECT 1 FROM support_messages m
+                           WHERE m.user_id=r.user_id AND m.recipient_role='guru' AND m.teacher_id=?)
+             ORDER BY r.created_at DESC, r.rowid DESC LIMIT 200`,
+          )
+          .all(req.user.id)
+      : db
+          .prepare(
+            `SELECT r.user_id, r.body, r.created_at, 'in' AS direction, u.name AS student_name
+             FROM support_replies r JOIN users u ON u.id=r.user_id
+             ORDER BY r.created_at DESC, r.rowid DESC LIMIT 200`,
+          )
+          .all();
+    const threads = new Map();
+    for (const row of [...messageRows, ...replyRows]) {
+      const current = threads.get(row.user_id);
+      if (!current || row.created_at > current.lastAt) {
+        threads.set(row.user_id, {
+          userId: row.user_id,
+          studentName: row.student_name,
+          lastMessage: row.body,
+          lastAt: row.created_at,
+          lastDirection: row.direction,
+        });
+      }
+    }
+    res.json({
+      threads: [...threads.values()].sort((a, b) => b.lastAt - a.lastAt),
+    });
+  });
+
+  app.get("/api/support/inbox/:userId", requireUser, (req, res) => {
+    requireStaff(req);
+    const isGuru = req.user.role === "guru";
+    const student = db
+      .prepare("SELECT id, name FROM users WHERE id=?")
+      .get(req.params.userId);
+    if (!student) fail(404, "Murid tidak ditemukan.", "NOT_FOUND");
+    if (isGuru && assignedTeacherId(db, student.id) !== req.user.id)
+      fail(403, "Ini bukan murid yang ditugaskan kepada Anda.", "FORBIDDEN");
+    const sent = isGuru
+      ? db
+          .prepare(
+            "SELECT * FROM support_messages WHERE user_id=? AND recipient_role='guru' AND teacher_id=? ORDER BY created_at ASC, rowid ASC LIMIT 100",
+          )
+          .all(student.id, req.user.id)
+      : db
+          .prepare(
+            "SELECT * FROM support_messages WHERE user_id=? ORDER BY created_at ASC, rowid ASC LIMIT 100",
+          )
+          .all(student.id);
+    const replies = isGuru
+      ? db
+          .prepare(
+            "SELECT * FROM support_replies WHERE user_id=? AND thread_role='guru' ORDER BY created_at ASC, rowid ASC LIMIT 100",
+          )
+          .all(student.id)
+      : db
+          .prepare(
+            "SELECT * FROM support_replies WHERE user_id=? ORDER BY created_at ASC, rowid ASC LIMIT 100",
+          )
+          .all(student.id);
+    const messages = [
+      ...sent.map((m) => ({
+        id: m.id,
+        direction: "out",
+        recipientRole: m.recipient_role,
+        body: m.body,
+        providerStatus: m.provider_status,
+        createdAt: m.created_at,
+      })),
+      ...replies.map(replyItem),
+    ]
+      .sort((a, b) => a.createdAt - b.createdAt)
+      .slice(-100);
+    res.json({
+      student: { id: student.id, name: student.name },
+      messages,
+    });
+  });
+
+  app.post("/api/support/inbox/:userId/reply", requireUser, (req, res) => {
+    requireStaff(req);
+    const input = req.body ?? {};
+    if (Object.keys(input).some((key) => !REPLY_KEYS.includes(key)))
+      fail(400, "Permintaan berisi kolom yang tidak dikenal.", "UNKNOWN_FIELD");
+    if (typeof input.body !== "string")
+      fail(400, "Pesan harus berupa teks.", "INVALID_BODY");
+    const body = input.body.trim();
+    if (body.length < 1 || body.length > 1000)
+      fail(400, "Pesan harus 1–1000 karakter.", "INVALID_BODY");
+
+    const student = db
+      .prepare("SELECT id, name FROM users WHERE id=?")
+      .get(req.params.userId);
+    if (!student) fail(404, "Murid tidak ditemukan.", "NOT_FOUND");
+    const isGuru = req.user.role === "guru";
+    if (isGuru) {
+      if (assignedTeacherId(db, student.id) !== req.user.id)
+        fail(403, "Ini bukan murid yang ditugaskan kepada Anda.", "FORBIDDEN");
+      const hasThread = db
+        .prepare(
+          "SELECT id FROM support_messages WHERE user_id=? AND recipient_role='guru' AND teacher_id=? LIMIT 1",
+        )
+        .get(student.id, req.user.id);
+      if (!hasThread)
+        fail(404, "Belum ada pesan bantuan dari murid ini.", "NOT_FOUND");
+    } else {
+      const hasThread = db
+        .prepare("SELECT id FROM support_messages WHERE user_id=? LIMIT 1")
+        .get(student.id);
+      if (!hasThread)
+        fail(404, "Belum ada pesan bantuan dari murid ini.", "NOT_FOUND");
+    }
+    const id = newId();
+    const createdAt = now();
+    const senderLabel = isGuru ? "Guru" : "Admin";
+    db.prepare(
+      "INSERT INTO support_replies(id,user_id,provider_message_id,sender_label,sender_user_id,thread_role,body,created_at) VALUES(?,?,?,?,?,?,?,?)",
+    ).run(
+      id,
+      student.id,
+      `web:${id}`,
+      senderLabel,
+      req.user.id,
+      isGuru ? "guru" : "admin",
+      body,
+      createdAt,
+    );
+    const replyPayload = { id, direction: "in", senderLabel, body, createdAt };
+    broadcast((user) => user.id === student.id, {
+      type: "support",
+      kind: "reply",
+      userId: student.id,
+      reply: replyPayload,
+    });
+    const teacherId = assignedTeacherId(db, student.id);
+    broadcast(
+      (user) =>
+        user.role === "admin" ||
+        (user.role === "guru" && user.id === teacherId),
+      { type: "support", kind: "inbox", userId: student.id },
+    );
+    res.json({ ok: true, reply: replyPayload });
   });
 }

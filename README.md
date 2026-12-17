@@ -143,7 +143,7 @@ Env opsional: `OSEE_URL`, `OSEE_GUIDE`, `VC_DOMAIN` (default `meet.jit.si`), `PA
 - **Bank soal + rotasi** (`#/bank`): `GET /api/bank/slice` mengembalikan soal per mapel untuk rotasi mingguan (batas **Minggu 00:00 WIB**). Admin mengimpor soal lewat `POST /api/admin/bank/import`; tab **Bank** di konsol admin juga menampilkan **daftar soal** (prompt/opsi/kunci) + tombol hapus. Seed asli masih menunggu 3 dokumen kurikulum.
 - **Quiz sesi gaya Quizizz** (`#/quiz-session`): 10–20 soal dari bank, dinilai server + pembahasan per soal.
 - **Profil/avatar** (`#/profile-edit`): nama panggilan + 6 avatar placeholder; aset avatar final menyusul.
-- **Live chat bantuan** (widget pojok kanan bawah): kirim ke Guru/Admin; diteruskan ke chat AnyChat lewat `POST /public/v1/chat/{id}/message` (header `x-api-key`, body `agent`) bila `ANYCHAT_API_KEY` + `ANYCHAT_CHAT_ID` + `ANYCHAT_AGENT_ID` diset (`ANYCHAT_BASE_URL` opsional), jika tidak tersimpan dengan status `skipped`. Retensi pesan bisa dimatikan dengan `SUPPORT_RETENTION=off`.
+- **Live chat bantuan** (widget pojok kanan bawah): pesan ke **Guru** masuk ke inbox guru yang ditugaskan (`enrollments.teacher_id`) dan bisa dibalas dari tab **Bantuan** di dashboard guru; pesan ke **Admin** masuk inbox **Bantuan** admin (global) dan diteruskan ke WhatsApp admin via AnyChat (`POST /public/v1/chat/{id}/message`, header `x-api-key`, body `agent`) bila `ANYCHAT_API_KEY` + `ANYCHAT_ADMIN_CHAT_ID` + `ANYCHAT_AGENT_ID` diset; balasan dari WhatsApp ditarik otomatis ke widget. Retensi pesan bisa dimatikan dengan `SUPPORT_RETENTION=off`.
 
 E2E role-flow (macOS, bundled Chromium): `PW_CHANNEL=bundled E2E_LEGACY_PORT=4341 npx playwright test --project=cohort`.
 

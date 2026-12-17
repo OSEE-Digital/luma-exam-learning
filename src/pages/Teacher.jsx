@@ -3,6 +3,7 @@ import { api } from "../api";
 import { Brand, Icon, Spinner, ErrorBox } from "../components/UI";
 import { formatCycleRange, formatDate } from "../format";
 import EmptyState from "../components/EmptyState";
+import SupportInbox, { useSupportUnread } from "../components/SupportInbox";
 import "../program.css";
 import "../teacher.css";
 
@@ -722,6 +723,7 @@ function Studio() {
 
 export default function Teacher({ user, onLogout }) {
   const [tab, setTab] = useState("monitor");
+  const [supportUnread, setSupportUnread] = useSupportUnread();
   return (
     <div className="tea-shell">
       <header className="tea-top">
@@ -747,6 +749,19 @@ export default function Teacher({ user, onLogout }) {
             >
               Kelola Materi
             </button>
+            <button
+              role="tab"
+              aria-selected={tab === "support"}
+              className={tab === "support" ? "active" : ""}
+              onClick={() => setTab("support")}
+            >
+              Bantuan
+              {supportUnread > 0 && tab !== "support" && (
+                <span className="support-tab-badge">
+                  {supportUnread > 9 ? "9+" : supportUnread}
+                </span>
+              )}
+            </button>
           </div>
         </div>
         <div className="tea-actions">
@@ -771,7 +786,13 @@ export default function Teacher({ user, onLogout }) {
             </div>
           </div>
         </div>
-        {tab === "monitor" ? <Monitoring /> : <Studio />}
+        {tab === "monitor" ? (
+          <Monitoring />
+        ) : tab === "studio" ? (
+          <Studio />
+        ) : (
+          <SupportInbox role="guru" onRead={setSupportUnread} />
+        )}
       </main>
     </div>
   );

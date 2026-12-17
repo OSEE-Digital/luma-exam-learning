@@ -2,14 +2,17 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { Icon } from "../components/UI";
 import EmptyState from "../components/EmptyState";
+import { CharacterAvatar } from "../components/Avatar";
 import { subscribeSupportEvents } from "../supportEvents";
+import { playNotificationSound } from "../notificationSound";
 import "../features.css";
 
-function deliveryText(delivered, providerStatus) {
-  if (providerStatus === "web") return "Terkirim ke guru";
-  if (delivered || providerStatus === "sent") return "Terkirim ke WhatsApp";
-  if (providerStatus === "failed") return "Tersimpan (pengiriman gagal)";
-  return "Tersimpan (integrasi belum aktif)";
+function replyLabel(m) {
+  const role = m.senderRole === "guru" ? "Guru" : "Admin";
+  const name = m.senderLabel;
+  return !name || name === "Guru" || name === "Admin"
+    ? role
+    : `${role} · ${name}`;
 }
 
 function formatTime(value) {
@@ -23,34 +26,6 @@ function formatTime(value) {
   });
 }
 
-const AVATAR_COLORS = {
-  "turtle-green": "#4fae2d",
-  "owl-blue": "#1f9fd6",
-  "fox-orange": "#e78b16",
-  "cat-pink": "#ee6472",
-  "bear-brown": "#a9743f",
-  panda: "#3c4a52",
-};
-
-function Avatar({ avatarId, name, size = 32 }) {
-  const initial = (name || avatarId || "?").trim().slice(0, 1).toUpperCase();
-  return (
-    <span
-      className="avatar-tile"
-      style={{
-        width: size,
-        height: size,
-        fontSize: Math.round(size * 0.42),
-        background: AVATAR_COLORS[avatarId] || "#8b957f",
-        flexShrink: 0,
-      }}
-      aria-hidden="true"
-    >
-      {initial}
-    </span>
-  );
-}
-
 export default function ChatWidget() {
   const [open, setOpen] = useState(false),
     [recipient, setRecipient] = useState("guru"),
@@ -59,16 +34,20 @@ export default function ChatWidget() {
     [listState, setListState] = useState("idle"),
     [listError, setListError] = useState(""),
     [sending, setSending] = useState(false),
-    [sendError, setSendError] = useState(""),
-    [sendStatus, setSendStatus] = useState(null),
+    [actionError, setActionError] = useState(""),
     [me, setMe] = useState(null),
     [teacher, setTeacher] = useState(null),
     [unread, setUnread] = useState(0),
-    [newToast, setNewToast] = useState(null);
+    [newToast, setNewToast] = useState(null),
+    [staffTyping, setStaffTyping] = useState(null);
   const textareaRef = useRef(null),
     messagesRef = useRef(null),
     unreadRef = useRef(0),
-    openRef = useRef(false);
+    openRef = useRef(false),
+    recipientRef = useRef("guru"),
+    incomingIdsRef = useRef(null),
+    staffTypingTimerRef = useRef(null),
+    typingStateRef = useRef({ sentAt: 0, active: false, timeout: null });
 
   const loadIdentity = useCallback(async () => {
     try {
@@ -96,7 +75,20 @@ export default function ChatWidget() {
     setListError("");
     try {
       const r = await api("/support/messages");
-      setMessages(Array.isArray(r.messages) ? r.messages : []);
+      const list = Array.isArray(r.messages) ? r.messages : [];
+      const incoming = list.filter((m) => m.direction === "in");
+      const newestId = incoming.length
+        ? incoming[incoming.length - 1].id
+        : null;
+      if (
+        incomingIdsRef.current !== null &&
+        newestId &&
+        newestId !== incomingIdsRef.current
+      ) {
+        playNotificationSound();
+      }
+      incomingIdsRef.current = newestId;
+      setMessages(list);
       setListState("ready");
     } catch (e) {
       if (!silent) {
@@ -111,10 +103,71 @@ export default function ChatWidget() {
   }, [open]);
 
   useEffect(() => {
+    recipientRef.current = recipient;
+  }, [recipient]);
+
+  useEffect(() => {
     if (!open) return;
     const el = messagesRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [open, messages]);
+  }, [open, messages, staffTyping]);
+
+  const stopTyping = useCallback(() => {
+    const st = typingStateRef.current;
+    if (!st.active) return;
+    st.active = false;
+    if (st.timeout) {
+      clearTimeout(st.timeout);
+      st.timeout = null;
+    }
+    api("/support/typing", {
+      method: "POST",
+      body: { recipientRole: recipientRef.current, typing: false },
+    }).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (open) return;
+    stopTyping();
+    setStaffTyping(null);
+  }, [open, stopTyping]);
+
+  useEffect(
+    () => () => {
+      const st = typingStateRef.current;
+      if (st.timeout) clearTimeout(st.timeout);
+      if (staffTypingTimerRef.current)
+        clearTimeout(staffTypingTimerRef.current);
+    },
+    [],
+  );
+
+  function handleBodyChange(value) {
+    setBody(value);
+    const st = typingStateRef.current;
+    if (!value.trim()) {
+      stopTyping();
+      return;
+    }
+    const now = Date.now();
+    if (!st.active || now - st.sentAt > 1600) {
+      st.sentAt = now;
+      st.active = true;
+      api("/support/typing", {
+        method: "POST",
+        body: { recipientRole: recipientRef.current, typing: true },
+      }).catch(() => {});
+    }
+    if (st.timeout) clearTimeout(st.timeout);
+    st.timeout = setTimeout(() => {
+      st.active = false;
+      st.timeout = null;
+      api("/support/typing", {
+        method: "POST",
+        body: { recipientRole: recipientRef.current, typing: false },
+      }).catch(() => {});
+    }, 2200);
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -155,7 +208,10 @@ export default function ChatWidget() {
       const prev = unreadRef.current;
       unreadRef.current = count;
       setUnread(count);
-      if (!openRef.current && count > prev && r.latest) setNewToast(r.latest);
+      if (!openRef.current && count > prev && r.latest) {
+        setNewToast(r.latest);
+        playNotificationSound();
+      }
     } catch {
       return;
     }
@@ -170,8 +226,29 @@ export default function ChatWidget() {
   useEffect(
     () =>
       subscribeSupportEvents((event) => {
-        if (!event || event.type !== "support" || event.kind !== "reply")
+        if (!event || event.type !== "support") return;
+        if (event.kind === "typing") {
+          if (event.from === "student") return;
+          if (event.typing) {
+            setStaffTyping({
+              role: event.senderRole || event.from,
+              label: event.senderLabel,
+            });
+            if (staffTypingTimerRef.current)
+              clearTimeout(staffTypingTimerRef.current);
+            staffTypingTimerRef.current = setTimeout(
+              () => setStaffTyping(null),
+              3200,
+            );
+          } else {
+            if (staffTypingTimerRef.current)
+              clearTimeout(staffTypingTimerRef.current);
+            setStaffTyping(null);
+          }
           return;
+        }
+        if (event.kind !== "reply") return;
+        playNotificationSound();
         if (openRef.current) {
           loadMessages(true);
           markRead();
@@ -193,10 +270,15 @@ export default function ChatWidget() {
     return () => clearTimeout(id);
   }, [newToast]);
 
+  useEffect(() => {
+    if (!actionError) return;
+    const id = setTimeout(() => setActionError(""), 5500);
+    return () => clearTimeout(id);
+  }, [actionError]);
+
   function openPanel() {
     setOpen(true);
-    setSendStatus(null);
-    setSendError("");
+    setActionError("");
     setNewToast(null);
     setUnread(0);
     unreadRef.current = 0;
@@ -218,30 +300,32 @@ export default function ChatWidget() {
     e.preventDefault();
     const text = body.trim();
     if (!text) {
-      setSendError("Tulis pesan terlebih dahulu.");
+      setActionError("Tulis pesan terlebih dahulu.");
       return;
     }
     if (text.length > 1000) {
-      setSendError("Pesan maksimal 1000 karakter.");
+      setActionError("Pesan maksimal 1000 karakter.");
       return;
     }
+    stopTyping();
     setSending(true);
-    setSendError("");
-    setSendStatus(null);
+    setActionError("");
     try {
       const r = await api("/support/messages", {
         method: "POST",
         body: { recipientRole: recipient, body: text },
       });
-      setSendStatus({
-        delivered: Boolean(r.delivered),
-        providerStatus: r.providerStatus,
-      });
+      if (r.providerStatus === "failed")
+        setActionError("Pesan tersimpan, tetapi gagal dikirim ke WhatsApp.");
+      else if (recipient === "admin" && r.providerStatus === "skipped")
+        setActionError(
+          "Pesan tersimpan, tetapi integrasi WhatsApp belum aktif.",
+        );
       setBody("");
       loadMessages(true);
       markRead();
     } catch (err) {
-      setSendError(err.message || "Pesan belum terkirim. Coba lagi.");
+      setActionError(err.message || "Pesan belum terkirim. Coba lagi.");
     } finally {
       setSending(false);
     }
@@ -257,9 +341,18 @@ export default function ChatWidget() {
           aria-label="Bantuan"
           aria-modal="false"
         >
+          {actionError && (
+            <div className="chat-error-toast" role="alert">
+              {actionError}
+            </div>
+          )}
           <header className="chat-head">
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <Avatar avatarId={me?.avatarId} name={me?.name} size={32} />
+              <CharacterAvatar
+                avatarId={me?.avatarId || "luma-turtle"}
+                size={34}
+                label={me?.name ? `Avatar ${me.name}` : undefined}
+              />
               <div>
                 <strong>Bantuan</strong>
                 <small>Guru atau admin akan membalas.</small>
@@ -299,15 +392,15 @@ export default function ChatWidget() {
               return (
                 <article
                   key={m.id}
-                  className={incoming ? "chat-msg chat-msg-in" : "chat-msg"}
+                  className={
+                    incoming ? "chat-msg chat-msg-in" : "chat-msg chat-msg-out"
+                  }
                 >
                   <header>
                     <span className="chat-msg-to">
                       {incoming
-                        ? m.senderLabel || "Balasan"
-                        : m.recipientRole === "admin"
-                          ? "Admin"
-                          : "Guru"}
+                        ? replyLabel(m)
+                        : `${me?.name || "Saya"} → ${m.recipientRole === "admin" ? "Admin" : "Guru"}`}
                     </span>
                     {formatTime(m.createdAt) && (
                       <time dateTime={m.createdAt}>
@@ -316,36 +409,26 @@ export default function ChatWidget() {
                     )}
                   </header>
                   <p>{m.body}</p>
-                  {!incoming && (
-                    <span
-                      className={
-                        m.providerStatus === "sent"
-                          ? "chat-msg-status sent"
-                          : "chat-msg-status"
-                      }
-                    >
-                      {deliveryText(false, m.providerStatus)}
-                    </span>
-                  )}
                 </article>
               );
             })}
+            {staffTyping && (
+              <div className="chat-typing" role="status">
+                <span className="chat-typing-dots" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                {replyLabel({
+                  senderRole: staffTyping.role,
+                  senderLabel: staffTyping.label,
+                })}{" "}
+                sedang mengetik…
+              </div>
+            )}
           </div>
 
           <div className="chat-foot">
-            {sendStatus && (
-              <p
-                className={
-                  sendStatus.delivered
-                    ? "chat-send-status sent"
-                    : "chat-send-status"
-                }
-                role="status"
-              >
-                <Icon name="check" size={15} />
-                {deliveryText(sendStatus.delivered, sendStatus.providerStatus)}
-              </p>
-            )}
             <form className="chat-form" onSubmit={send}>
               <label className="chat-recipient">
                 <span>Kirim ke</span>
@@ -367,19 +450,14 @@ export default function ChatWidget() {
                 <textarea
                   ref={textareaRef}
                   value={body}
-                  onChange={(e) => setBody(e.target.value)}
+                  onChange={(e) => handleBodyChange(e.target.value)}
                   maxLength={1000}
-                  rows={3}
+                  rows={2}
                   placeholder="Tulis pertanyaan atau kendalamu…"
                   disabled={sending}
                 />
-                <small>{body.length}/1000</small>
+                {body.length > 900 && <small>{body.length}/1000</small>}
               </label>
-              {sendError && (
-                <p className="form-error" role="alert">
-                  {sendError}
-                </p>
-              )}
               <button
                 className="btn primary full"
                 type="submit"
@@ -395,7 +473,7 @@ export default function ChatWidget() {
       {newToast && !open && (
         <button type="button" className="chat-toast" onClick={openPanel}>
           <span className="chat-toast-title">
-            Balasan baru dari {newToast.senderLabel || "Admin"}
+            Balasan baru dari {replyLabel(newToast)}
           </span>
           <span className="chat-toast-body">{newToast.body}</span>
         </button>

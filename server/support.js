@@ -49,11 +49,12 @@ function requireStaff(req) {
 }
 
 function replyItem(row) {
+  const senderRole = row.thread_role === "guru" ? "guru" : "admin";
   return {
     id: row.id,
     direction: "in",
-    senderLabel:
-      row.sender_label || (row.thread_role === "guru" ? "Guru" : "Admin"),
+    senderRole,
+    senderLabel: row.sender_label || (senderRole === "guru" ? "Guru" : "Admin"),
     body: row.body,
     createdAt: row.created_at,
   };
@@ -112,6 +113,7 @@ async function syncReplies(db, provider, now) {
           reply: {
             id: replyId,
             direction: "in",
+            senderRole: "admin",
             senderLabel: "Admin",
             body,
             createdAt,
@@ -206,6 +208,61 @@ export function installSupport({ app, db, now, requireUser }) {
         syncTimer = null;
       }
     });
+  });
+
+  app.post("/api/support/typing", requireUser, (req, res) => {
+    const input = req.body ?? {};
+    const allowed = ["typing", "recipientRole", "userId"];
+    if (Object.keys(input).some((key) => !allowed.includes(key)))
+      fail(400, "Permintaan berisi kolom yang tidak dikenal.", "UNKNOWN_FIELD");
+    if (typeof input.typing !== "boolean")
+      fail(400, "Status mengetik tidak valid.", "INVALID_BODY");
+    const typing = input.typing;
+    if (req.user.role === "murid") {
+      const { recipientRole } = input;
+      if (!RECIPIENTS.includes(recipientRole))
+        fail(400, "Penerima pesan tidak valid.", "INVALID_RECIPIENT");
+      const teacherId = assignedTeacherId(db, req.user.id);
+      broadcast(
+        (user) =>
+          user.role === "admin" ||
+          (user.role === "guru" &&
+            recipientRole === "guru" &&
+            user.id === teacherId),
+        {
+          type: "support",
+          kind: "typing",
+          from: "student",
+          userId: req.user.id,
+          studentName: req.user.name,
+          recipientRole,
+          typing,
+        },
+      );
+      return res.json({ ok: true });
+    }
+    requireStaff(req);
+    const userId = input.userId;
+    if (typeof userId !== "string" || !userId) fail(400, "userId wajib diisi.");
+    const student = db
+      .prepare("SELECT id, name FROM users WHERE id=?")
+      .get(userId);
+    if (!student) fail(404, "Murid tidak ditemukan.", "NOT_FOUND");
+    if (
+      req.user.role === "guru" &&
+      assignedTeacherId(db, student.id) !== req.user.id
+    )
+      fail(403, "Ini bukan murid yang ditugaskan kepada Anda.", "FORBIDDEN");
+    broadcast((user) => user.id === student.id, {
+      type: "support",
+      kind: "typing",
+      from: req.user.role,
+      senderRole: req.user.role,
+      senderLabel: req.user.name,
+      userId: student.id,
+      typing,
+    });
+    res.json({ ok: true });
   });
 
   app.get("/api/support/context", requireUser, (req, res) => {
@@ -382,7 +439,7 @@ export function installSupport({ app, db, now, requireUser }) {
     const messageRows = isGuru
       ? db
           .prepare(
-            `SELECT m.user_id, m.body, m.created_at, 'out' AS direction, u.name AS student_name
+            `SELECT m.user_id, m.body, m.created_at, 'out' AS direction, u.name AS student_name, u.avatar_id AS student_avatar_id
              FROM support_messages m JOIN users u ON u.id=m.user_id
              WHERE m.recipient_role='guru' AND m.teacher_id=?
              ORDER BY m.created_at DESC, m.rowid DESC LIMIT 200`,
@@ -390,7 +447,7 @@ export function installSupport({ app, db, now, requireUser }) {
           .all(req.user.id)
       : db
           .prepare(
-            `SELECT m.user_id, m.body, m.created_at, 'out' AS direction, u.name AS student_name
+            `SELECT m.user_id, m.body, m.created_at, 'out' AS direction, u.name AS student_name, u.avatar_id AS student_avatar_id
              FROM support_messages m JOIN users u ON u.id=m.user_id
              ORDER BY m.created_at DESC, m.rowid DESC LIMIT 200`,
           )
@@ -398,7 +455,7 @@ export function installSupport({ app, db, now, requireUser }) {
     const replyRows = isGuru
       ? db
           .prepare(
-            `SELECT r.user_id, r.body, r.created_at, 'in' AS direction, u.name AS student_name
+            `SELECT r.user_id, r.body, r.created_at, 'in' AS direction, u.name AS student_name, u.avatar_id AS student_avatar_id
              FROM support_replies r JOIN users u ON u.id=r.user_id
              WHERE r.thread_role='guru'
                AND EXISTS (SELECT 1 FROM support_messages m
@@ -408,7 +465,7 @@ export function installSupport({ app, db, now, requireUser }) {
           .all(req.user.id)
       : db
           .prepare(
-            `SELECT r.user_id, r.body, r.created_at, 'in' AS direction, u.name AS student_name
+            `SELECT r.user_id, r.body, r.created_at, 'in' AS direction, u.name AS student_name, u.avatar_id AS student_avatar_id
              FROM support_replies r JOIN users u ON u.id=r.user_id
              ORDER BY r.created_at DESC, r.rowid DESC LIMIT 200`,
           )
@@ -420,6 +477,7 @@ export function installSupport({ app, db, now, requireUser }) {
         threads.set(row.user_id, {
           userId: row.user_id,
           studentName: row.student_name,
+          avatarId: row.student_avatar_id || null,
           lastMessage: row.body,
           lastAt: row.created_at,
           lastDirection: row.direction,
@@ -435,7 +493,7 @@ export function installSupport({ app, db, now, requireUser }) {
     requireStaff(req);
     const isGuru = req.user.role === "guru";
     const student = db
-      .prepare("SELECT id, name FROM users WHERE id=?")
+      .prepare("SELECT id, name, avatar_id FROM users WHERE id=?")
       .get(req.params.userId);
     if (!student) fail(404, "Murid tidak ditemukan.", "NOT_FOUND");
     if (isGuru && assignedTeacherId(db, student.id) !== req.user.id)
@@ -476,7 +534,11 @@ export function installSupport({ app, db, now, requireUser }) {
       .sort((a, b) => a.createdAt - b.createdAt)
       .slice(-100);
     res.json({
-      student: { id: student.id, name: student.name },
+      student: {
+        id: student.id,
+        name: student.name,
+        avatarId: student.avatar_id || null,
+      },
       messages,
     });
   });
@@ -516,7 +578,8 @@ export function installSupport({ app, db, now, requireUser }) {
     }
     const id = newId();
     const createdAt = now();
-    const senderLabel = isGuru ? "Guru" : "Admin";
+    const senderRole = isGuru ? "guru" : "admin";
+    const senderLabel = req.user.name;
     db.prepare(
       "INSERT INTO support_replies(id,user_id,provider_message_id,sender_label,sender_user_id,thread_role,body,created_at) VALUES(?,?,?,?,?,?,?,?)",
     ).run(
@@ -525,11 +588,18 @@ export function installSupport({ app, db, now, requireUser }) {
       `web:${id}`,
       senderLabel,
       req.user.id,
-      isGuru ? "guru" : "admin",
+      senderRole,
       body,
       createdAt,
     );
-    const replyPayload = { id, direction: "in", senderLabel, body, createdAt };
+    const replyPayload = {
+      id,
+      direction: "in",
+      senderRole,
+      senderLabel,
+      body,
+      createdAt,
+    };
     broadcast((user) => user.id === student.id, {
       type: "support",
       kind: "reply",

@@ -260,6 +260,7 @@ test("replies from AnyChat are pulled into the support messages list", async () 
     assert.equal(incoming.length, 1);
     assert.equal(incoming[0].body, "Halo Sari, ada yang bisa dibantu?");
     assert.equal(incoming[0].senderLabel, "Admin");
+    assert.equal(incoming[0].senderRole, "admin");
     assert.equal(incoming[0].createdAt, replySeconds * 1000);
     const outgoing = get.body.messages.find((m) => m.direction === "out");
     assert.equal(outgoing.body, "Halo admin");
@@ -327,7 +328,8 @@ test("guru and admin inboxes list threads, reply from web, and students receive 
       .post(`/api/support/inbox/${student.id}/reply`)
       .send({ body: "Halo dari guru" });
     assert.equal(reply.status, 200);
-    assert.equal(reply.body.reply.senderLabel, "Guru");
+    assert.equal(reply.body.reply.senderLabel, "Guru Satu");
+    assert.equal(reply.body.reply.senderRole, "guru");
 
     const adminInbox = await adminAgent.get("/api/support/inbox");
     assert.equal(adminInbox.status, 200);
@@ -341,18 +343,19 @@ test("guru and admin inboxes list threads, reply from web, and students receive 
       .post(`/api/support/inbox/${student.id}/reply`)
       .send({ body: "Halo dari admin" });
     assert.equal(adminReply.status, 200);
-    assert.equal(adminReply.body.reply.senderLabel, "Admin");
+    assert.equal(adminReply.body.reply.senderLabel, "Admin Satu");
+    assert.equal(adminReply.body.reply.senderRole, "admin");
 
     const studentMessages = await studentAgent.get("/api/support/messages");
     const replies = studentMessages.body.messages.filter(
       (m) => m.direction === "in",
     );
     assert.equal(replies.length, 2);
-    const byLabel = Object.fromEntries(
-      replies.map((r) => [r.senderLabel, r.body]),
-    );
-    assert.equal(byLabel.Guru, "Halo dari guru");
-    assert.equal(byLabel.Admin, "Halo dari admin");
+    const byRole = Object.fromEntries(replies.map((r) => [r.senderRole, r]));
+    assert.equal(byRole.guru.body, "Halo dari guru");
+    assert.equal(byRole.guru.senderLabel, "Guru Satu");
+    assert.equal(byRole.admin.body, "Halo dari admin");
+    assert.equal(byRole.admin.senderLabel, "Admin Satu");
   } finally {
     restore();
     c.close();
@@ -384,6 +387,43 @@ test("AnyChat API failure stores the message with failed status", async () => {
   } finally {
     globalThis.fetch = originalFetch;
     restore();
+    c.close();
+  }
+});
+
+test("typing endpoint validates and accepts student and staff events", async () => {
+  const { c, agent: student, user } = await setup();
+  const guruAgent = request.agent(c.app);
+  const greg = await guruAgent.post("/api/auth/register").send({
+    name: "Guru Ketik",
+    email: `${randomUUID()}@example.test`,
+    password: "Synthetic-passphrase!",
+  });
+  const guruId = greg.body.user.id;
+  c.db.prepare("UPDATE users SET role='guru' WHERE id=?").run(guruId);
+  c.db.prepare("UPDATE users SET teacher_id=? WHERE id=?").run(guruId, user.id);
+  try {
+    const okStudent = await student
+      .post("/api/support/typing")
+      .send({ recipientRole: "guru", typing: true });
+    assert.equal(okStudent.status, 200);
+    const badRole = await student
+      .post("/api/support/typing")
+      .send({ recipientRole: "student", typing: true });
+    assert.equal(badRole.status, 400);
+    const badType = await student
+      .post("/api/support/typing")
+      .send({ recipientRole: "guru", typing: "yes" });
+    assert.equal(badType.status, 400);
+    const okGuru = await guruAgent
+      .post("/api/support/typing")
+      .send({ userId: user.id, typing: false });
+    assert.equal(okGuru.status, 200);
+    const forbidden = await student
+      .post("/api/support/typing")
+      .send({ userId: user.id, typing: true });
+    assert.equal(forbidden.status, 400);
+  } finally {
     c.close();
   }
 });

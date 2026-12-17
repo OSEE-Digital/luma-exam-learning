@@ -2,8 +2,18 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { Icon } from "./UI";
 import EmptyState from "./EmptyState";
+import { CharacterAvatar } from "./Avatar";
 import { subscribeSupportEvents } from "../supportEvents";
+import { playNotificationSound } from "../notificationSound";
 import "../support-inbox.css";
+
+function replyLabel(m) {
+  const role = m.senderRole === "guru" ? "Guru" : "Admin";
+  const name = m.senderLabel;
+  return !name || name === "Guru" || name === "Admin"
+    ? role
+    : `${role} · ${name}`;
+}
 
 function formatTime(value) {
   const date = new Date(value);
@@ -18,12 +28,20 @@ function formatTime(value) {
 
 export function useSupportUnread() {
   const [unread, setUnread] = useState(0);
+  const prevRef = useRef(0);
+  const initializedRef = useRef(false);
   useEffect(() => {
     let alive = true;
     const load = async () => {
       try {
         const r = await api("/support/unread");
-        if (alive) setUnread(Number(r.unread) || 0);
+        if (!alive) return;
+        const count = Number(r.unread) || 0;
+        if (initializedRef.current && count > prevRef.current)
+          playNotificationSound();
+        initializedRef.current = true;
+        prevRef.current = count;
+        setUnread(count);
       } catch {
         return;
       }
@@ -52,8 +70,12 @@ export default function SupportInbox({ role, onRead }) {
     [threadError, setThreadError] = useState(""),
     [body, setBody] = useState(""),
     [sending, setSending] = useState(false),
-    [sendError, setSendError] = useState("");
-  const messagesRef = useRef(null);
+    [sendError, setSendError] = useState(""),
+    [studentTyping, setStudentTyping] = useState(false);
+  const messagesRef = useRef(null),
+    activeIdRef = useRef(null),
+    studentTypingTimerRef = useRef(null),
+    replyTypingRef = useRef({ sentAt: 0, active: false, timeout: null });
 
   const loadThreads = useCallback(async (silent = false) => {
     if (!silent) setThreadsState("loading");
@@ -96,6 +118,66 @@ export default function SupportInbox({ role, onRead }) {
     }
   }, []);
 
+  const stopReplyTyping = useCallback(() => {
+    const st = replyTypingRef.current;
+    if (!st.active) return;
+    st.active = false;
+    if (st.timeout) {
+      clearTimeout(st.timeout);
+      st.timeout = null;
+    }
+    if (activeIdRef.current)
+      api("/support/typing", {
+        method: "POST",
+        body: { userId: activeIdRef.current, typing: false },
+      }).catch(() => {});
+  }, []);
+
+  function handleReplyChange(value) {
+    setBody(value);
+    const st = replyTypingRef.current;
+    if (!value.trim()) {
+      stopReplyTyping();
+      return;
+    }
+    if (!activeIdRef.current) return;
+    const now = Date.now();
+    if (!st.active || now - st.sentAt > 1600) {
+      st.sentAt = now;
+      st.active = true;
+      api("/support/typing", {
+        method: "POST",
+        body: { userId: activeIdRef.current, typing: true },
+      }).catch(() => {});
+    }
+    if (st.timeout) clearTimeout(st.timeout);
+    st.timeout = setTimeout(() => {
+      st.active = false;
+      st.timeout = null;
+      if (activeIdRef.current)
+        api("/support/typing", {
+          method: "POST",
+          body: { userId: activeIdRef.current, typing: false },
+        }).catch(() => {});
+    }, 2200);
+  }
+
+  useEffect(() => {
+    activeIdRef.current = activeId;
+    setStudentTyping(false);
+    stopReplyTyping();
+  }, [activeId, stopReplyTyping]);
+
+  useEffect(
+    () => () => {
+      const st = replyTypingRef.current;
+      if (st.timeout) clearTimeout(st.timeout);
+      if (studentTypingTimerRef.current)
+        clearTimeout(studentTypingTimerRef.current);
+    },
+    [],
+  );
+
   useEffect(() => {
     loadThreads();
   }, [loadThreads]);
@@ -121,6 +203,25 @@ export default function SupportInbox({ role, onRead }) {
     () =>
       subscribeSupportEvents((event) => {
         if (!event || event.type !== "support") return;
+        if (event.kind === "typing") {
+          if (event.from !== "student") return;
+          if (event.userId !== activeIdRef.current) return;
+          if (event.typing) {
+            setStudentTyping(true);
+            if (studentTypingTimerRef.current)
+              clearTimeout(studentTypingTimerRef.current);
+            studentTypingTimerRef.current = setTimeout(
+              () => setStudentTyping(false),
+              3200,
+            );
+          } else {
+            if (studentTypingTimerRef.current)
+              clearTimeout(studentTypingTimerRef.current);
+            setStudentTyping(false);
+          }
+          return;
+        }
+        if (event.kind === "message") playNotificationSound();
         if (event.kind === "message" || event.kind === "inbox") {
           loadThreads(true);
           if (activeId) loadThread(activeId, true);
@@ -134,7 +235,7 @@ export default function SupportInbox({ role, onRead }) {
   useEffect(() => {
     const el = messagesRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [thread, activeId]);
+  }, [thread, activeId, studentTyping]);
 
   async function submit(e) {
     e.preventDefault();
@@ -147,6 +248,7 @@ export default function SupportInbox({ role, onRead }) {
       setSendError("Pesan maksimal 1000 karakter.");
       return;
     }
+    stopReplyTyping();
     setSending(true);
     setSendError("");
     try {
@@ -221,9 +323,11 @@ export default function SupportInbox({ role, onRead }) {
               aria-pressed={t.userId === activeId}
               onClick={() => setActiveId(t.userId)}
             >
-              <span className="sinbox-avatar" aria-hidden="true">
-                {(t.studentName || "?").slice(0, 1).toUpperCase()}
-              </span>
+              <CharacterAvatar
+                avatarId={t.avatarId || "luma-turtle"}
+                size={36}
+                label={t.studentName ? `Avatar ${t.studentName}` : undefined}
+              />
               <span className="sinbox-thread-main">
                 <strong>{t.studentName}</strong>
                 <span className="sinbox-thread-preview">
@@ -248,12 +352,23 @@ export default function SupportInbox({ role, onRead }) {
           ) : (
             <>
               <header className="sinbox-chat-head">
-                <strong>{studentName}</strong>
-                <small>
-                  {role === "admin"
-                    ? "Semua pesan bantuan murid ini (guru & admin)."
-                    : "Pesan murid untuk guru (Anda)."}
-                </small>
+                <CharacterAvatar
+                  avatarId={
+                    thread?.student?.avatarId ||
+                    activeThread?.avatarId ||
+                    "luma-turtle"
+                  }
+                  size={38}
+                  label={studentName ? `Avatar ${studentName}` : undefined}
+                />
+                <div>
+                  <strong>{studentName}</strong>
+                  <small>
+                    {role === "admin"
+                      ? "Semua pesan bantuan murid ini (guru & admin)."
+                      : "Pesan murid untuk guru (Anda)."}
+                  </small>
+                </div>
               </header>
               <div className="sinbox-messages" ref={messagesRef}>
                 {threadState === "loading" && (
@@ -274,8 +389,8 @@ export default function SupportInbox({ role, onRead }) {
                         <header>
                           <span>
                             {m.direction === "in"
-                              ? m.senderLabel || "Balasan"
-                              : `Murid → ${m.recipientRole === "admin" ? "Admin" : "Guru"}`}
+                              ? replyLabel(m)
+                              : `${studentName} → ${m.recipientRole === "admin" ? "Admin" : "Guru"}`}
                           </span>
                           {formatTime(m.createdAt) && (
                             <time>{formatTime(m.createdAt)}</time>
@@ -298,6 +413,16 @@ export default function SupportInbox({ role, onRead }) {
                       hint="Belum ada pesan bantuan dari murid ini."
                     />
                   ))}
+                {studentTyping && (
+                  <div className="chat-typing" role="status">
+                    <span className="chat-typing-dots" aria-hidden="true">
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                    {studentName} sedang mengetik…
+                  </div>
+                )}
               </div>
               <form className="sinbox-reply" onSubmit={submit}>
                 {sendError && (
@@ -307,7 +432,7 @@ export default function SupportInbox({ role, onRead }) {
                 )}
                 <textarea
                   value={body}
-                  onChange={(e) => setBody(e.target.value)}
+                  onChange={(e) => handleReplyChange(e.target.value)}
                   maxLength={1000}
                   rows={2}
                   placeholder="Tulis balasan untuk murid…"

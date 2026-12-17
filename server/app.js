@@ -42,6 +42,7 @@ export function createApp({
     .split(",")
     .map((o) => o.trim())
     .filter(Boolean);
+  app.set("trust proxy", Number(process.env.TRUST_PROXY || 0));
   app.disable("x-powered-by");
   app.use(
     helmet({

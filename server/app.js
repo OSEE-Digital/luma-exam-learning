@@ -38,6 +38,10 @@ export function createApp({
   const db = openDatabase(dbPath),
     app = express();
   const vcDomain = process.env.VC_DOMAIN || "meet.jit.si";
+  const allowedOrigins = (origin || "")
+    .split(",")
+    .map((o) => o.trim())
+    .filter(Boolean);
   app.disable("x-powered-by");
   app.use(
     helmet({
@@ -51,16 +55,21 @@ export function createApp({
           "frame-src": ["'self'", `https://${vcDomain}`, "https://*.zoom.us"],
         },
       },
-      strictTransportSecurity: origin?.startsWith("https://")
-        ? undefined
-        : false,
+      strictTransportSecurity:
+        allowedOrigins.length &&
+        allowedOrigins.every((o) => o.startsWith("https://"))
+          ? undefined
+          : false,
     }),
   );
   app.use("/api", (req, res, next) => {
     res.set("Cache-Control", "no-store");
     if (!["GET", "HEAD", "OPTIONS"].includes(req.method)) {
-      const expected = origin || `${req.protocol}://${req.get("host")}`;
-      if (req.get("origin") && req.get("origin") !== expected)
+      const expected = allowedOrigins.length
+        ? allowedOrigins
+        : [`${req.protocol}://${req.get("host")}`];
+      const reqOrigin = req.get("origin");
+      if (reqOrigin && !expected.includes(reqOrigin))
         return res
           .status(403)
           .json({ error: "Asal permintaan tidak diizinkan." });

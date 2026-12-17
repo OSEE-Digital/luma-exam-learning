@@ -116,7 +116,7 @@ Environment opsional (dibaca proses Node, bukan otomatis dari file `.env`):
 - `HOST`: default `127.0.0.1` (loopback saja).
 - `DB_PATH`: default `data/luma.sqlite`; gunakan disk persisten.
 - `STATIC_DIR`: default `dist`; dipakai untuk memverifikasi candidate build tanpa mengganti bundle yang sedang dilayani.
-- `APP_ORIGIN`: origin tunggal yang diizinkan; bila berupa HTTPS, cookie memakai `Secure` dan HSTS diaktifkan.
+- `APP_ORIGIN`: origin yang diizinkan (boleh lebih dari satu, dipisah koma); bila semuanya HTTPS, cookie memakai `Secure` dan HSTS diaktifkan.
 
 Password tidak disimpan plaintext. Session berlaku tujuh hari, disimpan sebagai hash token. Request mutasi memerlukan JSON dan origin yang sesuai; batas body 12 KB. Auth dibatasi 30 request/15 menit/IP; seluruh API 300 request/menit/IP. Batas ini memakai memory proses, bukan penyimpanan rate-limit terdistribusi. HTML memakai CSP/Helmet dan API `Cache-Control: no-store`.
 

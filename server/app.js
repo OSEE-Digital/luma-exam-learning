@@ -6,7 +6,7 @@ import { installLearning } from "./learning.js";
 import { installCohort } from "./cohort.js";
 import { installProgram } from "./program.js";
 import { installBank } from "./bank.js";
-import { installProfile } from "./profile.js";
+import { installProfile, AVATARS } from "./profile.js";
 import { installQuizSession } from "./quizSession.js";
 import { installSupport } from "./support.js";
 import { installBlueprint } from "./blueprint.js";
@@ -122,6 +122,13 @@ export function createApp({
   };
   app.post("/api/auth/register", async (req, res) => {
     const data = cleanCredentials(req.body, true);
+    const avatarId = req.body?.avatarId;
+    if (
+      avatarId !== undefined &&
+      avatarId !== null &&
+      !AVATARS.includes(avatarId)
+    )
+      return res.status(400).json({ error: "Avatar tidak valid." });
     if (db.prepare("SELECT id FROM users WHERE email=?").get(data.email))
       return res
         .status(409)
@@ -130,8 +137,16 @@ export function createApp({
       id = newId();
     try {
       db.prepare(
-        "INSERT INTO users(id,name,email,password_hash,created_at,daily_goal) VALUES(?,?,?,?,?,?)",
-      ).run(id, data.name, data.email, passwordHash, now(), data.dailyGoal);
+        "INSERT INTO users(id,name,email,password_hash,created_at,daily_goal,avatar_id) VALUES(?,?,?,?,?,?,?)",
+      ).run(
+        id,
+        data.name,
+        data.email,
+        passwordHash,
+        now(),
+        data.dailyGoal,
+        avatarId ?? null,
+      );
     } catch (error) {
       if (
         error.code?.includes("CONSTRAINT") ||

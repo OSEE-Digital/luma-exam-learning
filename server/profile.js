@@ -3,12 +3,16 @@ const fail = (status, message, code) => {
 };
 
 export const AVATARS = [
-  "turtle-green",
-  "owl-blue",
-  "fox-orange",
-  "cat-pink",
-  "bear-brown",
-  "panda",
+  "luma-turtle",
+  "owl-scholar",
+  "fox-explorer",
+  "cat-reader",
+  "bear-mentor",
+  "panda-coder",
+  "rabbit-runner",
+  "shiba-buddy",
+  "koala-calm",
+  "penguin-pro",
 ];
 
 export function installProfile({ app, db, now, requireUser }) {

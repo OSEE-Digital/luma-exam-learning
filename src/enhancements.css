@@ -4,10 +4,13 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  border: 3px solid #66cc37;
+  border: 0;
   overflow: hidden;
   flex-shrink: 0;
-  box-shadow: 0 3px 0 rgba(35, 58, 25, 0.12);
+  box-shadow: none;
+}
+.char-avatar svg {
+  display: block;
 }
 
 .profile-name-row {
@@ -100,7 +103,9 @@
   border-bottom-width: 4px;
   border-radius: 14px;
   padding: 12px 14px;
-  transition: border-color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
 .role-card strong {
   display: block;
@@ -641,20 +646,32 @@
   font-size: 15px;
   font-weight: 800;
   min-height: 68px;
-  transition: transform 0.1s ease, opacity 0.2s ease;
+  transition:
+    transform 0.1s ease,
+    opacity 0.2s ease;
 }
 .quiz-opt-btn:hover:not(:disabled) {
   transform: translateY(-2px);
 }
-.quiz-opt-btn.opt-blue { background: #2563eb; }
-.quiz-opt-btn.opt-green { background: #16a34a; }
-.quiz-opt-btn.opt-amber { background: #d97706; }
-.quiz-opt-btn.opt-coral { background: #e11d48; }
+.quiz-opt-btn.opt-blue {
+  background: #2563eb;
+}
+.quiz-opt-btn.opt-green {
+  background: #16a34a;
+}
+.quiz-opt-btn.opt-amber {
+  background: #d97706;
+}
+.quiz-opt-btn.opt-coral {
+  background: #e11d48;
+}
 .quiz-opt-btn.eliminated {
   opacity: 0.22;
   text-decoration: line-through;
 }
-.quiz-opt-btn.dim { opacity: 0.4; }
+.quiz-opt-btn.dim {
+  opacity: 0.4;
+}
 .quiz-opt-btn.correct {
   box-shadow: 0 0 0 4px #86efac;
   opacity: 1;
@@ -766,17 +783,34 @@
   padding: 12px 14px;
   border: 2px solid #e5ece0;
 }
-.quiz-review-item.ok { background: #f4fbf0; border-color: #c2e8ad; }
-.quiz-review-item.bad { background: #fff5f6; border-color: #fecdd3; }
+.quiz-review-item.ok {
+  background: #f4fbf0;
+  border-color: #c2e8ad;
+}
+.quiz-review-item.bad {
+  background: #fff5f6;
+  border-color: #fecdd3;
+}
 .quiz-review-head {
   display: flex;
   justify-content: space-between;
   font-size: 12px;
   margin-bottom: 4px;
 }
-.quiz-review-q { font-size: 14px; margin-bottom: 4px; }
-.quiz-review-ans { font-size: 13px; color: #334155; }
-.quiz-review-exp { font-size: 12px; font-weight: 400; color: var(--muted); margin-top: 4px; }
+.quiz-review-q {
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+.quiz-review-ans {
+  font-size: 13px;
+  color: #334155;
+}
+.quiz-review-exp {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+  margin-top: 4px;
+}
 
 /* ==================== FLOATING POP-UP LIVE CHAT ==================== */
 .livechat-root {

@@ -4,6 +4,7 @@ import { Brand, Icon, Spinner, ErrorBox } from "../components/UI";
 import { formatCycleRange, formatDate } from "../format";
 import EmptyState from "../components/EmptyState";
 import SupportInbox, { useSupportUnread } from "../components/SupportInbox";
+import { CharacterAvatar } from "../components/Avatar";
 import "../program.css";
 import "../teacher.css";
 
@@ -15,38 +16,12 @@ const SECTIONS = [
 ];
 const SECTION_LABEL = Object.fromEntries(SECTIONS);
 const DAY_STATUS = { past: "Lalu", current: "Hari ini", upcoming: "Mendatang" };
-const AVATAR_COLORS = {
-  "turtle-green": "#4fae2d",
-  "owl-blue": "#1f9fd6",
-  "fox-orange": "#e78b16",
-  "cat-pink": "#ee6472",
-  "bear-brown": "#a9743f",
-  panda: "#3c4a52",
-};
 const VOUCHER_STATUS = {
   active: { label: "Aktif", cls: "ok" },
   used: { label: "Dipakai", cls: "muted" },
   expired: { label: "Kadaluarsa", cls: "warn" },
   none: { label: "Belum", cls: "muted" },
 };
-
-function Avatar({ avatarId, name, size = 34 }) {
-  const initial = (name || avatarId || "?").trim().slice(0, 1).toUpperCase();
-  return (
-    <span
-      className="avatar-tile"
-      style={{
-        width: size,
-        height: size,
-        fontSize: Math.round(size * 0.42),
-        background: AVATAR_COLORS[avatarId] || "#8b957f",
-      }}
-      aria-hidden="true"
-    >
-      {initial}
-    </span>
-  );
-}
 
 function VoucherBadge({ status }) {
   const v = VOUCHER_STATUS[status] ?? VOUCHER_STATUS.none;
@@ -88,10 +63,14 @@ function Monitoring() {
           <div className="tea-detail" onClick={(e) => e.stopPropagation()}>
             <div className="tea-detail-head">
               <div className="tea-detail-id">
-                <Avatar
-                  avatarId={detail.student?.avatarId}
-                  name={detail.student?.name}
+                <CharacterAvatar
+                  avatarId={detail.student?.avatarId || "luma-turtle"}
                   size={46}
+                  label={
+                    detail.student?.name
+                      ? `Avatar ${detail.student.name}`
+                      : undefined
+                  }
                 />
                 <div>
                   <span className="eyebrow">PANTAUAN MURID</span>
@@ -187,7 +166,11 @@ function Monitoring() {
                 className="tea-student"
                 onClick={() => open(s.enrollmentId)}
               >
-                <Avatar avatarId={s.avatarId} name={s.name} size={44} />
+                <CharacterAvatar
+                  avatarId={s.avatarId || "luma-turtle"}
+                  size={44}
+                  label={s.name ? `Avatar ${s.name}` : undefined}
+                />
                 <div className="tea-student-main">
                   <div className="tea-student-name">{s.name}</div>
                   <div className="tea-student-email">{s.email}</div>
@@ -776,7 +759,11 @@ export default function Teacher({ user, onLogout }) {
       <main className="tea-main">
         <div className="tea-hero">
           <div className="tea-hero-left">
-            <Avatar avatarId={user.avatarId} name={user.name} size={56} />
+            <CharacterAvatar
+              avatarId={user.avatarId || "luma-turtle"}
+              size={56}
+              label={user.name ? `Avatar ${user.name}` : undefined}
+            />
             <div>
               <span className="eyebrow">DASHBOARD GURU</span>
               <h1>Halo, {user.name}</h1>

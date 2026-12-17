@@ -1,30 +1,13 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { api } from "../api";
 import { Icon, Spinner, ErrorBox } from "../components/UI";
+import {
+  AVATAR_CATALOG,
+  CharacterAvatar,
+  getAvatarMeta,
+} from "../components/Avatar";
 import "../features.css";
 import "../profile-edit.css";
-
-const AVATAR_COLORS = {
-  "turtle-green": "#4fae2d",
-  "owl-blue": "#1f9fd6",
-  "fox-orange": "#e78b16",
-  "cat-pink": "#ee6472",
-  "bear-brown": "#a9743f",
-  panda: "#3c4a52",
-};
-const AVATAR_LABEL = {
-  "turtle-green": "Kura-kura",
-  "owl-blue": "Burung Hantu",
-  "fox-orange": "Rubah",
-  "cat-pink": "Kucing",
-  "bear-brown": "Beruang",
-  panda: "Panda",
-};
-const avatarLabel = (id) =>
-  AVATAR_LABEL[id] ||
-  String(id)
-    .replace(/[-_]/g, " ")
-    .replace(/\b\w/g, (c) => c.toUpperCase());
 
 export default function ProfileEdit({ standalone = false }) {
   const [status, setStatus] = useState("loading"),
@@ -105,25 +88,24 @@ export default function ProfileEdit({ standalone = false }) {
   const avatars =
     Array.isArray(identity?.avatars) && identity.avatars.length > 0
       ? identity.avatars
-      : Object.keys(AVATAR_COLORS);
-  const initial = (name || "?").trim().slice(0, 1).toUpperCase() || "?";
-  const color = AVATAR_COLORS[avatarId] || "#4fae2d";
+      : AVATAR_CATALOG.map((a) => a.id);
+  const selectedMeta = avatarId ? getAvatarMeta(avatarId) : null;
 
   return (
     <div className="pe">
       {back}
       <div className="pe-card">
         <aside className="pe-preview">
-          <div
-            className="pe-avatar"
-            style={{ background: color }}
-            aria-hidden="true"
-          >
-            {initial}
+          <div className="pe-avatar-preview">
+            <CharacterAvatar
+              avatarId={avatarId || "luma-turtle"}
+              size={96}
+              label={selectedMeta?.name || "Avatar Luma Kura"}
+            />
           </div>
           <div className="pe-preview-name">{name.trim() || "Nama kamu"}</div>
           <div className="pe-preview-sub">
-            {avatarId ? avatarLabel(avatarId) : "Belum pilih avatar"}
+            {selectedMeta?.name || "Belum pilih avatar"}
           </div>
         </aside>
 
@@ -157,32 +139,25 @@ export default function ProfileEdit({ standalone = false }) {
             <span className="pe-label">Pilih avatar</span>
             <div className="pe-avatar-grid">
               {avatars.map((id) => {
+                const meta = getAvatarMeta(id);
                 const selected = avatarId === id;
                 return (
                   <button
                     key={id}
                     type="button"
-                    className={selected ? "pe-opt selected" : "pe-opt"}
+                    className={
+                      selected ? "pe-avatar-btn selected" : "pe-avatar-btn"
+                    }
+                    aria-label={`Pilih avatar ${meta.name}`}
                     aria-pressed={selected}
+                    title={meta.name}
                     disabled={saving}
                     onClick={() => {
                       setAvatarId(id);
                       setSaved(false);
                     }}
                   >
-                    <span
-                      className="pe-opt-tile"
-                      style={{ background: AVATAR_COLORS[id] || "#4fae2d" }}
-                      aria-hidden="true"
-                    >
-                      {initial}
-                    </span>
-                    <span className="pe-opt-name">{avatarLabel(id)}</span>
-                    {selected && (
-                      <span className="pe-check" aria-hidden="true">
-                        <Icon name="check" size={13} />
-                      </span>
-                    )}
+                    <CharacterAvatar avatarId={id} size={44} />
                   </button>
                 );
               })}

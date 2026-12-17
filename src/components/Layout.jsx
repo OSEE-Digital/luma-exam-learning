@@ -1,48 +1,6 @@
 import React, { useState } from "react";
 import { Brand, Icon, Mascot, Modal } from "./UI";
-
-const AVATAR_COLORS = {
-  "turtle-green": "#4fae2d",
-  "owl-blue": "#1f9fd6",
-  "fox-orange": "#e78b16",
-  "cat-pink": "#ee6472",
-  "bear-brown": "#a9743f",
-  panda: "#3c4a52",
-};
-
-const FALLBACK_COLORS = [
-  "#4fae2d",
-  "#1f9fd6",
-  "#e78b16",
-  "#ee6472",
-  "#a9743f",
-  "#3c4a52",
-];
-
-function avatarColor(avatarId, name) {
-  if (avatarId && AVATAR_COLORS[avatarId]) return AVATAR_COLORS[avatarId];
-  let hash = 0;
-  for (const ch of name || "?") hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
-  return FALLBACK_COLORS[hash % FALLBACK_COLORS.length];
-}
-
-function Avatar({ avatarId, name, size = 30 }) {
-  const initial = (name || avatarId || "?").trim().slice(0, 1).toUpperCase();
-  return (
-    <span
-      className="avatar-tile"
-      style={{
-        width: size,
-        height: size,
-        fontSize: Math.round(size * 0.42),
-        background: avatarColor(avatarId, name),
-      }}
-      aria-hidden="true"
-    >
-      {initial}
-    </span>
-  );
-}
+import { CharacterAvatar } from "./Avatar";
 
 const ROLE_LABEL = { murid: "Murid", guru: "Guru", admin: "Admin" };
 
@@ -72,7 +30,11 @@ export default function Layout({ page, data, navigate, children }) {
           title={u.email || u.name}
           aria-label={`Profil ${u.name}`}
         >
-          <Avatar avatarId={u.avatarId} name={u.name} size={36} />
+          <CharacterAvatar
+            avatarId={u.avatarId || "luma-turtle"}
+            size={36}
+            label={u.name ? `Avatar ${u.name}` : undefined}
+          />
           <span className="sidebar-user-main">
             <span className="sidebar-user-name">{u.name}</span>
             <span className="sidebar-user-role">

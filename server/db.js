@@ -319,7 +319,25 @@ export function openDatabase(filename = "data/luma.sqlite") {
     throw error;
   }
   installProfilesSchema(db);
+  migrateLegacyAvatars(db);
   return db;
+}
+const LEGACY_AVATAR_MAP = {
+  "turtle-green": "luma-turtle",
+  "owl-blue": "owl-scholar",
+  "fox-orange": "fox-explorer",
+  "cat-pink": "cat-reader",
+  "bear-brown": "bear-mentor",
+  panda: "panda-coder",
+};
+function migrateLegacyAvatars(db) {
+  for (const [from, to] of Object.entries(LEGACY_AVATAR_MAP)) {
+    db.prepare("UPDATE users SET avatar_id=? WHERE avatar_id=?").run(to, from);
+    db.prepare("UPDATE user_profiles SET avatar_id=? WHERE avatar_id=?").run(
+      to,
+      from,
+    );
+  }
 }
 export function transact(db, fn) {
   db.exec("BEGIN IMMEDIATE");

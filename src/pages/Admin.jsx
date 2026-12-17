@@ -4,6 +4,7 @@ import { Brand, Icon, Spinner, ErrorBox } from "../components/UI";
 import { formatCycleRange, formatDate } from "../format";
 import EmptyState from "../components/EmptyState";
 import SupportInbox, { useSupportUnread } from "../components/SupportInbox";
+import { CharacterAvatar } from "../components/Avatar";
 import "../program.css";
 import "../admin-bank.css";
 import "../admin.css";
@@ -165,6 +166,10 @@ export default function Admin({ user, onLogout }) {
           .toLowerCase()
           .includes(userQuery.trim().toLowerCase())),
   );
+  const avatarById = Object.fromEntries(
+    users.map((u) => [u.id, u.avatarId || "luma-turtle"]),
+  );
+  const avatarFor = (id) => avatarById[id] || "luma-turtle";
 
   return (
     <div className="staff-shell">
@@ -383,12 +388,11 @@ export default function Admin({ user, onLogout }) {
                   ) : (
                     userFiltered.map((u) => (
                       <div className="adm-user" key={u.id}>
-                        <span
-                          className={`adm-avatar ${u.role}`}
-                          aria-hidden="true"
-                        >
-                          {(u.name || "?").trim().slice(0, 1).toUpperCase()}
-                        </span>
+                        <CharacterAvatar
+                          avatarId={u.avatarId || "luma-turtle"}
+                          size={40}
+                          label={u.name ? `Avatar ${u.name}` : undefined}
+                        />
                         <div className="adm-user-main">
                           <div className="adm-user-name">{u.name}</div>
                           <div className="adm-user-email">{u.email}</div>
@@ -576,9 +580,11 @@ export default function Admin({ user, onLogout }) {
                 <div className="cyc-list">
                   {enrollments.map((e) => (
                     <div key={e.id} className="cyc-item">
-                      <span className="adm-avatar murid" aria-hidden="true">
-                        {(e.name || "?").trim().slice(0, 1).toUpperCase()}
-                      </span>
+                      <CharacterAvatar
+                        avatarId={avatarFor(e.userId)}
+                        size={40}
+                        label={e.name ? `Avatar ${e.name}` : undefined}
+                      />
                       <div className="cyc-main">
                         <span className="cyc-name">{e.name}</span>
                         <span className="cyc-sub">
@@ -779,9 +785,11 @@ export default function Admin({ user, onLogout }) {
               <div className="ord-list">
                 {orders.map((o) => (
                   <div key={o.id} className="ord-item">
-                    <span className="adm-avatar murid" aria-hidden="true">
-                      {(o.name || "?").trim().slice(0, 1).toUpperCase()}
-                    </span>
+                    <CharacterAvatar
+                      avatarId={avatarFor(o.user_id)}
+                      size={40}
+                      label={o.name ? `Avatar ${o.name}` : undefined}
+                    />
                     <div className="ord-main">
                       <span className="ord-name">{o.name}</span>
                       <span className="ord-email">{o.email}</span>

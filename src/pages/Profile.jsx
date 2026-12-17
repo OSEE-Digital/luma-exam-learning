@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { api } from "../api";
 import { Icon } from "../components/UI";
+import { CharacterAvatar } from "../components/Avatar";
 export default function Profile({ data, onRefresh, onLogout }) {
   const [name, setName] = useState(data.user.name),
     [goal, setGoal] = useState(data.user.dailyGoal),
@@ -41,7 +42,12 @@ export default function Profile({ data, onRefresh, onLogout }) {
         </a>
       </div>
       <div className="profile-intro">
-        <div className="avatar">{data.user.name.slice(0, 1).toUpperCase()}</div>
+        <CharacterAvatar
+          className="profile-avatar"
+          avatarId={data.user.avatarId || "luma-turtle"}
+          size={83}
+          label={data.user.name ? `Avatar ${data.user.name}` : undefined}
+        />
         <div>
           <h2>{data.user.name}</h2>
           <p>{data.user.email}</p>

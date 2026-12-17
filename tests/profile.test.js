@@ -51,14 +51,14 @@ test("PATCH identity updates name and avatar and persists across requests", asyn
     const agent = await register(c, "Rani");
     const r = await agent
       .patch("/api/profile/identity")
-      .send({ name: "Rani Baru", avatarId: "fox-orange" });
+      .send({ name: "Rani Baru", avatarId: "fox-explorer" });
     assert.equal(r.status, 200);
-    assert.deepEqual(r.body, { name: "Rani Baru", avatarId: "fox-orange" });
+    assert.deepEqual(r.body, { name: "Rani Baru", avatarId: "fox-explorer" });
 
     const g = await agent.get("/api/profile/identity");
     assert.equal(g.status, 200);
     assert.equal(g.body.name, "Rani Baru");
-    assert.equal(g.body.avatarId, "fox-orange");
+    assert.equal(g.body.avatarId, "fox-explorer");
 
     const cleared = await agent
       .patch("/api/profile/identity")
@@ -137,21 +137,23 @@ test("a second user's request only updates their own identity", async () => {
   const c = await setup();
   try {
     const first = await register(c, "Murid Satu");
-    await first.patch("/api/profile/identity").send({ avatarId: "panda" });
+    await first
+      .patch("/api/profile/identity")
+      .send({ avatarId: "panda-coder" });
 
     const second = await register(c, "Murid Dua");
     const r = await second
       .patch("/api/profile/identity")
-      .send({ name: "Murid Dua Baru", avatarId: "cat-pink" });
+      .send({ name: "Murid Dua Baru", avatarId: "cat-reader" });
     assert.equal(r.status, 200);
 
     const firstIdentity = await first.get("/api/profile/identity");
     assert.equal(firstIdentity.body.name, "Murid Satu");
-    assert.equal(firstIdentity.body.avatarId, "panda");
+    assert.equal(firstIdentity.body.avatarId, "panda-coder");
 
     const secondIdentity = await second.get("/api/profile/identity");
     assert.equal(secondIdentity.body.name, "Murid Dua Baru");
-    assert.equal(secondIdentity.body.avatarId, "cat-pink");
+    assert.equal(secondIdentity.body.avatarId, "cat-reader");
   } finally {
     c.close();
   }

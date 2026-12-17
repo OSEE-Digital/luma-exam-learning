@@ -567,7 +567,7 @@ select,
   box-shadow: 0 8px 20px rgba(80, 150, 45, 0.12);
   transform: translateY(-1px);
 }
-.sidebar-user .avatar-tile {
+.sidebar-user .char-avatar {
   box-shadow:
     0 0 0 2px #fff,
     0 0 0 4px #d9efc9;
@@ -2394,7 +2394,7 @@ button.stat {
   background: linear-gradient(135deg, #f8fcf5, #edf7e6);
   box-shadow: 0 8px 18px -16px rgba(40, 90, 20, 0.35);
 }
-.sidebar-user .avatar-tile {
+.sidebar-user .char-avatar {
   box-shadow:
     0 0 0 2px #fff,
     0 0 0 4px #d9efc9;

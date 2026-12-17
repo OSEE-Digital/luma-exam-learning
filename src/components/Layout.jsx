@@ -61,7 +61,7 @@ export default function Layout({ page, data, navigate, children }) {
     ["profile", "user", "Profil"],
   ];
   return (
-    <div className="app-shell">
+    <div className={`app-shell page-${page}`}>
       <aside className="sidebar">
         <a href="#/learn" className="brand-link" aria-label="Luma — beranda">
           <Brand />
@@ -114,7 +114,14 @@ export default function Layout({ page, data, navigate, children }) {
       <div className="app-body">
         <header className="topbar">
           <div className="course-label">
-            <span className="english-flag" aria-hidden="true">
+            <span
+              className={`english-flag ${
+                page === "courses" || !u.activeCourseId
+                  ? "flag-go"
+                  : `flag-${data.course?.color || "green"}`
+              }`}
+              aria-hidden="true"
+            >
               {page === "courses" || !u.activeCourseId
                 ? "GO"
                 : data.course?.badge || "EN"}

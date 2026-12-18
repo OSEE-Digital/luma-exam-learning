@@ -35,16 +35,26 @@ export default function ChatWidget() {
     [listError, setListError] = useState(""),
     [sending, setSending] = useState(false),
     [actionError, setActionError] = useState(""),
+    [infoNotice, setInfoNotice] = useState(""),
     [me, setMe] = useState(null),
     [teacher, setTeacher] = useState(null),
+    [teachers, setTeachers] = useState([]),
+    [selectedTeacherId, setSelectedTeacherId] = useState(""),
+    [anychatConfigured, setAnychatConfigured] = useState(false),
+    [anychatWidgetId, setAnychatWidgetId] = useState(null),
+    [supportWhatsapp, setSupportWhatsapp] = useState("628214009988"),
+    [supportDisplayPhone, setSupportDisplayPhone] = useState("0821-4009988"),
     [unread, setUnread] = useState(0),
     [newToast, setNewToast] = useState(null),
     [staffTyping, setStaffTyping] = useState(null);
+
   const textareaRef = useRef(null),
     messagesRef = useRef(null),
     unreadRef = useRef(0),
     openRef = useRef(false),
     recipientRef = useRef("guru"),
+    teacherRef = useRef(null),
+    selectedTeacherIdRef = useRef(""),
     incomingIdsRef = useRef(null),
     staffTypingTimerRef = useRef(null),
     typingStateRef = useRef({ sentAt: 0, active: false, timeout: null });
@@ -61,14 +71,40 @@ export default function ChatWidget() {
   const loadContext = useCallback(async () => {
     try {
       const r = await api("/support/context");
-      const t = r?.teacher ?? null;
-      setTeacher(t);
-      if (!t) setRecipient((prev) => (prev === "guru" ? "admin" : prev));
+      const assigned = r?.teacher ?? null;
+      const list = Array.isArray(r?.teachers) ? r.teachers : [];
+      setTeacher(assigned);
+      setTeachers(list);
+      setSelectedTeacherId((prev) => {
+        if (assigned) return assigned.id;
+        if (prev && list.some((t) => t.id === prev)) return prev;
+        return list[0]?.id ?? "";
+      });
+      setAnychatConfigured(Boolean(r?.anychatConfigured));
+      setAnychatWidgetId(r?.anychatWidgetId || null);
+      if (r?.supportWhatsapp) setSupportWhatsapp(r.supportWhatsapp);
+      if (r?.supportDisplayPhone) setSupportDisplayPhone(r.supportDisplayPhone);
     } catch {
       setTeacher(null);
-      setRecipient((prev) => (prev === "guru" ? "admin" : prev));
+      setTeachers([]);
     }
   }, []);
+
+  // Load context once on mount so optional AnyChat widget & WA info are ready immediately
+  useEffect(() => {
+    loadContext();
+  }, [loadContext]);
+
+  // Embed AnyChat.one floating widget script when ANYCHAT_WIDGET_ID is configured
+  useEffect(() => {
+    if (!anychatWidgetId || typeof document === "undefined") return;
+    if (document.getElementById("contactus-jssdk")) return;
+    const s = document.createElement("script");
+    s.id = "contactus-jssdk";
+    s.async = true;
+    s.src = `https://api.anychat.one/widget/${encodeURIComponent(anychatWidgetId)}?r=${encodeURIComponent(window.location.href)}`;
+    document.body.appendChild(s);
+  }, [anychatWidgetId]);
 
   const loadMessages = useCallback(async (silent = false) => {
     if (!silent) setListState("loading");
@@ -107,10 +143,30 @@ export default function ChatWidget() {
   }, [recipient]);
 
   useEffect(() => {
+    teacherRef.current = teacher;
+  }, [teacher]);
+
+  useEffect(() => {
+    selectedTeacherIdRef.current = selectedTeacherId;
+  }, [selectedTeacherId]);
+
+  useEffect(() => {
     if (!open) return;
     const el = messagesRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [open, messages, staffTyping]);
+
+  const typingPayload = useCallback((typing) => {
+    const out = { recipientRole: recipientRef.current, typing };
+    if (
+      recipientRef.current === "guru" &&
+      !teacherRef.current &&
+      selectedTeacherIdRef.current
+    ) {
+      out.teacherId = selectedTeacherIdRef.current;
+    }
+    return out;
+  }, []);
 
   const stopTyping = useCallback(() => {
     const st = typingStateRef.current;
@@ -122,9 +178,9 @@ export default function ChatWidget() {
     }
     api("/support/typing", {
       method: "POST",
-      body: { recipientRole: recipientRef.current, typing: false },
+      body: typingPayload(false),
     }).catch(() => {});
-  }, []);
+  }, [typingPayload]);
 
   useEffect(() => {
     if (open) return;
@@ -155,7 +211,7 @@ export default function ChatWidget() {
       st.active = true;
       api("/support/typing", {
         method: "POST",
-        body: { recipientRole: recipientRef.current, typing: true },
+        body: typingPayload(true),
       }).catch(() => {});
     }
     if (st.timeout) clearTimeout(st.timeout);
@@ -164,7 +220,7 @@ export default function ChatWidget() {
       st.timeout = null;
       api("/support/typing", {
         method: "POST",
-        body: { recipientRole: recipientRef.current, typing: false },
+        body: typingPayload(false),
       }).catch(() => {});
     }, 2200);
   }
@@ -276,9 +332,16 @@ export default function ChatWidget() {
     return () => clearTimeout(id);
   }, [actionError]);
 
+  useEffect(() => {
+    if (!infoNotice) return;
+    const id = setTimeout(() => setInfoNotice(""), 5500);
+    return () => clearTimeout(id);
+  }, [infoNotice]);
+
   function openPanel() {
     setOpen(true);
     setActionError("");
+    setInfoNotice("");
     setNewToast(null);
     setUnread(0);
     unreadRef.current = 0;
@@ -310,17 +373,27 @@ export default function ChatWidget() {
     stopTyping();
     setSending(true);
     setActionError("");
+    setInfoNotice("");
     try {
+      const payload = { recipientRole: recipient, body: text };
+      if (recipient === "guru" && !teacher && selectedTeacherId) {
+        payload.teacherId = selectedTeacherId;
+      }
       const r = await api("/support/messages", {
         method: "POST",
-        body: { recipientRole: recipient, body: text },
+        body: payload,
       });
-      if (r.providerStatus === "failed")
-        setActionError("Pesan tersimpan, tetapi gagal dikirim ke WhatsApp.");
-      else if (recipient === "admin" && r.providerStatus === "skipped")
+      if (r.providerStatus === "failed") {
         setActionError(
-          "Pesan tersimpan, tetapi integrasi WhatsApp belum aktif.",
+          "Pesan tersimpan di inbox Admin, tetapi gagal dikirim ke WhatsApp. Gunakan tombol Chat via WA.",
         );
+      } else if (recipient === "admin" && r.providerStatus === "sent") {
+        setInfoNotice("Terkirim ke Admin & diteruskan ke WhatsApp via AnyChat.");
+      } else if (recipient === "admin" && r.providerStatus === "skipped") {
+        setInfoNotice(
+          "Pesan tersimpan di inbox Admin. Klik Chat via WA untuk langsung ke WhatsApp Admin.",
+        );
+      }
       setBody("");
       loadMessages(true);
       markRead();
@@ -330,6 +403,16 @@ export default function ChatWidget() {
       setSending(false);
     }
   }
+
+  const lastAdminMsg = [...messages]
+    .reverse()
+    .find((m) => m.direction === "out" && m.recipientRole === "admin");
+  const waText = body.trim()
+    ? `Halo Admin OSEE LUMA, saya ${me?.name || "Murid"}. ${body.trim()}`
+    : lastAdminMsg?.body
+      ? `Halo Admin OSEE LUMA, saya ${me?.name || "Murid"}. ${lastAdminMsg.body}`
+      : `Halo Admin OSEE LUMA, saya ${me?.name || "Murid"} butuh bantuan terkait webapp LUMA.`;
+  const waHref = `https://wa.me/${supportWhatsapp}?text=${encodeURIComponent(waText)}`;
 
   return (
     <div className="chat-widget">
@@ -346,6 +429,11 @@ export default function ChatWidget() {
               {actionError}
             </div>
           )}
+          {!actionError && infoNotice && (
+            <div className="chat-info-toast" role="status">
+              {infoNotice}
+            </div>
+          )}
           <header className="chat-head">
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
               <CharacterAvatar
@@ -354,8 +442,8 @@ export default function ChatWidget() {
                 label={me?.name ? `Avatar ${me.name}` : undefined}
               />
               <div>
-                <strong>Bantuan</strong>
-                <small>Guru atau admin akan membalas.</small>
+                <strong>Live Chat Bantuan</strong>
+                <small>Pilih kirim ke Guru atau Admin (WhatsApp).</small>
               </div>
             </div>
             <button
@@ -384,7 +472,7 @@ export default function ChatWidget() {
               <EmptyState
                 compact
                 title="Belum ada pesan"
-                hint="Tulis pertanyaanmu ke guru atau admin."
+                hint="Tulis pertanyaan materi ke Guru atau kendala webapp ke Admin."
               />
             )}
             {messages.map((m) => {
@@ -430,21 +518,78 @@ export default function ChatWidget() {
 
           <div className="chat-foot">
             <form className="chat-form" onSubmit={send}>
-              <label className="chat-recipient">
-                <span>Kirim ke</span>
-                <select
-                  value={recipient}
-                  onChange={(e) => setRecipient(e.target.value)}
+              <div
+                className="chat-recipient-tabs"
+                role="group"
+                aria-label="Pilih penerima pesan"
+              >
+                <button
+                  type="button"
+                  className={`chat-recipient-tab ${recipient === "guru" ? "active" : ""}`}
+                  aria-pressed={recipient === "guru"}
                   disabled={sending}
+                  onClick={() => setRecipient("guru")}
                 >
-                  <option value="guru" disabled={!teacher}>
-                    {teacher
-                      ? `Guru · ${teacher.name}`
-                      : "Guru (belum ditugaskan)"}
-                  </option>
-                  <option value="admin">Admin</option>
-                </select>
-              </label>
+                  Guru
+                </button>
+                <button
+                  type="button"
+                  className={`chat-recipient-tab ${recipient === "admin" ? "active" : ""}`}
+                  aria-pressed={recipient === "admin"}
+                  disabled={sending}
+                  onClick={() => setRecipient("admin")}
+                >
+                  Admin (WA)
+                </button>
+              </div>
+
+              {recipient === "guru" && teacher && (
+                <p className="chat-target-note">
+                  Guru kelasmu: <strong>{teacher.name}</strong>
+                </p>
+              )}
+
+              {recipient === "guru" && !teacher && teachers.length > 0 && (
+                <label className="chat-recipient">
+                  <span>Pilih Guru</span>
+                  <select
+                    value={selectedTeacherId}
+                    onChange={(e) => setSelectedTeacherId(e.target.value)}
+                    disabled={sending}
+                  >
+                    {teachers.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+
+              {recipient === "guru" && !teacher && teachers.length === 0 && (
+                <p className="chat-target-note">
+                  Pesan diteruskan ke inbox Guru begitu pengajar tersedia.
+                </p>
+              )}
+
+              {recipient === "admin" && (
+                <div className="chat-wa-bar">
+                  <span className="chat-wa-status">
+                    {anychatConfigured
+                      ? `● AnyChat WA aktif (${supportDisplayPhone})`
+                      : `Admin · WA ${supportDisplayPhone}`}
+                  </span>
+                  <a
+                    className="chat-wa-link"
+                    href={waHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {anychatConfigured ? "Buka WA →" : "Chat via WA →"}
+                  </a>
+                </div>
+              )}
+
               <label className="chat-body">
                 <span>Pesan</span>
                 <textarea
@@ -453,7 +598,11 @@ export default function ChatWidget() {
                   onChange={(e) => handleBodyChange(e.target.value)}
                   maxLength={1000}
                   rows={2}
-                  placeholder="Tulis pertanyaan atau kendalamu…"
+                  placeholder={
+                    recipient === "admin"
+                      ? "Laporkan kendala webapp atau pertanyaan admin…"
+                      : "Tulis pertanyaan materi ke guru…"
+                  }
                   disabled={sending}
                 />
                 {body.length > 900 && <small>{body.length}/1000</small>}

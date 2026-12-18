@@ -501,3 +501,85 @@ test("unread counts and read markers work for students, gurus and admins", async
     c.close();
   }
 });
+
+test("unassigned student can pick any registered guru, context exposes WA bridge without leaking secrets", async () => {
+  const { c, agent: student, user: studentUser } = await setup();
+  const restore = clearAnychatEnv();
+  const guru1 = request.agent(c.app);
+  const g1reg = await guru1.post("/api/auth/register").send({
+    name: "Guru Alfa",
+    email: `${randomUUID()}@example.test`,
+    password: "Synthetic-passphrase!",
+  });
+  const guru1Id = g1reg.body.user.id;
+  c.db.prepare("UPDATE users SET role='guru' WHERE id=?").run(guru1Id);
+
+  const guru2 = request.agent(c.app);
+  const g2reg = await guru2.post("/api/auth/register").send({
+    name: "Guru Beta",
+    email: `${randomUUID()}@example.test`,
+    password: "Synthetic-passphrase!",
+  });
+  const guru2Id = g2reg.body.user.id;
+  c.db.prepare("UPDATE users SET role='guru' WHERE id=?").run(guru2Id);
+
+  try {
+    const ctx = await student.get("/api/support/context");
+    assert.equal(ctx.status, 200);
+    assert.equal(ctx.body.teacher, null);
+    assert.equal(ctx.body.teachers.length, 2);
+    assert.equal(ctx.body.anychatConfigured, false);
+    assert.equal(ctx.body.supportWhatsapp, "628214009988");
+    assert.equal(ctx.body.supportDisplayPhone, "0821-4009988");
+    assert.equal("apiKey" in ctx.body, false);
+
+    // Unassigned student sends directly to Guru Beta
+    const sent = await student
+      .post("/api/support/messages")
+      .send({
+        recipientRole: "guru",
+        teacherId: guru2Id,
+        body: "Halo Guru Beta, mau tanya soal",
+      });
+    assert.equal(sent.status, 200);
+    assert.deepEqual(sent.body, {
+      ok: true,
+      delivered: false,
+      providerStatus: "web",
+      stored: true,
+    });
+
+    // Guru Beta sees the thread; Guru Alfa does not and gets 403 on direct access
+    const inboxBeta = await guru2.get("/api/support/inbox");
+    assert.equal(inboxBeta.status, 200);
+    assert.equal(inboxBeta.body.threads.length, 1);
+    assert.equal(inboxBeta.body.threads[0].userId, studentUser.id);
+
+    const inboxAlfa = await guru1.get("/api/support/inbox");
+    assert.equal(inboxAlfa.status, 200);
+    assert.equal(inboxAlfa.body.threads.length, 0);
+
+    const alfaForbidden = await guru1.get(
+      `/api/support/inbox/${studentUser.id}`,
+    );
+    assert.equal(alfaForbidden.status, 403);
+
+    // Guru Beta replies and student receives it
+    const reply = await guru2
+      .post(`/api/support/inbox/${studentUser.id}/reply`)
+      .send({ body: "Halo, silakan tanyakan ya!" });
+    assert.equal(reply.status, 200);
+    assert.equal(reply.body.reply.senderLabel, "Guru Beta");
+
+    const msgs = await student.get("/api/support/messages");
+    assert.equal(msgs.status, 200);
+    assert.ok(
+      msgs.body.messages.some(
+        (m) => m.direction === "in" && m.body === "Halo, silakan tanyakan ya!",
+      ),
+    );
+  } finally {
+    restore();
+    c.close();
+  }
+});

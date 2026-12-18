@@ -9,7 +9,7 @@ import {
 import "../features.css";
 import "../profile-edit.css";
 
-export default function ProfileEdit({ standalone = false }) {
+export default function ProfileEdit({ standalone = false, onUpdated }) {
   const [status, setStatus] = useState("loading"),
     [loadError, setLoadError] = useState(null),
     [identity, setIdentity] = useState(null),
@@ -56,6 +56,10 @@ export default function ProfileEdit({ standalone = false }) {
       setName(r.name ?? trimmed);
       setAvatarId(r.avatarId ?? null);
       setSaved(true);
+      onUpdated?.({
+        name: r.name ?? trimmed,
+        avatarId: r.avatarId ?? null,
+      });
     } catch (err) {
       setFormError(err.message);
     } finally {

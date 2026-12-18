@@ -13,6 +13,7 @@ export default function Layout({ page, data, navigate, children }) {
     ["vouchers", "trophy", "Voucher"],
     ["payment", "flag", "Pembayaran"],
     ["bank", "target", "Bank"],
+    ["quiz-session", "star", "Kuis"],
     ["courses", "book", "Jalur"],
     ["learn", "home", "Belajar"],
     ["practice", "practice", "Latihan"],

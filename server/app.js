@@ -38,6 +38,11 @@ export function createApp({
   const db = openDatabase(dbPath),
     app = express();
   const vcDomain = process.env.VC_DOMAIN || "meet.jit.si";
+  const anychatWidgetId = /^[a-zA-Z0-9_-]{8,128}$/.test(
+    String(process.env.ANYCHAT_WIDGET_ID || "").trim(),
+  )
+    ? String(process.env.ANYCHAT_WIDGET_ID).trim()
+    : "";
   const allowedOrigins = (origin || "")
     .split(",")
     .map((o) => o.trim())
@@ -49,11 +54,36 @@ export function createApp({
       contentSecurityPolicy: {
         directives: {
           "upgrade-insecure-requests": null,
-          "script-src": ["'self'"],
-          "style-src": ["'self'", "'unsafe-inline'"],
-          "img-src": ["'self'", "data:"],
-          "connect-src": ["'self'", `https://${vcDomain}`, "https://*.zoom.us"],
-          "frame-src": ["'self'", `https://${vcDomain}`, "https://*.zoom.us"],
+          "script-src": anychatWidgetId
+            ? ["'self'", "https://api.anychat.one", "https://*.anychat.one"]
+            : ["'self'"],
+          "style-src": anychatWidgetId
+            ? [
+                "'self'",
+                "'unsafe-inline'",
+                "https://api.anychat.one",
+                "https://*.anychat.one",
+              ]
+            : ["'self'", "'unsafe-inline'"],
+          "img-src": anychatWidgetId
+            ? ["'self'", "data:", "https://api.anychat.one", "https://*.anychat.one"]
+            : ["'self'", "data:"],
+          "connect-src": [
+            "'self'",
+            `https://${vcDomain}`,
+            "https://*.zoom.us",
+            ...(anychatWidgetId
+              ? ["https://api.anychat.one", "https://*.anychat.one"]
+              : []),
+          ],
+          "frame-src": [
+            "'self'",
+            `https://${vcDomain}`,
+            "https://*.zoom.us",
+            ...(anychatWidgetId
+              ? ["https://api.anychat.one", "https://*.anychat.one"]
+              : []),
+          ],
         },
       },
       strictTransportSecurity:

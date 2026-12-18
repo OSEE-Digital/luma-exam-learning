@@ -11,8 +11,10 @@ if (!existsSync(resolve(dist, "index.html")))
 ctx.app.use("/api", (_req, res) =>
   res.status(404).json({ error: "Endpoint tidak ditemukan." }),
 );
-ctx.app.use(express.static(dist, { index: "index.html" }));
-ctx.app.use((_req, res) => res.sendFile(resolve(dist, "index.html")));
+ctx.app.use(express.static(dist, { index: "index.html", dotfiles: "deny" }));
+ctx.app.use((_req, res) =>
+  res.sendFile("index.html", { root: dist, dotfiles: "deny" }),
+);
 const server = ctx.app.listen(port, host, () =>
   console.log(`Luma ready: http://${host}:${port}`),
 );

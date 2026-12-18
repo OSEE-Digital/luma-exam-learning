@@ -10,7 +10,6 @@ export default function Auth({ onAuthenticated }) {
     [error, setError] = useState(""),
     [show, setShow] = useState(false),
     [goal, setGoal] = useState(20),
-    [role, setRole] = useState("student"),
     [avatarId, setAvatarId] = useState("luma-turtle");
   async function submit(e) {
     e.preventDefault();
@@ -23,7 +22,7 @@ export default function Auth({ onAuthenticated }) {
         method: "POST",
         body: {
           ...data,
-          ...(mode === "register" ? { dailyGoal: goal, role, avatarId } : {}),
+          ...(mode === "register" ? { dailyGoal: goal, avatarId } : {}),
         },
       });
       onAuthenticated(r.user);
@@ -93,29 +92,6 @@ export default function Auth({ onAuthenticated }) {
           <form onSubmit={submit} key={mode} className="au-form">
             {mode === "register" && (
               <>
-                <fieldset className="au-fieldset">
-                  <legend>Daftar sebagai</legend>
-                  <div className="au-roles">
-                    {[
-                      ["student", "Murid", "Belajar, kuis & tanya guru"],
-                      ["teacher", "Guru", "Kelola kuis & jawab murid"],
-                    ].map(([val, label, sub]) => (
-                      <button
-                        key={val}
-                        type="button"
-                        className={
-                          role === val ? "au-role selected" : "au-role"
-                        }
-                        aria-pressed={role === val}
-                        disabled={busy}
-                        onClick={() => setRole(val)}
-                      >
-                        <strong>{label}</strong>
-                        <span>{sub}</span>
-                      </button>
-                    ))}
-                  </div>
-                </fieldset>
                 <label className="au-field">
                   <span>Nama panggilan</span>
                   <input
@@ -226,9 +202,8 @@ export default function Auth({ onAuthenticated }) {
             </button>
           </form>
           <p className="au-note">
-            Akun disimpan di server Luma, bukan akun Duolingo. Gunakan kata
-            sandi khusus untuk versi awal ini. Verifikasi email dan reset kata
-            sandi belum tersedia.
+            Akun baru terdaftar sebagai Murid (akun Guru diatur oleh Admin).
+            Gunakan kata sandi khusus untuk akun Luma.
           </p>
         </section>
       </main>

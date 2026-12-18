@@ -1,17 +1,24 @@
 import React, { useState, useEffect } from "react";
 import { api } from "../api";
 import { Icon } from "../components/UI";
-import { CharacterAvatar } from "../components/Avatar";
+import {
+  AVATAR_CATALOG,
+  CharacterAvatar,
+  getAvatarMeta,
+} from "../components/Avatar";
+import "../features.css";
 export default function Profile({ data, onRefresh, onLogout }) {
   const [name, setName] = useState(data.user.name),
     [goal, setGoal] = useState(data.user.dailyGoal),
+    [avatarId, setAvatarId] = useState(data.user.avatarId || "luma-turtle"),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [saved, setSaved] = useState(false);
   useEffect(() => {
     setName(data.user.name);
     setGoal(data.user.dailyGoal);
-  }, [data.user.name, data.user.dailyGoal]);
+    setAvatarId(data.user.avatarId || "luma-turtle");
+  }, [data.user.name, data.user.dailyGoal, data.user.avatarId]);
   async function save(e) {
     e.preventDefault();
     setBusy(true);
@@ -22,6 +29,12 @@ export default function Profile({ data, onRefresh, onLogout }) {
         method: "PATCH",
         body: { name, dailyGoal: goal },
       });
+      if (avatarId !== (data.user.avatarId || "luma-turtle")) {
+        await api("/profile/identity", {
+          method: "PATCH",
+          body: { name: name.trim(), avatarId },
+        });
+      }
       await onRefresh();
       setSaved(true);
     } catch (e) {
@@ -44,7 +57,7 @@ export default function Profile({ data, onRefresh, onLogout }) {
       <div className="profile-intro">
         <CharacterAvatar
           className="profile-avatar"
-          avatarId={data.user.avatarId || "luma-turtle"}
+          avatarId={avatarId || "luma-turtle"}
           size={83}
           label={data.user.name ? `Avatar ${data.user.name}` : undefined}
         />
@@ -91,6 +104,34 @@ export default function Profile({ data, onRefresh, onLogout }) {
             disabled={busy}
           />
         </label>
+        <fieldset className="profile-avatar-picker">
+          <legend>
+            Karakter avatar · <span>{getAvatarMeta(avatarId).name}</span>
+          </legend>
+          <div className="profile-avatar-grid">
+            {AVATAR_CATALOG.map((av) => (
+              <button
+                key={av.id}
+                type="button"
+                className={
+                  avatarId === av.id
+                    ? "profile-avatar-tile selected"
+                    : "profile-avatar-tile"
+                }
+                aria-label={`Pilih avatar ${av.name}`}
+                aria-pressed={avatarId === av.id}
+                disabled={busy}
+                onClick={() => {
+                  setAvatarId(av.id);
+                  setSaved(false);
+                }}
+              >
+                <CharacterAvatar avatarId={av.id} size={46} />
+                <strong>{av.name.split(" ")[0]}</strong>
+              </button>
+            ))}
+          </div>
+        </fieldset>
         <fieldset className="goals">
           <legend>Target harian</legend>
           <div>

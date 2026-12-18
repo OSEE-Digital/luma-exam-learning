@@ -151,7 +151,12 @@ export default function App() {
       startLock.current = false;
     }
   }
-  async function logout() {
+  const syncIdentity = useCallback((updated) => {
+    if (!updated) return;
+    setUser((u) => (u ? { ...u, ...updated } : u));
+    setData((d) => (d ? { ...d, user: { ...d.user, ...updated } } : d));
+  }, []);
+  const logout = async () => {
     await api("/auth/logout", { method: "POST", body: {} });
     readGeneration.current++;
     setUser(null);
@@ -249,7 +254,7 @@ export default function App() {
           </div>
         </header>
         <main className="tea-main">
-          <ProfileEdit standalone />
+          <ProfileEdit standalone onUpdated={syncIdentity} />
         </main>
       </div>
     );
@@ -271,6 +276,7 @@ export default function App() {
     return (
       <QuizSession
         key={route}
+        user={user}
         onExit={() => {
           setData(null);
           navigate("bank");
@@ -337,7 +343,7 @@ export default function App() {
       ) : page === "bank" ? (
         <Bank />
       ) : page === "profile-edit" ? (
-        <ProfileEdit />
+        <ProfileEdit onUpdated={syncIdentity} />
       ) : (
         <Profile data={data} onRefresh={refresh} onLogout={logout} />
       )}

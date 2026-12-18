@@ -1,13 +1,35 @@
 import { newId } from "./auth.js";
 
 const RECIPIENTS = ["guru", "admin"];
-const ALLOWED_KEYS = ["recipientRole", "body"];
+const ALLOWED_KEYS = ["recipientRole", "body", "teacherId"];
 const REPLY_KEYS = ["body"];
 const DEFAULT_ANYCHAT_BASE_URL = "https://api.anychat.one/public/v1";
 const LUMA_PREFIX = "[Luma · ke ";
 const fail = (status, message, code) => {
   throw Object.assign(new Error(message), { status, code });
 };
+
+function sanitizeWidgetId(raw) {
+  const cleaned = String(raw || "").trim();
+  return /^[a-zA-Z0-9_-]{8,128}$/.test(cleaned) ? cleaned : null;
+}
+
+function sanitizeWhatsapp(raw) {
+  const digits = String(raw || "").replace(/\D/g, "");
+  if (!digits) return "628214009988";
+  return digits.startsWith("0") ? "62" + digits.slice(1) : digits;
+}
+
+function guruCanAccessStudent(db, guruId, studentId) {
+  const assigned = assignedTeacherId(db, studentId);
+  if (assigned) return assigned === guruId;
+  const directed = db
+    .prepare(
+      "SELECT 1 FROM support_messages WHERE user_id=? AND recipient_role='guru' AND teacher_id=? LIMIT 1",
+    )
+    .get(studentId, guruId);
+  return Boolean(directed);
+}
 
 function anychatConfig() {
   const apiKey = process.env.ANYCHAT_API_KEY;
@@ -212,7 +234,7 @@ export function installSupport({ app, db, now, requireUser }) {
 
   app.post("/api/support/typing", requireUser, (req, res) => {
     const input = req.body ?? {};
-    const allowed = ["typing", "recipientRole", "userId"];
+    const allowed = ["typing", "recipientRole", "userId", "teacherId"];
     if (Object.keys(input).some((key) => !allowed.includes(key)))
       fail(400, "Permintaan berisi kolom yang tidak dikenal.", "UNKNOWN_FIELD");
     if (typeof input.typing !== "boolean")
@@ -222,7 +244,11 @@ export function installSupport({ app, db, now, requireUser }) {
       const { recipientRole } = input;
       if (!RECIPIENTS.includes(recipientRole))
         fail(400, "Penerima pesan tidak valid.", "INVALID_RECIPIENT");
-      const teacherId = assignedTeacherId(db, req.user.id);
+      const teacherId =
+        assignedTeacherId(db, req.user.id) ||
+        (typeof input.teacherId === "string" && input.teacherId.trim()
+          ? input.teacherId.trim()
+          : null);
       broadcast(
         (user) =>
           user.role === "admin" ||
@@ -250,7 +276,7 @@ export function installSupport({ app, db, now, requireUser }) {
     if (!student) fail(404, "Murid tidak ditemukan.", "NOT_FOUND");
     if (
       req.user.role === "guru" &&
-      assignedTeacherId(db, student.id) !== req.user.id
+      !guruCanAccessStudent(db, req.user.id, student.id)
     )
       fail(403, "Ini bukan murid yang ditugaskan kepada Anda.", "FORBIDDEN");
     broadcast((user) => user.id === student.id, {
@@ -269,10 +295,34 @@ export function installSupport({ app, db, now, requireUser }) {
     const teacherId =
       req.user.role === "murid" ? assignedTeacherId(db, req.user.id) : null;
     const teacher = teacherId
-      ? db.prepare("SELECT id, name FROM users WHERE id=?").get(teacherId)
+      ? db
+          .prepare("SELECT id, name, avatar_id FROM users WHERE id=?")
+          .get(teacherId)
       : null;
+    const teachers = db
+      .prepare(
+        "SELECT id, name, avatar_id FROM users WHERE role='guru' ORDER BY name COLLATE NOCASE ASC",
+      )
+      .all()
+      .map((t) => ({
+        id: t.id,
+        name: t.name,
+        avatarId: t.avatar_id || null,
+      }));
+    const displayPhone = process.env.SUPPORT_WA_NUMBER || "0821-4009988";
     res.json({
-      teacher: teacher ? { id: teacher.id, name: teacher.name } : null,
+      teacher: teacher
+        ? {
+            id: teacher.id,
+            name: teacher.name,
+            avatarId: teacher.avatar_id || null,
+          }
+        : null,
+      teachers,
+      anychatConfigured: Boolean(anychatConfig()),
+      anychatWidgetId: sanitizeWidgetId(process.env.ANYCHAT_WIDGET_ID),
+      supportWhatsapp: sanitizeWhatsapp(displayPhone),
+      supportDisplayPhone: displayPhone,
     });
   });
 
@@ -296,6 +346,20 @@ export function installSupport({ app, db, now, requireUser }) {
 
     if (recipientRole === "guru") {
       teacherId = assignedTeacherId(db, req.user.id);
+      if (!teacherId && typeof input.teacherId === "string" && input.teacherId.trim()) {
+        const picked = db
+          .prepare("SELECT id FROM users WHERE id=? AND role='guru'")
+          .get(input.teacherId.trim());
+        if (!picked)
+          fail(400, "Guru tujuan tidak ditemukan.", "INVALID_RECIPIENT");
+        teacherId = picked.id;
+      }
+      if (!teacherId) {
+        const fallbackGuru = db
+          .prepare("SELECT id FROM users WHERE role='guru' ORDER BY created_at ASC LIMIT 1")
+          .get();
+        teacherId = fallbackGuru?.id ?? null;
+      }
       providerStatus = "web";
     } else if (provider) {
       try {
@@ -496,7 +560,7 @@ export function installSupport({ app, db, now, requireUser }) {
       .prepare("SELECT id, name, avatar_id FROM users WHERE id=?")
       .get(req.params.userId);
     if (!student) fail(404, "Murid tidak ditemukan.", "NOT_FOUND");
-    if (isGuru && assignedTeacherId(db, student.id) !== req.user.id)
+    if (isGuru && !guruCanAccessStudent(db, req.user.id, student.id))
       fail(403, "Ini bukan murid yang ditugaskan kepada Anda.", "FORBIDDEN");
     const sent = isGuru
       ? db
@@ -512,9 +576,9 @@ export function installSupport({ app, db, now, requireUser }) {
     const replies = isGuru
       ? db
           .prepare(
-            "SELECT * FROM support_replies WHERE user_id=? AND thread_role='guru' ORDER BY created_at ASC, rowid ASC LIMIT 100",
+            "SELECT * FROM support_replies WHERE user_id=? AND thread_role='guru' AND (sender_user_id=? OR sender_user_id IS NULL) ORDER BY created_at ASC, rowid ASC LIMIT 100",
           )
-          .all(student.id)
+          .all(student.id, req.user.id)
       : db
           .prepare(
             "SELECT * FROM support_replies WHERE user_id=? ORDER BY created_at ASC, rowid ASC LIMIT 100",
@@ -560,7 +624,7 @@ export function installSupport({ app, db, now, requireUser }) {
     if (!student) fail(404, "Murid tidak ditemukan.", "NOT_FOUND");
     const isGuru = req.user.role === "guru";
     if (isGuru) {
-      if (assignedTeacherId(db, student.id) !== req.user.id)
+      if (!guruCanAccessStudent(db, req.user.id, student.id))
         fail(403, "Ini bukan murid yang ditugaskan kepada Anda.", "FORBIDDEN");
       const hasThread = db
         .prepare(
@@ -606,7 +670,8 @@ export function installSupport({ app, db, now, requireUser }) {
       userId: student.id,
       reply: replyPayload,
     });
-    const teacherId = assignedTeacherId(db, student.id);
+    const teacherId =
+      assignedTeacherId(db, student.id) || (isGuru ? req.user.id : null);
     broadcast(
       (user) =>
         user.role === "admin" ||

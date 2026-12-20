@@ -92,6 +92,18 @@ export function installBank({ app, db, now, requireUser, requireRole }) {
         "SELECT * FROM enrollments WHERE user_id=? AND status='active' ORDER BY created_at DESC LIMIT 1",
       )
       .get(userId);
+  const ensureBankMaterialAccess = (req) => {
+    const role = req.user.role ?? "murid";
+    if (role === "guru" || role === "admin") return;
+    if (role !== "murid")
+      fail(403, "Bank materi hanya untuk murid.", "NOT_ENROLLED");
+    if (!activeEnrollment(req.user.id))
+      fail(
+        403,
+        "Kamu belum terdaftar di cycle belajar. Hubungi admin.",
+        "NOT_ENROLLED",
+      );
+  };
 
   app.post(
     "/api/admin/bank/import",
@@ -142,14 +154,7 @@ export function installBank({ app, db, now, requireUser, requireRole }) {
     "/api/bank/materials",
     requireUser,
     guard((req, res) => {
-      if ((req.user.role ?? "murid") !== "murid")
-        fail(403, "Bank materi hanya untuk murid.", "NOT_ENROLLED");
-      if (!activeEnrollment(req.user.id))
-        fail(
-          403,
-          "Kamu belum terdaftar di cycle belajar. Hubungi admin.",
-          "NOT_ENROLLED",
-        );
+      ensureBankMaterialAccess(req);
       const counts = {};
       for (const row of db
         .prepare("SELECT kind, COUNT(*) n FROM bank_materials GROUP BY kind")
@@ -169,14 +174,7 @@ export function installBank({ app, db, now, requireUser, requireRole }) {
     "/api/bank/materials/:kind",
     requireUser,
     guard((req, res) => {
-      if ((req.user.role ?? "murid") !== "murid")
-        fail(403, "Bank materi hanya untuk murid.", "NOT_ENROLLED");
-      if (!activeEnrollment(req.user.id))
-        fail(
-          403,
-          "Kamu belum terdaftar di cycle belajar. Hubungi admin.",
-          "NOT_ENROLLED",
-        );
+      ensureBankMaterialAccess(req);
       const kind = req.params.kind;
       if (!MATERIAL_KINDS.includes(kind))
         fail(404, "Jenis materi tidak ditemukan.");

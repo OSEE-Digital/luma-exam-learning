@@ -5,6 +5,7 @@ import { formatCycleRange, formatDate } from "../format";
 import EmptyState from "../components/EmptyState";
 import SupportInbox, { useSupportUnread } from "../components/SupportInbox";
 import { CharacterAvatar } from "../components/Avatar";
+import { BankQuestions, BankMaterials } from "../components/BankBrowser";
 import "../program.css";
 import "../teacher.css";
 
@@ -197,6 +198,8 @@ function Studio() {
     [materials, setMaterials] = useState([]),
     [quizzes, setQuizzes] = useState([]),
     [sessions, setSessions] = useState([]),
+    [bankRotation, setBankRotation] = useState(null),
+    [bankKinds, setBankKinds] = useState([]),
     [msg, setMsg] = useState(null),
     [error, setError] = useState(null);
   const [mForm, setMForm] = useState({
@@ -223,14 +226,18 @@ function Studio() {
 
   const refresh = useCallback(async () => {
     try {
-      const [c, m, q] = await Promise.all([
+      const [c, m, q, rot, mats] = await Promise.all([
         api("/cycles"),
         api("/materials"),
         api("/quizzes"),
+        api("/admin/bank/rotation"),
+        api("/bank/materials"),
       ]);
       setCycles(c.cycles ?? []);
       setMaterials(m.materials ?? []);
       setQuizzes(q.quizzes ?? []);
+      setBankRotation(rot);
+      setBankKinds(mats.kinds ?? []);
     } catch (e) {
       setError(e);
     }
@@ -313,9 +320,19 @@ function Studio() {
     });
 
   const refOptions = aForm.kind === "material" ? materials : quizzes;
+  const bankQuestionTotal = Object.values(bankRotation?.counts ?? {}).reduce(
+    (sum, count) => sum + count,
+    0,
+  );
+  const bankMaterialTotal = bankKinds.reduce(
+    (sum, item) => sum + item.count,
+    0,
+  );
   const panes = [
     ["materi", "Materi", materials.length],
     ["quiz", "Quiz", quizzes.length],
+    ["bank-soal", "Bank Soal", bankQuestionTotal],
+    ["bank-materi", "Bank Materi", bankMaterialTotal],
     ["assign", "Assign", null],
     ["kelas", "Kelas", sessions.length],
   ];
@@ -537,6 +554,10 @@ function Studio() {
           </div>
         </div>
       )}
+
+      {pane === "bank-soal" && <BankQuestions rotation={bankRotation} />}
+
+      {pane === "bank-materi" && <BankMaterials kinds={bankKinds} />}
 
       {pane === "assign" && (
         <div className="tea-grid-2">

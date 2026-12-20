@@ -17,6 +17,58 @@ async function register(c, name) {
   return { agent, user: r.body.user };
 }
 
+test("bank materials and questions are readable by guru without enrollment", async () => {
+  const c = createApp({ dbPath: ":memory:", now: () => FIXED });
+  try {
+    const guru = await register(c, "Guru");
+    c.db.prepare("UPDATE users SET role='guru' WHERE id=?").run(guru.user.id);
+
+    c.db
+      .prepare(
+        "INSERT INTO bank_materials(id,kind,section,test_type,title,payload,created_at) VALUES(?,?,?,?,?,?,?)",
+      )
+      .run(
+        "g1",
+        "grammar",
+        "tense",
+        null,
+        "Present Simple",
+        JSON.stringify({ name: "Present Simple", rule: "base verb" }),
+        Date.now(),
+      );
+    c.db
+      .prepare(
+        "INSERT INTO question_bank(id,subject,payload,created_at) VALUES(?,?,?,?)",
+      )
+      .run(
+        "q1",
+        "reading",
+        JSON.stringify({
+          kind: "choice",
+          prompt: "What is the main idea?",
+          options: ["A", "B"],
+          accepted: ["A"],
+        }),
+        Date.now(),
+      );
+
+    const kinds = await guru.agent.get("/api/bank/materials");
+    assert.equal(kinds.status, 200);
+    assert.deepEqual(kinds.body.kinds, [{ kind: "grammar", count: 1 }]);
+
+    const list = await guru.agent.get("/api/bank/materials/grammar");
+    assert.equal(list.status, 200);
+    assert.equal(list.body.items.length, 1);
+    assert.equal(list.body.items[0].title, "Present Simple");
+
+    const questions = await guru.agent.get("/api/admin/bank/questions");
+    assert.equal(questions.status, 200);
+    assert.equal(questions.body.total, 1);
+  } finally {
+    c.close();
+  }
+});
+
 test("bank materials: enrollment gating, kinds counts, and kind listing", async () => {
   const c = createApp({ dbPath: ":memory:", now: () => FIXED });
   try {

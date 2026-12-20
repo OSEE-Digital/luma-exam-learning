@@ -1,9 +1,9 @@
 .prac {
-  --prac-border: #e6ece1;
-  --prac-text: #33422f;
-  --prac-muted: #647160;
+  --prac-border: var(--line, #e8ddd2);
+  --prac-text: var(--ink, #4d2d1e);
+  --prac-muted: var(--muted, #7a6354);
   --prac-shadow:
-    0 1px 2px rgba(31, 55, 20, 0.03), 0 14px 30px -24px rgba(35, 75, 18, 0.35);
+    0 1px 2px rgba(77, 45, 30, 0.04), 0 14px 30px -24px rgba(77, 45, 30, 0.28);
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -18,33 +18,41 @@
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-  overflow: hidden;
+  overflow: visible;
   padding: 24px 26px;
   border-radius: 22px;
   background:
     radial-gradient(
-      120% 160% at 100% 0%,
-      rgba(164, 236, 112, 0.28),
+      115% 155% at 100% 0%,
+      rgba(252, 117, 25, 0.22),
       transparent 55%
     ),
-    radial-gradient(
-      90% 120% at 0% 100%,
-      rgba(20, 70, 15, 0.55),
-      transparent 60%
+    linear-gradient(
+      90deg,
+      rgba(77, 45, 30, 0.88) 0%,
+      rgba(77, 45, 30, 0.56) 50%,
+      rgba(59, 33, 20, 0.1) 100%
     ),
-    linear-gradient(135deg, #1f4f13 0%, #2f6b1b 58%, #3f8a24 100%);
-  box-shadow: 0 18px 40px -28px rgba(29, 73, 16, 0.75);
+    url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='64'%20height='64'%20viewBox='0%200%2064%2064'%3E%3Cg%20fill='none'%20stroke='%23f5c199'%20stroke-opacity='0.14'%20stroke-width='1.35'%3E%3Ccircle%20cx='0'%20cy='32'%20r='32'/%3E%3Ccircle%20cx='64'%20cy='32'%20r='32'/%3E%3Ccircle%20cx='32'%20cy='0'%20r='32'/%3E%3Ccircle%20cx='32'%20cy='64'%20r='32'/%3E%3C/g%3E%3Cg%20fill='%23f5c199'%20fill-opacity='0.18'%3E%3Ccircle%20cx='32'%20cy='32'%20r='1.8'/%3E%3Ccircle%20cx='0'%20cy='0'%20r='1.8'/%3E%3Ccircle%20cx='64'%20cy='0'%20r='1.8'/%3E%3Ccircle%20cx='0'%20cy='64'%20r='1.8'/%3E%3Ccircle%20cx='64'%20cy='64'%20r='1.8'/%3E%3C/g%3E%3C/svg%3E")
+      0 0 / 64px 64px repeat,
+    linear-gradient(
+      135deg,
+      var(--sogan, #4d2d1e) 0%,
+      var(--sogan-deep, #3b2114) 100%
+    );
+  box-shadow: 0 18px 40px -28px rgba(59, 33, 20, 0.7);
   color: #fff;
 }
 .prac-hero::after {
   content: "";
   position: absolute;
-  top: -70px;
-  right: -60px;
-  width: 220px;
-  height: 220px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  top: 50%;
+  right: 22px;
+  width: 140px;
+  height: 140px;
+  border: 1px solid rgba(255, 242, 230, 0.14);
   border-radius: 50%;
+  transform: translateY(-50%);
   pointer-events: none;
 }
 .prac-hero-main {
@@ -57,7 +65,7 @@
   align-items: center;
   gap: 8px;
   margin-bottom: 0;
-  color: #d9f2c8;
+  color: #f5d8be;
   font-size: 10.5px;
   letter-spacing: 1.7px;
 }
@@ -66,8 +74,8 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #92df63;
-  box-shadow: 0 0 0 4px rgba(146, 223, 99, 0.18);
+  background: var(--brand, #fc7519);
+  box-shadow: 0 0 0 4px rgba(252, 117, 25, 0.25);
 }
 .prac-hero h1 {
   margin: 8px 0 0;
@@ -82,7 +90,7 @@
   font-size: 13px;
   font-weight: 400;
   line-height: 1.65;
-  color: rgba(233, 248, 225, 0.82);
+  color: rgba(255, 242, 230, 0.85);
 }
 .prac-hero-meta {
   display: flex;
@@ -107,13 +115,13 @@
   backdrop-filter: blur(4px);
 }
 .prac-badge.ok {
-  border-color: rgba(176, 238, 134, 0.45);
-  background: rgba(151, 224, 105, 0.22);
-  color: #ecffdf;
+  border-color: rgba(252, 117, 25, 0.48);
+  background: rgba(252, 117, 25, 0.22);
+  color: #fff2e6;
 }
 .prac-hero-mascot {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   flex: 0 0 auto;
   display: grid;
   place-items: center;
@@ -142,10 +150,10 @@
   flex: 0 0 42px;
   width: 42px;
   height: 42px;
-  border: 1px solid #dfeed4;
+  border: 1px solid var(--brand-border, #f5c199);
   border-radius: 13px;
-  background: #eff7e9;
-  color: #4a8c28;
+  background: var(--brand-soft, #fff2e6);
+  color: var(--brand-dark, #d95d0b);
 }
 .prac-review-head h2 {
   margin: 3px 0 0;
@@ -160,10 +168,10 @@
   gap: 6px;
   margin: 4px 0 0;
   padding: 8px 12px;
-  border: 1px solid #e2eed8;
+  border: 1px solid var(--brand-border, #f5c199);
   border-radius: 12px;
-  background: #f5faf1;
-  color: #3f6629;
+  background: var(--brand-soft, #fff2e6);
+  color: var(--sogan, #4d2d1e);
   font-size: 13px;
   font-weight: 800;
   line-height: 1.4;
@@ -187,7 +195,7 @@
   align-items: center;
   gap: 16px;
   padding: 16px 18px;
-  border: 1px solid #dce7d3;
+  border: 1px solid var(--line, #e8ddd2);
   border-radius: 16px;
   background: #fff;
   overflow-wrap: anywhere;
@@ -196,8 +204,8 @@
     box-shadow 0.15s;
 }
 .prac-review-card:hover {
-  border-color: #bfe0a9;
-  box-shadow: 0 12px 26px -22px rgba(35, 75, 18, 0.45);
+  border-color: var(--brand-border, #f5c199);
+  box-shadow: 0 12px 26px -22px rgba(77, 45, 30, 0.35);
 }
 .prac-review-card.reinforce {
   border-color: #f0d7b6;
@@ -248,9 +256,9 @@
   color: #956025;
 }
 .prac-status.baseline {
-  border-color: #d9e7cf;
-  background: #edf6e5;
-  color: #4c7a2b;
+  border-color: var(--brand-border, #f5c199);
+  background: var(--brand-soft, #fff2e6);
+  color: var(--brand-dark, #d95d0b);
 }
 .prac-status.due {
   border-color: #d6e4f6;
@@ -266,9 +274,9 @@
   min-height: 44px;
   border: 0;
   border-radius: 13px;
-  background: linear-gradient(180deg, #7ec74c 0%, #6ab63a 100%);
-  box-shadow: 0 4px 0 #4d8f27;
-  color: #17320b;
+  background: linear-gradient(180deg, var(--brand, #fc7519) 0%, #ea680f 100%);
+  box-shadow: 0 4px 0 var(--brand-dark, #d95d0b);
+  color: #fff;
   font-size: 11.5px;
   font-weight: 900;
   letter-spacing: 0.04em;
@@ -283,7 +291,7 @@
 }
 .prac-review-start:active:not(:disabled) {
   transform: translateY(1px);
-  box-shadow: 0 3px 0 #4d8f27;
+  box-shadow: 0 3px 0 var(--brand-dark, #d95d0b);
 }
 .prac-review-start:disabled {
   opacity: 0.55;
@@ -292,10 +300,10 @@
 .prac-review-empty {
   margin: 0;
   padding: 14px 16px;
-  border: 1px dashed #cfe0c5;
+  border: 1px dashed var(--line, #e8ddd2);
   border-radius: 14px;
-  background: #f5faf1;
-  color: #4c663c;
+  background: var(--surface-cream, #fcf5ed);
+  color: var(--sogan, #4d2d1e);
   font-size: 13px;
   line-height: 1.65;
 }
@@ -305,7 +313,7 @@
   gap: 8px;
   margin-top: 6px;
   padding-top: 14px;
-  border-top: 1px solid #edf2e8;
+  border-top: 1px solid var(--line, #e8ddd2);
 }
 .prac-upcoming > h3 {
   margin: 0;
@@ -325,9 +333,9 @@
   justify-content: space-between;
   gap: 12px;
   padding: 13px 15px;
-  border: 1px solid #e9f0e3;
+  border: 1px solid var(--line, #e8ddd2);
   border-radius: 14px;
-  background: #f8faf6;
+  background: var(--surface-cream, #fcf5ed);
 }
 .prac-upcoming-card h4 {
   margin: 0 0 3px;
@@ -350,13 +358,13 @@
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: #edf5e6;
-  color: #6f8f58;
+  background: var(--surface-warm, #f8eee4);
+  color: var(--sogan, #4d2d1e);
 }
 .prac-disclaimer {
   margin-top: 2px;
   padding-top: 10px;
-  border-top: 1px solid #edf2e8;
+  border-top: 1px solid var(--line, #e8ddd2);
   font-size: 12px;
 }
 
@@ -379,10 +387,10 @@
 .prac-count {
   flex: 0 0 auto;
   padding: 5px 10px;
-  border: 1px solid #e1ebd8;
+  border: 1px solid var(--line, #e8ddd2);
   border-radius: 999px;
-  background: #f5faf1;
-  color: #5d7a49;
+  background: var(--surface-warm, #f8eee4);
+  color: var(--sogan, #4d2d1e);
   font-size: 11.5px;
   font-weight: 800;
   white-space: nowrap;
@@ -401,7 +409,7 @@
   border: 1px solid var(--prac-border);
   border-radius: 16px;
   background: #fff;
-  box-shadow: 0 6px 18px rgba(35, 60, 20, 0.03);
+  box-shadow: 0 6px 18px rgba(77, 45, 30, 0.04);
   cursor: pointer;
   transition:
     border-color 0.15s,
@@ -409,8 +417,8 @@
     transform 0.15s;
 }
 .prac-row:hover:not(:disabled) {
-  border-color: #b7df9f;
-  box-shadow: 0 10px 22px rgba(65, 149, 29, 0.1);
+  border-color: var(--brand-border, #f5c199);
+  box-shadow: 0 10px 22px rgba(252, 117, 25, 0.12);
   transform: translateY(-1px);
 }
 .prac-row:disabled {
@@ -423,10 +431,10 @@
   flex: 0 0 42px;
   width: 42px;
   height: 42px;
-  border: 1px solid #dfeed4;
+  border: 1px solid var(--brand-border, #f5c199);
   border-radius: 13px;
-  background: #eff7e9;
-  color: #4a8c28;
+  background: var(--brand-soft, #fff2e6);
+  color: var(--brand-dark, #d95d0b);
 }
 .prac-row-body {
   display: flex;
@@ -450,7 +458,7 @@
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  color: #85a071;
+  color: var(--muted-soft, #9a8475);
 }
 .prac .muted-note {
   margin: 0;

@@ -127,7 +127,7 @@ export default function Profile({ data, onRefresh, onLogout }) {
                 }}
               >
                 <CharacterAvatar avatarId={av.id} size={46} />
-                <strong>{av.name.split(" ")[0]}</strong>
+                <strong>{av.name}</strong>
               </button>
             ))}
           </div>

@@ -16,15 +16,15 @@
   border-radius: 999px;
   font-size: 12px;
   font-weight: 800;
-  background: #eef0ec;
+  background: var(--surface-warm, #f8eee4);
   color: var(--muted);
   white-space: nowrap;
 }
 .chip.ok,
 .chip.active,
 .chip.correct {
-  background: #dcf5cf;
-  color: var(--green-ink);
+  background: var(--green-soft, #e6f6ec);
+  color: var(--green-ink, #166534);
 }
 .chip.used {
   background: #e7ecff;
@@ -36,9 +36,9 @@
 }
 
 .inline-ok {
-  background: #e9f7df;
-  color: var(--green-ink);
-  border: 1px solid #cbeba9;
+  background: var(--green-soft, #e6f6ec);
+  color: var(--green-ink, #166534);
+  border: 1px solid #bde2ca;
   border-radius: 12px;
   padding: 10px 14px;
   margin-bottom: 14px;
@@ -74,7 +74,7 @@
   flex: 1;
 }
 .content-row:hover {
-  border-color: var(--green);
+  border-color: var(--brand, #fc7519);
 }
 
 .material-body {
@@ -93,7 +93,7 @@
 
 .voucher-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   gap: 16px;
 }
 .voucher-card {
@@ -123,7 +123,7 @@
   font-size: 18px;
   font-weight: 800;
   letter-spacing: 0.04em;
-  background: #f5f8f2;
+  background: var(--surface-cream, #fcf5ed);
   border: 1px dashed var(--line);
   border-radius: 10px;
   padding: 10px 12px;
@@ -146,7 +146,7 @@
 
 .quiz-shell {
   min-height: 100vh;
-  background: #f7faf4;
+  background: var(--bg, #fdf8f2);
   display: flex;
   flex-direction: column;
 }
@@ -206,8 +206,8 @@
   border-color: var(--sky);
 }
 .quiz-option.correct {
-  border-color: var(--green);
-  background: #effbe6;
+  border-color: var(--green, #2e8b57);
+  background: var(--green-soft, #e6f6ec);
 }
 .quiz-option.dim {
   opacity: 0.5;
@@ -216,7 +216,7 @@
   width: 30px;
   height: 30px;
   border-radius: 8px;
-  background: #eef2ea;
+  background: var(--surface-warm, #f8eee4);
   display: inline-grid;
   place-items: center;
   font-weight: 900;
@@ -229,8 +229,8 @@
   border: 2px solid var(--line);
 }
 .quiz-feedback.ok {
-  border-color: var(--green);
-  background: #f2fbe9;
+  border-color: var(--green, #2e8b57);
+  background: var(--green-soft, #e6f6ec);
 }
 .quiz-feedback.bad {
   border-color: var(--pink);
@@ -265,7 +265,7 @@
   padding: 10px 12px;
 }
 .quiz-review li.ok span {
-  color: var(--green-dark);
+  color: var(--green, #2e8b57);
 }
 .quiz-review li.bad span {
   color: var(--pink);
@@ -276,7 +276,7 @@
 
 .staff-shell {
   min-height: 100vh;
-  background: #f7faf4;
+  background: var(--bg, #fdf8f2);
   display: flex;
   flex-direction: column;
 }
@@ -304,9 +304,9 @@
   font-weight: 800;
 }
 .staff-tabs button.active {
-  background: var(--green);
+  background: var(--brand, #fc7519);
   color: #fff;
-  border-color: var(--green);
+  border-color: var(--brand, #fc7519);
 }
 .staff-main {
   flex: 1;
@@ -342,7 +342,7 @@
 .detail-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(30, 45, 25, 0.35);
+  background: rgba(59, 33, 20, 0.45);
   display: grid;
   place-items: center;
   padding: 16px;
@@ -372,10 +372,10 @@
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 10px 12px;
-  background: #fbfdf9;
+  background: var(--surface-cream, #fcf5ed);
 }
 .matrix-day.current {
-  border-color: var(--green);
+  border-color: var(--brand, #fc7519);
 }
 .matrix-day-head {
   display: flex;
@@ -390,7 +390,7 @@
 
 .studio-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 16px;
 }
 .studio-card {

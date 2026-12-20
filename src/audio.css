@@ -15,7 +15,7 @@
   border-radius: 20px;
   background: #faf7ff;
   margin: 18px 0 22px;
-  color: #35443e;
+  color: var(--ink, #4d2d1e);
   box-sizing: border-box;
 }
 .audio-top {
@@ -103,9 +103,9 @@
 .audio-transcript {
   padding: 17px 20px;
   margin-top: 24px;
-  border: 1px solid #dce7e1;
+  border: 1px solid var(--line, #e8ddd2);
   border-radius: 16px;
-  background: #f6faf7;
+  background: var(--surface-cream, #fcf5ed);
   overflow-wrap: anywhere;
 }
 .audio-transcript h2 {
@@ -121,7 +121,7 @@
 }
 .audio-transcript strong {
   font-size: 13px;
-  color: #65796f;
+  color: var(--muted, #7a6354);
 }
 .has-audio .prompt-scene {
   margin-top: 10px;

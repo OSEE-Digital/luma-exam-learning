@@ -182,8 +182,8 @@ export default function Learn({ data, onStart, busy }) {
                   : "Satu langkah lebih dekat."}
               </span>
               {i === 0 && (
-                <span className="lrn-buddy" aria-hidden="true">
-                  <Mascot size={64} />
+                <span className="lrn-buddy">
+                  <Mascot size={64} context="learn" />
                   <span>Aku temani, pelan-pelan ya!</span>
                 </span>
               )}

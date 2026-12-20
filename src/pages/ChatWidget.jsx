@@ -408,10 +408,10 @@ export default function ChatWidget() {
     .reverse()
     .find((m) => m.direction === "out" && m.recipientRole === "admin");
   const waText = body.trim()
-    ? `Halo Admin OSEE LUMA, saya ${me?.name || "Murid"}. ${body.trim()}`
+    ? `Halo Admin OSEE SINAU, saya ${me?.name || "Murid"}. ${body.trim()}`
     : lastAdminMsg?.body
-      ? `Halo Admin OSEE LUMA, saya ${me?.name || "Murid"}. ${lastAdminMsg.body}`
-      : `Halo Admin OSEE LUMA, saya ${me?.name || "Murid"} butuh bantuan terkait webapp LUMA.`;
+      ? `Halo Admin OSEE SINAU, saya ${me?.name || "Murid"}. ${lastAdminMsg.body}`
+      : `Halo Admin OSEE SINAU, saya ${me?.name || "Murid"} butuh bantuan terkait webapp SINAU.`;
   const waHref = `https://wa.me/${supportWhatsapp}?text=${encodeURIComponent(waText)}`;
 
   return (

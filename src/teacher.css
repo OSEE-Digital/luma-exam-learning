@@ -11,7 +11,7 @@
 
 .tea-shell {
   min-height: 100vh;
-  background: #f6f9f3;
+  background: var(--bg, #fdf8f2);
   display: flex;
   flex-direction: column;
 }
@@ -26,7 +26,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 12px 24px;
-  background: rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.9);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
 }
@@ -40,7 +40,7 @@
   font-weight: 900;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  background: var(--green);
+  background: var(--brand, #fc7519);
   color: #fff;
   padding: 4px 10px;
   border-radius: 999px;
@@ -54,7 +54,7 @@
   display: inline-flex;
   gap: 4px;
   padding: 4px;
-  background: #eef2ea;
+  background: var(--surface-warm, #f8eee4);
   border-radius: 999px;
 }
 .tea-segment button {
@@ -75,8 +75,8 @@
 }
 .tea-segment button.active {
   background: #fff;
-  color: var(--ink);
-  box-shadow: 0 2px 8px rgba(35, 60, 20, 0.12);
+  color: var(--sogan, #4d2d1e);
+  box-shadow: 0 2px 8px rgba(77, 45, 30, 0.12);
 }
 .tea-actions {
   display: flex;
@@ -94,24 +94,55 @@
 }
 
 .tea-hero {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
-  margin-bottom: 8px;
+  padding: 22px 24px;
+  border-radius: 22px;
+  background:
+    radial-gradient(
+      115% 155% at 100% 0%,
+      rgba(252, 117, 25, 0.22),
+      transparent 55%
+    ),
+    linear-gradient(
+      90deg,
+      rgba(77, 45, 30, 0.88) 0%,
+      rgba(77, 45, 30, 0.56) 50%,
+      rgba(59, 33, 20, 0.1) 100%
+    ),
+    url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='64'%20height='64'%20viewBox='0%200%2064%2064'%3E%3Cg%20fill='none'%20stroke='%23f5c199'%20stroke-opacity='0.14'%20stroke-width='1.35'%3E%3Ccircle%20cx='0'%20cy='32'%20r='32'/%3E%3Ccircle%20cx='64'%20cy='32'%20r='32'/%3E%3Ccircle%20cx='32'%20cy='0'%20r='32'/%3E%3Ccircle%20cx='32'%20cy='64'%20r='32'/%3E%3C/g%3E%3Cg%20fill='%23f5c199'%20fill-opacity='0.18'%3E%3Ccircle%20cx='32'%20cy='32'%20r='1.8'/%3E%3Ccircle%20cx='0'%20cy='0'%20r='1.8'/%3E%3Ccircle%20cx='64'%20cy='0'%20r='1.8'/%3E%3Ccircle%20cx='0'%20cy='64'%20r='1.8'/%3E%3Ccircle%20cx='64'%20cy='64'%20r='1.8'/%3E%3C/g%3E%3C/svg%3E")
+      0 0 / 64px 64px repeat,
+    linear-gradient(
+      135deg,
+      var(--sogan, #4d2d1e) 0%,
+      var(--sogan-deep, #3b2114) 100%
+    );
+  box-shadow: 0 18px 40px -28px rgba(59, 33, 20, 0.65);
+  color: #fff;
+  margin-bottom: 14px;
 }
 .tea-hero-left {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 16px;
 }
+.tea-hero .eyebrow {
+  color: #f5d8be;
+}
 .tea-hero-left h1 {
   margin: 2px 0 2px;
   font-size: 26px;
+  color: #fff;
 }
 .tea-hero-sub {
-  color: var(--muted);
+  color: rgba(255, 242, 230, 0.85);
   font-weight: 700;
   font-size: 14px;
 }
@@ -143,7 +174,7 @@
   font-size: 12px;
   font-weight: 900;
   color: var(--muted);
-  background: #eef2ea;
+  background: var(--surface-warm, #f8eee4);
   border-radius: 999px;
   padding: 4px 12px;
   white-space: nowrap;
@@ -152,7 +183,7 @@
 /* student cards */
 .tea-students {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: 14px;
 }
 .tea-student {
@@ -170,8 +201,8 @@
     transform 0.15s;
 }
 .tea-student:hover {
-  border-color: var(--green);
-  box-shadow: 0 12px 28px rgba(65, 149, 29, 0.12);
+  border-color: var(--brand, #fc7519);
+  box-shadow: 0 12px 28px rgba(252, 117, 25, 0.14);
   transform: translateY(-2px);
 }
 .tea-student-main {
@@ -191,7 +222,7 @@
 }
 .tea-progress {
   height: 6px;
-  background: #eef2ea;
+  background: var(--surface-warm, #f8eee4);
   border-radius: 999px;
   margin-top: 9px;
   overflow: hidden;
@@ -199,7 +230,7 @@
 .tea-progress > i {
   display: block;
   height: 100%;
-  background: var(--green);
+  background: var(--brand, #fc7519);
   border-radius: 999px;
 }
 .tea-daychip {
@@ -208,8 +239,8 @@
   gap: 6px;
   font-weight: 900;
   font-size: 12px;
-  color: var(--green-ink);
-  background: #e9f7df;
+  color: var(--brand-dark, #d95d0b);
+  background: var(--brand-soft, #fff2e6);
   border-radius: 999px;
   padding: 5px 11px;
   white-space: nowrap;
@@ -241,7 +272,7 @@
 .tea-detail-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(25, 35, 22, 0.45);
+  background: rgba(59, 33, 20, 0.45);
   backdrop-filter: blur(2px);
   display: grid;
   place-items: center;
@@ -276,21 +307,21 @@
 }
 .tea-days {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
   gap: 10px;
 }
 .tea-day {
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 12px;
-  background: #fbfdf9;
+  background: var(--surface-cream, #fcf5ed);
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 .tea-day.current {
-  border-color: var(--green);
-  box-shadow: 0 0 0 3px rgba(102, 204, 55, 0.14);
+  border-color: var(--brand, #fc7519);
+  box-shadow: 0 0 0 3px rgba(252, 117, 25, 0.16);
 }
 .tea-day.past {
   opacity: 0.8;
@@ -311,7 +342,7 @@
   flex-wrap: wrap;
 }
 .tea-day-row svg {
-  color: #9aa592;
+  color: var(--muted-soft, #9a8475);
 }
 .tea-badge {
   display: inline-flex;
@@ -322,15 +353,15 @@
   padding: 2px 9px;
 }
 .tea-badge.ok {
-  background: #dcf5cf;
-  color: var(--green-ink);
+  background: var(--green-soft, #e6f6ec);
+  color: var(--green-ink, #166534);
 }
 .tea-badge.warn {
   background: #fdeee0;
   color: #9a5a08;
 }
 .tea-badge.muted {
-  background: #eef2ea;
+  background: var(--surface-warm, #f8eee4);
   color: var(--muted);
 }
 
@@ -348,7 +379,7 @@
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 10px 12px;
-  background: #fbfdf9;
+  background: var(--surface-cream, #fcf5ed);
 }
 
 .tea-subtabs {
@@ -356,7 +387,7 @@
   flex-wrap: wrap;
   gap: 4px;
   padding: 4px;
-  background: #eef2ea;
+  background: var(--surface-warm, #f8eee4);
   border-radius: 999px;
   margin-bottom: 16px;
 }
@@ -377,22 +408,23 @@
 }
 .tea-subtabs button.active {
   background: #fff;
-  color: var(--ink);
-  box-shadow: 0 2px 8px rgba(35, 60, 20, 0.12);
+  color: var(--sogan, #4d2d1e);
+  box-shadow: 0 2px 8px rgba(77, 45, 30, 0.12);
 }
 .tea-subcount {
   font-size: 11px;
   font-weight: 900;
-  background: rgba(0, 0, 0, 0.08);
+  background: rgba(77, 45, 30, 0.08);
   border-radius: 999px;
   padding: 1px 7px;
 }
 .tea-subtabs button.active .tea-subcount {
-  background: #eef2ea;
+  background: var(--brand-soft, #fff2e6);
+  color: var(--brand-dark, #d95d0b);
 }
 .tea-grid-2 {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   gap: 16px;
   align-items: start;
 }
@@ -403,7 +435,7 @@
 }
 .tea-panel .studio-card {
   border-radius: 16px;
-  box-shadow: 0 10px 30px rgba(35, 60, 20, 0.05);
+  box-shadow: 0 10px 30px rgba(77, 45, 30, 0.06);
 }
 .tea-items {
   display: flex;
@@ -418,7 +450,7 @@
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 9px 11px;
-  background: #fbfdf9;
+  background: var(--surface-cream, #fcf5ed);
 }
 .tea-item-main {
   display: flex;
@@ -455,8 +487,8 @@
   color: #9a5a08;
 }
 .tea-subject.structure {
-  background: #e9f7df;
-  color: var(--green-ink);
+  background: var(--brand-soft, #fff2e6);
+  color: var(--brand-dark, #d95d0b);
 }
 .tea-subject.written {
   background: #fde8ee;
@@ -468,11 +500,23 @@
 }
 
 @media (max-width: 720px) {
+  .tea-top {
+    flex-wrap: wrap;
+    padding: 10px 14px;
+  }
   .tea-nav {
     order: 3;
     flex-basis: 100%;
     justify-content: flex-start;
     margin-top: 4px;
+  }
+  .tea-segment {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+  .tea-hero {
+    padding: 18px;
+    border-radius: 18px;
   }
   .tea-main {
     padding-left: 14px;

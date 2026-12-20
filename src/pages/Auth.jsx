@@ -51,7 +51,7 @@ export default function Auth({ onAuthenticated }) {
           <span className="au-speech">Pelan-pelan juga sampai.</span>
           <div className="au-mascot">
             <span className="au-orbit one">hello!</span>
-            <Mascot size={230} />
+            <Mascot size={230} context="auth" />
             <span className="au-orbit two">halo!</span>
           </div>
           <h1>
@@ -203,7 +203,7 @@ export default function Auth({ onAuthenticated }) {
           </form>
           <p className="au-note">
             Akun baru terdaftar sebagai Murid (akun Guru diatur oleh Admin).
-            Gunakan kata sandi khusus untuk akun Luma.
+            Gunakan kata sandi khusus untuk akun SINAU.
           </p>
         </section>
       </main>

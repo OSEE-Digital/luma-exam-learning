@@ -48,8 +48,8 @@ export default function Practice({ data, onStart, busy }) {
             </span>
           </div>
         </div>
-        <div className="prac-hero-mascot" aria-hidden="true">
-          <Mascot size={132} />
+        <div className="prac-hero-mascot">
+          <Mascot size={132} context="practice" />
         </div>
       </section>
 

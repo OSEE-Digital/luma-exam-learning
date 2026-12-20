@@ -104,7 +104,7 @@ export default function ProfileEdit({ standalone = false, onUpdated }) {
             <CharacterAvatar
               avatarId={avatarId || "luma-turtle"}
               size={96}
-              label={selectedMeta?.name || "Avatar Luma Kura"}
+              label={selectedMeta?.name || "Avatar Kura-kura"}
             />
           </div>
           <div className="pe-preview-name">{name.trim() || "Nama kamu"}</div>

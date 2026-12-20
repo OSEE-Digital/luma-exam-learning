@@ -47,7 +47,7 @@
   flex: 0 0 23px;
   height: 23px;
   border-radius: 7px;
-  background: #f0f4eb;
+  background: var(--surface-warm, #f8eee4);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -79,8 +79,8 @@
   color: #b94753;
 }
 .evidence-sentence.is-correct {
-  border-color: #93c96f;
-  background: #f0f9e9;
+  border-color: #6bc490;
+  background: var(--green-soft, #e6f6ec);
 }
 .evidence-sentence:disabled {
   opacity: 1;

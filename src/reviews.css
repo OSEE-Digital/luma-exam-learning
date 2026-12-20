@@ -1,9 +1,9 @@
 .review-panel {
   margin: 28px 0;
   padding: 24px;
-  border: 2px solid #dfebd3;
+  border: 2px solid var(--line, #e8ddd2);
   border-radius: 22px;
-  background: #fbfdf8;
+  background: var(--surface-cream, #fcf5ed);
 }
 .review-heading {
   display: flex;
@@ -20,12 +20,12 @@
   flex: 0 0 44px;
   height: 44px;
   border-radius: 14px;
-  background: #e5f4d5;
-  color: #527d35;
+  background: var(--brand-soft, #fff2e6);
+  color: var(--brand-dark, #d95d0b);
 }
 .review-summary {
   margin: 18px 0 10px;
-  color: #4c6a37;
+  color: var(--sogan, #4d2d1e);
   font-size: 14px;
   font-weight: 800;
 }
@@ -33,7 +33,7 @@
 .review-disclaimer {
   font-size: 14px;
   line-height: 1.65;
-  color: #64715b;
+  color: var(--muted, #7a6354);
 }
 .review-list {
   display: grid;
@@ -46,7 +46,7 @@
   align-items: center;
   gap: 18px;
   padding: 18px;
-  border: 1px solid #dce7d3;
+  border: 1px solid var(--line, #e8ddd2);
   border-radius: 15px;
   background: white;
   overflow-wrap: anywhere;
@@ -65,14 +65,14 @@
   font-size: 13px;
   line-height: 1.6;
   margin: 0;
-  color: #626e5b;
+  color: var(--muted, #7a6354);
 }
 .review-status {
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   font-weight: 900;
-  color: #537235;
+  color: var(--brand-dark, #d95d0b);
 }
 .review-card.reinforce .review-status {
   color: #956025;
@@ -86,15 +86,15 @@
   min-height: 48px;
   border-radius: 13px;
   border: 0;
-  border-bottom: 4px solid #52952c;
-  background: #78bf48;
-  color: #18350c;
+  border-bottom: 4px solid var(--brand-dark, #d95d0b);
+  background: var(--brand, #fc7519);
+  color: #fff;
   font-weight: 900;
   font-size: 12px;
   cursor: pointer;
 }
 .review-start:hover:not(:disabled) {
-  background: #8bcb5f;
+  background: #ff8533;
 }
 .review-start:disabled {
   opacity: 0.55;
@@ -102,11 +102,11 @@
 }
 .review-empty {
   padding: 16px;
-  background: #edf5e5;
+  background: var(--surface-warm, #f8eee4);
   border-radius: 13px;
   font-size: 14px;
   line-height: 1.65;
-  color: #4f653f;
+  color: var(--sogan, #4d2d1e);
 }
 .review-upcoming {
   margin-top: 22px;
@@ -118,11 +118,11 @@
   margin: 0 0 2px;
 }
 .review-card.upcoming {
-  background: #f3f6ef;
+  background: var(--surface-warm, #f8eee4);
   border-color: transparent;
 }
 .review-card.upcoming > svg {
-  color: #7d906e;
+  color: var(--muted, #7a6354);
 }
 .review-disclaimer {
   font-size: 12px;

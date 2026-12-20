@@ -111,7 +111,7 @@ test("task 1 e2e: student & teacher profile avatars, 10-20q Quizizz quiz, and Gu
   await page.goto("/#/profile-edit");
   await expect(page.getByRole("heading", { name: "Ubah profil" })).toBeVisible();
   await page.getByLabel("Nama panggilan").fill(teacherName);
-  await page.getByRole("button", { name: "Pilih avatar Oli Burung Hantu" }).click();
+  await page.getByRole("button", { name: "Pilih avatar Burung Hantu" }).click();
   await page.getByRole("button", { name: "Simpan perubahan" }).click();
   await expect(page.getByText("Perubahan tersimpan.")).toBeVisible();
 
@@ -128,13 +128,13 @@ test("task 1 e2e: student & teacher profile avatars, 10-20q Quizizz quiz, and Gu
     await studentPage.goto("/#/profile");
     await expect(studentPage.getByRole("heading", { name: "Profil belajarmu" })).toBeVisible();
     await studentPage.getByLabel("Nama panggilan").fill(studentName);
-    await studentPage.getByRole("button", { name: "Pilih avatar Fiko Rubah" }).click();
+    await studentPage.getByRole("button", { name: "Pilih avatar Rubah" }).click();
     await studentPage.getByRole("button", { name: "SIMPAN PERUBAHAN" }).click();
     await expect(studentPage.getByText("Profil tersimpan.")).toBeVisible();
     await studentPage.reload();
     await expect(studentPage.getByLabel("Nama panggilan")).toHaveValue(studentName);
     await expect(
-      studentPage.getByRole("button", { name: "Pilih avatar Fiko Rubah" }),
+      studentPage.getByRole("button", { name: "Pilih avatar Rubah" }),
     ).toHaveAttribute("aria-pressed", "true");
 
     // Student opens Quizizz-style Quiz (10-20 questions) via sidebar link

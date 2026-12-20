@@ -426,7 +426,7 @@ export default function Bank() {
       <div className="bank">
         {hero}
         <section className="bank-enrolled-card">
-          <Mascot size={140} />
+          <Mascot size={130} context="bank" />
           <h2>Bank soal menunggu kamu</h2>
           <p>Bank materi tersedia setelah kamu terdaftar di cycle.</p>
           <a className="btn secondary" href="#/learn">

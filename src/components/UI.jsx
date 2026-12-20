@@ -41,67 +41,23 @@ export function Icon({ name, size = 24, filled = false, ...props }) {
     </svg>
   );
 }
-export function Mascot({ size = 140, celebrate = false }) {
-  return (
-    <svg
-      className={celebrate ? "mascot celebrate" : "mascot"}
-      width={size}
-      height={size}
-      viewBox="0 0 180 180"
-      role="img"
-      aria-label="Luma, kura-kura teman belajarmu"
-    >
-      <ellipse cx="91" cy="159" rx="58" ry="8" fill="#ddecd6" />
-      <path
-        d="M48 105C20 101 20 129 45 135M132 105c28-4 28 24 3 30"
-        fill="#61c837"
-      />
-      <path
-        d="M57 142v13c0 12 25 12 25 0v-9m20-2v11c0 12 25 12 25 0v-15"
-        fill="#65c93c"
-      />
-      <ellipse cx="90" cy="119" rx="57" ry="38" fill="#339642" />
-      <ellipse cx="90" cy="116" rx="43" ry="32" fill="#c9eb80" />
-      <path d="m90 87-21 16v24l21 17 21-17v-24z" fill="#80cc50" />
-      <path d="M44 65c0-34 91-34 91 0v23c0 49-91 49-91 0z" fill="#75d541" />
-      <path
-        d="M53 66c2-19 18-28 31-30-30 0-40 13-40 32v19c0 19 12 31 24 35-13-14-15-35-15-56"
-        fill="#66c537"
-      />
-      <ellipse cx="69" cy="77" rx="15" ry="21" fill="#fff" />
-      <ellipse cx="112" cy="77" rx="15" ry="21" fill="#fff" />
-      <ellipse cx="74" cy="79" rx="6" ry="9" fill="#254333" />
-      <ellipse cx="107" cy="79" rx="6" ry="9" fill="#254333" />
-      <circle cx="76" cy="75" r="2" fill="#fff" />
-      <circle cx="109" cy="75" r="2" fill="#fff" />
-      <path
-        d="M79 103q12 12 24-1"
-        fill="none"
-        stroke="#34773b"
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-      <ellipse cx="55" cy="98" rx="9" ry="5" fill="#a1e15d" />
-      <ellipse cx="126" cy="98" rx="9" ry="5" fill="#a1e15d" />
-      {celebrate && (
-        <>
-          <path
-            d="m24 43 4-12 6 9m111 1 8-9 2 12"
-            fill="none"
-            stroke="#ffbd29"
-            strokeWidth="5"
-          />
-          <circle cx="144" cy="67" r="4" fill="#56beed" />
-        </>
-      )}
-    </svg>
-  );
-}
+export { default as Mascot } from "./Mascot";
 export function Brand() {
   return (
     <span className="brand">
-      <Icon name="leaf" size={32} filled />
-      luma<span className="brand-dot">.</span>
+      <span className="brand-wordmark">
+        sinau<span className="brand-dot">.</span>
+      </span>
+      <svg
+        className="brand-sparks"
+        viewBox="0 0 24 24"
+        fill="none"
+        aria-hidden="true"
+      >
+        <line x1="5" y1="14" x2="6.8" y2="5.5" />
+        <line x1="10.5" y1="16" x2="17" y2="9.8" />
+        <line x1="12.5" y1="20.5" x2="20.5" y2="18.8" />
+      </svg>
     </span>
   );
 }

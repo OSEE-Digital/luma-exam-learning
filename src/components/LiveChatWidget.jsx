@@ -161,8 +161,8 @@ export default function LiveChatWidget({ user }) {
     const lastText =
       draft.trim() ||
       messages[messages.length - 1]?.body ||
-      "Halo Admin OSEE Digital, saya ada kendala di webapp Luma.";
-    const composed = `[Luma Live Chat]\nNama: ${user?.name || "Pengguna"} (${isTeacher ? "Guru" : "Murid"})\nEmail: ${user?.email || "-"}\nPesan: ${lastText}`;
+      "Halo Admin OSEE Digital, saya ada kendala di webapp SINAU.";
+    const composed = `[SINAU Live Chat]\nNama: ${user?.name || "Pengguna"} (${isTeacher ? "Guru" : "Murid"})\nEmail: ${user?.email || "-"}\nPesan: ${lastText}`;
     return `https://wa.me/${waNum}?text=${encodeURIComponent(composed)}`;
   }
 
@@ -187,14 +187,14 @@ export default function LiveChatWidget({ user }) {
         <section
           className="livechat-popup"
           role="dialog"
-          aria-label="Live Chat Luma"
+          aria-label="Live Chat SINAU"
           data-testid="livechat-popup"
         >
           <header className="livechat-header">
             <div className="livechat-head-info">
               <Icon name="chat" size={20} />
               <div>
-                <strong>Live Chat Luma</strong>
+                <strong>Live Chat SINAU</strong>
                 <small>
                   {isTeacher
                     ? "Balas murid atau hubungi Admin"

@@ -5,8 +5,8 @@
   width: 100%;
 }
 .has-word .word-context {
-  background: #f5f9ef;
-  color: #354632;
+  background: var(--surface-cream, #fcf5ed);
+  color: var(--ink, #4d2d1e);
   line-height: 2;
   font-size: 19px;
   font-weight: 500;
@@ -23,13 +23,13 @@
   margin: 0 2px;
   border-radius: 8px;
   background: #fff;
-  border-bottom: 2px solid #80a855;
+  border-bottom: 2px solid var(--brand, #fc7519);
 }
 .completion-prefix {
   flex: 0 1 auto;
   min-width: 0;
   font-weight: 900;
-  color: #355d2b;
+  color: var(--sogan, #4d2d1e);
 }
 .completion-token input {
   width: calc(var(--letter-count) * 1ch + 1.5rem);
@@ -58,13 +58,13 @@
 }
 .completion-token input:disabled {
   opacity: 1;
-  color: #52634a;
-  -webkit-text-fill-color: #52634a;
+  color: var(--muted, #7a6354);
+  -webkit-text-fill-color: var(--muted, #7a6354);
 }
 .word-instruction {
   font-size: 14px;
   line-height: 1.6;
-  color: #52634a;
+  color: var(--muted, #7a6354);
   margin-top: 16px;
 }
 .word-instruction span {

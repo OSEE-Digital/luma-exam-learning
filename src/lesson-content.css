@@ -12,8 +12,8 @@
   margin-bottom: 24px;
 }
 .stimulus {
-  background: #fcfdf9;
-  border: 2px solid #e4ebdb;
+  background: var(--surface-cream, #fcf5ed);
+  border: 2px solid var(--line, #e8ddd2);
   border-radius: 16px;
   padding: 20px 24px;
   min-width: 0;
@@ -24,7 +24,7 @@
   gap: 9px;
   font-size: 14px;
   letter-spacing: 0;
-  color: #657e52;
+  color: var(--sogan, #4d2d1e);
   margin-bottom: 13px;
   line-height: 1.4;
 }
@@ -37,7 +37,7 @@
   line-height: 1.8;
   white-space: pre-line;
   overflow-wrap: anywhere;
-  color: #3f4e37;
+  color: var(--ink, #4d2d1e);
   max-width: 76ch;
 }
 .prompt-scene.reading-question {
@@ -48,7 +48,7 @@
   width: 100%;
   max-width: 100%;
   border: 0;
-  background: #f0f6e8;
+  background: var(--surface-warm, #f8eee4);
   border-radius: 13px;
   padding: 17px 20px;
   font-size: 19px;

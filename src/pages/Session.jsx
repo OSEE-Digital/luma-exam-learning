@@ -137,7 +137,7 @@ export default function Session({
       <main className="completion">
         <Brand />
         <div className="completion-art">
-          <Mascot size={215} celebrate />
+          <Mascot size={215} celebrate context="completion" />
         </div>
         <span className="eyebrow">SATU LANGKAH LEBIH JAUH</span>
         <h1>Pelajaran tuntas!</h1>
@@ -219,7 +219,17 @@ export default function Session({
       className={`prompt-scene ${q.stimuli?.length || q.kind === "word" || q.audio ? "reading-question" : ""}`}
     >
       {!q.stimuli?.length && q.kind !== "word" && !q.audio && (
-        <Mascot size={92} />
+        <Mascot
+          size={92}
+          context="session"
+          mood={
+            feedback && !feedback.correct
+              ? "sympathetic"
+              : feedback?.correct
+                ? "celebrate"
+                : undefined
+          }
+        />
       )}
       <div
         className={`prompt-bubble ${q.kind === "word" ? "word-context" : ""}`}
@@ -297,7 +307,7 @@ export default function Session({
       </header>
       {noHearts ? (
         <main className="no-hearts">
-          <Mascot size={170} />
+          <Mascot size={170} context="session" mood="sympathetic" />
           <h1>
             Hatimu habis,
             <br />

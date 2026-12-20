@@ -139,7 +139,7 @@ export default function Roadmap({ navigate }) {
           </div>
         </div>
         <section className="roadmap-empty">
-          <Mascot size={150} />
+          <Mascot size={130} context="roadmap" />
           <h2>Kamu belum terdaftar di cycle belajar.</h2>
           <p>
             Hubungi admin untuk dimasukkan ke cycle 7 hari. Setelah terdaftar,

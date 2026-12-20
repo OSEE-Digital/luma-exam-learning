@@ -20,7 +20,7 @@
 }
 .progress-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
   gap: 12px;
 }
 .progress-tile {
@@ -28,18 +28,18 @@
   flex-direction: column;
   gap: 8px;
   padding: 14px 16px;
-  border: 1px solid #e8eee1;
+  border: 1px solid var(--line, #e8ddd2);
   border-radius: 16px;
   background: #fff;
-  box-shadow: 0 6px 18px rgba(35, 60, 20, 0.04);
+  box-shadow: 0 6px 18px rgba(77, 45, 30, 0.04);
   transition:
     border-color 0.15s,
     box-shadow 0.15s,
     transform 0.15s;
 }
 .progress-tile:hover {
-  border-color: #b7df9f;
-  box-shadow: 0 10px 22px rgba(65, 149, 29, 0.1);
+  border-color: var(--brand-border, #f5c199);
+  box-shadow: 0 10px 22px rgba(252, 117, 25, 0.12);
   transform: translateY(-1px);
 }
 .progress-tile-head {
@@ -53,8 +53,8 @@
   display: inline-grid;
   place-items: center;
   border-radius: 9px;
-  background: #eef7e7;
-  color: var(--green-ink);
+  background: var(--brand-soft, #fff2e6);
+  color: var(--brand-dark, #d95d0b);
   flex: 0 0 auto;
 }
 .progress-tile-label {
@@ -86,7 +86,7 @@
   font-weight: 700;
 }
 .progress-voucher-row strong {
-  color: var(--green-ink);
+  color: var(--sogan, #4d2d1e);
   font-weight: 800;
 }
 
@@ -104,27 +104,27 @@
   gap: 18px;
   align-items: stretch;
   padding: 18px;
-  border: 1px solid #e8eee1;
+  border: 1px solid var(--line, #e8ddd2);
   border-radius: 20px;
   background: #fff;
-  box-shadow: 0 8px 22px rgba(35, 60, 20, 0.05);
+  box-shadow: 0 8px 22px rgba(77, 45, 30, 0.05);
   transition:
     border-color 0.15s,
     box-shadow 0.15s;
 }
 .roadmap-day:hover {
-  border-color: #cde6bd;
-  box-shadow: 0 12px 28px rgba(35, 60, 20, 0.08);
+  border-color: var(--brand-border, #f5c199);
+  box-shadow: 0 12px 28px rgba(77, 45, 30, 0.08);
 }
 .roadmap-day.current {
-  border-color: var(--green);
+  border-color: var(--brand, #fc7519);
   box-shadow:
-    0 0 0 3px rgba(102, 204, 55, 0.14),
-    0 14px 32px rgba(65, 149, 29, 0.16);
+    0 0 0 3px rgba(252, 117, 25, 0.16),
+    0 14px 32px rgba(77, 45, 30, 0.14);
 }
 .roadmap-day.past {
   opacity: 0.78;
-  background: #fcfdfb;
+  background: var(--surface-cream, #fcf5ed);
 }
 .roadmap-day-badge {
   display: flex;
@@ -133,12 +133,20 @@
   justify-content: center;
   gap: 2px;
   border-radius: 16px;
-  background: linear-gradient(160deg, #f4faf0, #e9f5e0);
-  color: var(--green-ink);
-  border: 1px solid #dcefd0;
+  background: linear-gradient(
+    160deg,
+    var(--surface-cream, #fcf5ed),
+    var(--surface-warm, #f8eee4)
+  );
+  color: var(--sogan, #4d2d1e);
+  border: 1px solid var(--line, #e8ddd2);
 }
 .roadmap-day.current .roadmap-day-badge {
-  background: linear-gradient(160deg, #66cc37, #4fae2d);
+  background: linear-gradient(
+    160deg,
+    var(--brand, #fc7519),
+    var(--brand-dark, #d95d0b)
+  );
   border-color: transparent;
   color: #fff;
 }
@@ -191,12 +199,12 @@
   font-weight: 800;
   padding: 4px 10px;
   border-radius: 999px;
-  background: #f1f2ef;
+  background: var(--surface-warm, #f8eee4);
   color: var(--muted);
 }
 .roadmap-status.current {
-  background: #dcf5cf;
-  color: var(--green-ink);
+  background: var(--brand-soft, #fff2e6);
+  color: var(--brand-dark, #d95d0b);
 }
 .roadmap-day-body h2 {
   margin: 8px 0 8px;
@@ -215,10 +223,10 @@
   font-size: 12px;
   font-weight: 700;
   color: var(--muted);
-  border: 1px solid #e6ece0;
+  border: 1px solid var(--line, #e8ddd2);
   border-radius: 999px;
   padding: 3px 10px;
-  background: #fafcf8;
+  background: var(--surface-cream, #fcf5ed);
 }
 
 /* compact bank row */
@@ -229,9 +237,9 @@
   gap: 10px;
   margin: 8px 0 4px;
   padding: 10px 12px;
-  border: 1px dashed #cfe4c1;
+  border: 1px dashed var(--brand-border, #f5c199);
   border-radius: 12px;
-  background: #f7fbf4;
+  background: var(--surface-cream, #fcf5ed);
 }
 .roadmap-bank-label {
   display: inline-flex;
@@ -239,7 +247,7 @@
   gap: 6px;
   font-size: 12.5px;
   font-weight: 800;
-  color: var(--green-ink);
+  color: var(--sogan, #4d2d1e);
 }
 .roadmap-bank .btn {
   margin-left: auto;
@@ -248,7 +256,7 @@
 /* subject cards */
 .subject-groups {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
   gap: 12px;
   margin: 12px 0 6px;
 }
@@ -257,13 +265,13 @@
   flex-direction: column;
   gap: 8px;
   padding: 13px 14px;
-  border: 1px solid #e9efe3;
+  border: 1px solid var(--line, #e8ddd2);
   border-radius: 14px;
-  background: #fbfdf9;
+  background: var(--surface-cream, #fcf5ed);
   transition: border-color 0.15s;
 }
 .subject-block:hover {
-  border-color: #cde6bd;
+  border-color: var(--brand-border, #f5c199);
 }
 .subject-block-head {
   display: flex;
@@ -272,17 +280,17 @@
   justify-content: space-between;
   gap: 8px;
   padding-bottom: 7px;
-  border-bottom: 1px dashed #e2ead9;
+  border-bottom: 1px dashed var(--line, #e8ddd2);
 }
 .subject-block-name {
   font-size: 13.5px;
   font-weight: 900;
-  color: var(--green-ink);
+  color: var(--sogan, #4d2d1e);
 }
 .subject-empty {
   font-size: 12.5px;
   font-weight: 600;
-  color: #93a286;
+  color: var(--muted-soft, #9a8475);
 }
 .roadmap-day .content-list {
   margin-top: 6px;
@@ -294,7 +302,7 @@
   font-size: 13px;
 }
 .roadmap-day .content-row:hover {
-  border-color: var(--green);
+  border-color: var(--brand, #fc7519);
 }
 .roadmap-day .content-label {
   font-size: 10.5px;

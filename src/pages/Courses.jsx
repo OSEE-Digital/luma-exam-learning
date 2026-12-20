@@ -206,7 +206,7 @@ export default function Courses({ onSelect, busy }) {
             </ol>
             <p className="muted-note">
               Daftar ini adalah rencana, bukan pelajaran yang sudah diterbitkan.
-              Konten original Luma; bukan materi resmi atau layanan yang
+              Konten original SINAU; bukan materi resmi atau layanan yang
               berafiliasi dengan penyelenggara ujian.
             </p>
             <button

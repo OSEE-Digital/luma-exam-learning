@@ -13,15 +13,15 @@ export default function EmptyState({ title, hint, compact = false }) {
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
         >
-          <ellipse cx="60" cy="84" rx="42" ry="6" fill="#e6efdd" />
+          <ellipse cx="60" cy="84" rx="42" ry="6" fill="#f4e6d8" />
           <rect
             x="30"
             y="30"
             width="60"
             height="44"
             rx="8"
-            fill="#f4f8ef"
-            stroke="#cfe0c2"
+            fill="#fcf6ef"
+            stroke="#dfd0c0"
             strokeWidth="2"
           />
           <rect
@@ -31,7 +31,7 @@ export default function EmptyState({ title, hint, compact = false }) {
             height="30"
             rx="4"
             fill="#fff"
-            stroke="#cfe0c2"
+            stroke="#dfd0c0"
             strokeWidth="2"
           />
           <line
@@ -39,7 +39,7 @@ export default function EmptyState({ title, hint, compact = false }) {
             y1="28"
             x2="71"
             y2="28"
-            stroke="#d7e6cb"
+            stroke="#e6d7c8"
             strokeWidth="2"
             strokeLinecap="round"
           />
@@ -48,7 +48,7 @@ export default function EmptyState({ title, hint, compact = false }) {
             y1="34"
             x2="67"
             y2="34"
-            stroke="#d7e6cb"
+            stroke="#e6d7c8"
             strokeWidth="2"
             strokeLinecap="round"
           />
@@ -57,7 +57,7 @@ export default function EmptyState({ title, hint, compact = false }) {
             y1="40"
             x2="63"
             y2="40"
-            stroke="#d7e6cb"
+            stroke="#e6d7c8"
             strokeWidth="2"
             strokeLinecap="round"
           />
@@ -66,7 +66,7 @@ export default function EmptyState({ title, hint, compact = false }) {
             cy="60"
             r="12"
             fill="#fff"
-            stroke="#66cc37"
+            stroke="#fc7519"
             strokeWidth="3"
           />
           <line
@@ -74,7 +74,7 @@ export default function EmptyState({ title, hint, compact = false }) {
             y1="68"
             x2="96"
             y2="76"
-            stroke="#66cc37"
+            stroke="#fc7519"
             strokeWidth="3"
             strokeLinecap="round"
           />

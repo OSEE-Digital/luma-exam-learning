@@ -22,7 +22,7 @@ export default function Layout({ page, data, navigate, children }) {
   return (
     <div className={`app-shell page-${page}`}>
       <aside className="sidebar">
-        <a href="#/learn" className="brand-link" aria-label="Luma — beranda">
+        <a href="#/learn" className="brand-link" aria-label="SINAU — beranda">
           <Brand />
         </a>
         <a
@@ -71,7 +71,7 @@ export default function Layout({ page, data, navigate, children }) {
             <br />
             tetap berarti.
           </p>
-          <span className="beta-label">LUMA · VERSI AWAL</span>
+          <span className="beta-label">SINAU · VERSI AWAL</span>
         </div>
       </aside>
       <div className="app-body">
@@ -195,7 +195,7 @@ export default function Layout({ page, data, navigate, children }) {
               <small>Kalender belajar mengikuti WIB.</small>
             </section>
             <section className="buddy-card">
-              <Mascot size={125} />
+              <Mascot size={125} context="sidebar" />
               <h2>Tak perlu sempurna.</h2>
               <p>
                 Salah hari ini, lebih paham besok.

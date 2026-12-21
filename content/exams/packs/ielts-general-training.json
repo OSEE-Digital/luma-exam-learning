@@ -2,8 +2,8 @@
   "courseId": "ielts-general-training",
   "revision": "v1",
   "availability": "preview",
-  "coverageNote": "Pratinjau General Training Reading: notices, syarat, perubahan aturan dan integrasi pesan; ditambah dua lesson Listening dengan jawaban ketik satu kata. Listening resmi sama untuk kedua varian; contoh Luma berbeda. Audio sintetis/replay adalah scaffold, bukan section lengkap. Writing, Speaking dan prediksi band belum tersedia.",
-  "provenance": "Original Luma authoring; self-checked preview, not official items or independently calibrated course.",
+  "coverageNote": "Pratinjau General Training Reading: notices, syarat, perubahan aturan dan integrasi pesan; ditambah dua lesson Listening dengan jawaban ketik satu kata. Listening resmi sama untuk kedua varian; contoh Sinau berbeda. Audio sintetis/replay adalah scaffold, bukan section lengkap. Writing, Speaking dan prediksi band belum tersedia.",
+  "provenance": "Original Sinau authoring; self-checked preview, not official items or independently calibrated course.",
   "stimuli": [
     {
       "id": "ielts-general-training-v1-volunteer",
@@ -194,7 +194,7 @@
       "id": "ielts-general-training-v1-u3",
       "title": "Catatan untuk kegiatan sehari-hari",
       "subtitle": "Dari detail langsung ke koreksi dan syarat: dengar, lalu tulis satu kata.",
-      "guide": "Baca label catatan dahulu: apakah yang diminta tempat, benda, peran, hari, atau langkah? Jika terdengar \"The session is on Monday\", isi Day: Monday, bukan on Monday. Pada unit ini tulis SATU kata alfabetis yang terdengar, tanpa menambah artikel yang sudah ada; ejaan dan bentuk kata tetap penting. Untuk frasa yang dikutip, ikuti kata persis setelah frasa itu. Dengarkan sampai selesai: originally, but, instead, before dan if dapat mengubah informasi mana yang berlaku. Kamu boleh mengulang audio dan membaca transkrip setelah menjawab. Listening IELTS Academic dan General Training sama; contoh pada kedua jalur Luma berbeda untuk variasi latihan, bukan dua format Listening resmi yang berbeda. Audio sintetis Inggris AS, satu pertanyaan per klip dan replay adalah scaffold, bukan section lengkap, cakupan semua aksen atau prediksi band.",
+      "guide": "Baca label catatan dahulu: apakah yang diminta tempat, benda, peran, hari, atau langkah? Jika terdengar \"The session is on Monday\", isi Day: Monday, bukan on Monday. Pada unit ini tulis SATU kata alfabetis yang terdengar, tanpa menambah artikel yang sudah ada; ejaan dan bentuk kata tetap penting. Untuk frasa yang dikutip, ikuti kata persis setelah frasa itu. Dengarkan sampai selesai: originally, but, instead, before dan if dapat mengubah informasi mana yang berlaku. Kamu boleh mengulang audio dan membaca transkrip setelah menjawab. Listening IELTS Academic dan General Training sama; contoh pada kedua jalur Sinau berbeda untuk variasi latihan, bukan dua format Listening resmi yang berbeda. Audio sintetis Inggris AS, satu pertanyaan per klip dan replay adalah scaffold, bukan section lengkap, cakupan semua aksen atau prediksi band.",
       "color": "violet"
     }
   ],

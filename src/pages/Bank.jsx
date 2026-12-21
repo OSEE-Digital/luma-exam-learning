@@ -12,11 +12,22 @@ import "../program.css";
 import "../bank.css";
 
 const SECTIONS = [
-  { key: "listening", label: "Listening Comprehension", icon: "book" },
-  { key: "structure", label: "Structure", icon: "guide" },
-  { key: "written", label: "Written Expression", icon: "practice" },
-  { key: "reading", label: "Reading", icon: "flag" },
+  {
+    key: "listening",
+    label: "Listening Comprehension",
+    shortLabel: "Listening",
+  },
+  { key: "structure", label: "Structure", shortLabel: "Structure" },
+  {
+    key: "written",
+    label: "Written Expression",
+    shortLabel: "Written Expression",
+  },
+  { key: "reading", label: "Reading", shortLabel: "Reading" },
 ];
+
+const QUICK_COUNTS = [10, 15, 20];
+const PREFERRED_TRACK_IDS = ["itp-level-1", "toeic-lr", "ielts-academic"];
 
 const KIND_LABEL = {
   grammar: "Grammar",
@@ -194,59 +205,78 @@ function MaterialDetail({ item, onClose }) {
   );
 }
 
-function QuestionCard({ item, number, promptId }) {
+function QuestionCard({ item, number, promptId, sectionKey, sectionLabel }) {
   const [expanded, setExpanded] = useState(false);
   const prompt = item.payload?.prompt ?? "Soal belum memiliki teks.";
   const options = item.payload?.options ?? [];
-  const isLong = prompt.length > 260;
+  const audioUrl = item.payload?.audioUrl;
+  const detailId = `${promptId}-detail`;
+  const wordCount = prompt.trim().split(/\s+/).filter(Boolean).length;
+  const metaParts = [];
+  if (audioUrl) metaParts.push("Audio");
+  else if (
+    (sectionKey === "reading" || sectionKey === "written") &&
+    wordCount > 12
+  )
+    metaParts.push(`${wordCount} kata`);
+  else if (options.length) metaParts.push(`${options.length} opsi jawaban`);
+  else metaParts.push(`${wordCount} kata`);
+  metaParts.push("TOEFL ITP");
+
   return (
-    <article className="bank-item" aria-labelledby={promptId}>
+    <article
+      className={expanded ? "bank-item open" : "bank-item"}
+      aria-labelledby={promptId}
+    >
       <div className="bank-item-top">
-        <span className="bank-index" aria-hidden="true">
-          {number}
-        </span>
-        <div className="bank-question">
-          <h3
-            className={
-              isLong && !expanded ? "bank-prompt clamped" : "bank-prompt"
-            }
-            id={promptId}
-          >
-            {prompt}
-          </h3>
-          {isLong && (
-            <button
-              type="button"
-              className="bank-toggle"
-              onClick={() => setExpanded((value) => !value)}
-              aria-expanded={expanded}
-            >
-              {expanded ? "Ringkas teks" : "Baca selengkapnya"}
-            </button>
-          )}
+        <div className="bank-item-heading">
+          <span className="bank-item-section">{sectionLabel}</span>
+          <span className="bank-item-num">#{number}</span>
         </div>
+        <button
+          type="button"
+          className="bank-open-btn"
+          onClick={() => setExpanded((value) => !value)}
+          aria-expanded={expanded}
+          aria-controls={detailId}
+        >
+          {expanded ? "Tutup Soal" : "Buka Soal"}{" "}
+          <Icon name="arrow" size={13} />
+        </button>
+      </div>
+      <div className="bank-item-main">
+        <h3 className="bank-prompt" id={promptId}>
+          {prompt}
+        </h3>
+        <span className="bank-item-meta">{metaParts.join(" · ")}</span>
       </div>
 
-      {item.payload?.audioUrl && (
-        <audio
-          className="bank-audio"
-          controls
-          preload="none"
-          src={item.payload.audioUrl}
-        />
-      )}
-
-      {options.length > 0 && (
-        <ol className="bank-options">
-          {options.map((option, optionIndex) => (
-            <li className="bank-option" key={optionIndex}>
-              <span className="bank-letter">
-                {LETTERS[optionIndex] ?? optionIndex + 1}
-              </span>
-              <span>{option}</span>
-            </li>
-          ))}
-        </ol>
+      {expanded && (
+        <div className="bank-item-detail" id={detailId}>
+          {audioUrl && (
+            <audio
+              className="bank-audio"
+              controls
+              preload="none"
+              src={audioUrl}
+            />
+          )}
+          {options.length > 0 && (
+            <ol className="bank-options">
+              {options.map((option, optionIndex) => (
+                <li className="bank-option" key={optionIndex}>
+                  <span className="bank-letter">
+                    {LETTERS[optionIndex] ?? optionIndex + 1}
+                  </span>
+                  <span>{option}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+          {!audioUrl && options.length === 0 && (
+            <p className="muted-note">Soal ini belum memiliki opsi jawaban.</p>
+          )}
+        </div>
       )}
     </article>
   );
@@ -259,6 +289,9 @@ export default function Bank() {
   const [tab, setTab] = useState("soal");
   const [section, setSection] = useState("listening");
   const [page, setPage] = useState(1);
+  const [soalQuery, setSoalQuery] = useState("");
+  const [courseState, setCourseState] = useState("loading");
+  const [courseData, setCourseData] = useState(null);
   const [matKinds, setMatKinds] = useState(null);
   const [matKind, setMatKind] = useState(null);
   const [matItems, setMatItems] = useState([]);
@@ -299,6 +332,23 @@ export default function Bank() {
       generation.current++;
     };
   }, [load]);
+
+  useEffect(() => {
+    let alive = true;
+    api("/courses")
+      .then((r) => {
+        if (!alive) return;
+        setCourseData(r);
+        setCourseState("ready");
+      })
+      .catch(() => {
+        if (!alive) return;
+        setCourseState("error");
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (tab !== "materi" || matKinds !== null) return;
@@ -349,11 +399,31 @@ export default function Bank() {
 
   useEffect(() => {
     setPage(1);
-  }, [section]);
+  }, [section, soalQuery]);
 
   useEffect(() => {
     setMatPage(1);
   }, [matKind, matQuery]);
+
+  const subjects = data?.subjects ?? {};
+  const activeSection =
+    SECTIONS.find((item) => item.key === section) ?? SECTIONS[0];
+  const sectionItems = subjects[activeSection.key] ?? [];
+  const filteredSoalItems = useMemo(() => {
+    const query = soalQuery.trim().toLowerCase();
+    if (!query) return sectionItems;
+    return sectionItems.filter((item) => {
+      const payload = item.payload ?? {};
+      const text = [
+        payload.prompt,
+        ...(Array.isArray(payload.options) ? payload.options : []),
+      ]
+        .filter((value) => typeof value === "string")
+        .join(" ")
+        .toLowerCase();
+      return text.includes(query);
+    });
+  }, [sectionItems, soalQuery]);
 
   const filteredMatItems = useMemo(() => {
     const query = matQuery.trim().toLowerCase();
@@ -385,39 +455,71 @@ export default function Bank() {
       </div>
     );
 
-  const subjects = data?.subjects ?? {};
   const total = SECTIONS.reduce(
     (sum, item) => sum + (subjects[item.key]?.length ?? 0),
     0,
   );
   const totalMateri = (matKinds ?? []).reduce((sum, k) => sum + k.count, 0);
+  const activeSubjectCount = SECTIONS.filter(
+    (item) => (subjects[item.key]?.length ?? 0) > 0,
+  ).length;
+  const allCourses = courseData?.courses ?? [];
+  const preferredCourses = PREFERRED_TRACK_IDS.map((id) =>
+    allCourses.find((course) => course.id === id),
+  ).filter(Boolean);
+  const trackCourses = preferredCourses.length
+    ? preferredCourses
+    : allCourses.slice(0, 3);
 
   const hero = (
-    <header className="bank-hero">
-      <span className="eyebrow">BANK MATERI</span>
-      <h1>Bank materi ITP</h1>
-      <p className="bank-hero-sub">
-        Soal latihan pilihan ganda dan materi belajar mandiri untuk persiapan
-        TOEFL ITP.
-      </p>
-      {state === "ready" && (
-        <div className="bank-hero-meta">
-          <span className="bank-badge">
-            <Icon name="practice" size={14} /> {total} soal
+    <header className="bank-head">
+      <div className="bank-head-main">
+        <h1>Bank Soal Mingguan</h1>
+        {state === "ready" && data?.rotationWeek != null && (
+          <span className="bank-week-pill">
+            Pekan #{data.rotationWeek} · {total} Soal Aktif
           </span>
-          {matKinds && (
-            <span className="bank-badge">
-              <Icon name="book" size={14} /> {totalMateri} materi
-            </span>
-          )}
-          {tab === "soal" && data?.rotationWeek != null && (
-            <span className="bank-badge ok">
-              <Icon name="flag" size={14} /> Rotasi mingguan · minggu ke-
-              {data.rotationWeek}
-            </span>
-          )}
-        </div>
-      )}
+        )}
+      </div>
+      <div className="bank-head-side">
+        {state === "ready" && (
+          <div className="bank-tabs-seg" role="tablist" aria-label="Jenis bank">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === "soal"}
+              className={tab === "soal" ? "active" : ""}
+              onClick={() => setTab("soal")}
+            >
+              <Icon name="practice" size={14} />
+              <span>Bank Soal</span>
+              <span className="bank-tab-count">{total}</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === "materi"}
+              className={tab === "materi" ? "active" : ""}
+              onClick={() => setTab("materi")}
+            >
+              <Icon name="book" size={14} />
+              <span>Bank Materi</span>
+              {matKinds && (
+                <span className="bank-tab-count">{totalMateri}</span>
+              )}
+            </button>
+          </div>
+        )}
+        <nav className="bank-breadcrumb" aria-label="Breadcrumb">
+          <a href="#/learn">
+            <Icon name="home" size={14} /> Dashboard
+          </a>
+          <span className="bank-breadcrumb-sep" aria-hidden="true">
+            /
+          </span>
+          <span aria-current="page">Bank Soal &amp; Jalur</span>
+        </nav>
+      </div>
     </header>
   );
 
@@ -426,7 +528,15 @@ export default function Bank() {
       <div className="bank">
         {hero}
         <section className="bank-enrolled-card">
-          <Mascot size={130} context="bank" />
+          <Mascot
+            size={156}
+            speech="Bank soal menunggu kamu!"
+            tips={[
+              "Bank soal menunggu kamu!",
+              "Latih sedikit demi sedikit, ya.",
+              "Aku temani sampai kamu siap.",
+            ]}
+          />
           <h2>Bank soal menunggu kamu</h2>
           <p>Bank materi tersedia setelah kamu terdaftar di cycle.</p>
           <a className="btn secondary" href="#/learn">
@@ -436,22 +546,15 @@ export default function Bank() {
       </div>
     );
 
-  const activeSection =
-    SECTIONS.find((item) => item.key === section) ?? SECTIONS[0];
-  const sectionItems = subjects[activeSection.key] ?? [];
-  const soalTotalPages = Math.max(
-    1,
-    Math.ceil(sectionItems.length / SOAL_PAGE_SIZE),
-  );
+  const soalTotal = filteredSoalItems.length;
+  const soalTotalPages = Math.max(1, Math.ceil(soalTotal / SOAL_PAGE_SIZE));
   const safePage = Math.min(page, soalTotalPages);
-  const pagedItems = sectionItems.slice(
+  const pagedItems = filteredSoalItems.slice(
     (safePage - 1) * SOAL_PAGE_SIZE,
     safePage * SOAL_PAGE_SIZE,
   );
-  const soalStart = sectionItems.length
-    ? (safePage - 1) * SOAL_PAGE_SIZE + 1
-    : 0;
-  const soalEnd = Math.min(safePage * SOAL_PAGE_SIZE, sectionItems.length);
+  const soalStart = soalTotal ? (safePage - 1) * SOAL_PAGE_SIZE + 1 : 0;
+  const soalEnd = Math.min(safePage * SOAL_PAGE_SIZE, soalTotal);
 
   const matTotal = filteredMatItems.length;
   const matTotalPages = Math.max(1, Math.ceil(matTotal / MAT_PAGE_SIZE));
@@ -467,76 +570,93 @@ export default function Bank() {
     <div className="bank">
       {hero}
 
-      <div className="bank-tabs-seg" role="tablist" aria-label="Jenis bank">
-        <button
-          role="tab"
-          aria-selected={tab === "soal"}
-          className={tab === "soal" ? "active" : ""}
-          onClick={() => setTab("soal")}
-        >
-          <Icon name="practice" size={16} />
-          <span>Bank Soal</span>
-          <span className="bank-tab-count">{total}</span>
-        </button>
-        <button
-          role="tab"
-          aria-selected={tab === "materi"}
-          className={tab === "materi" ? "active" : ""}
-          onClick={() => setTab("materi")}
-        >
-          <Icon name="book" size={16} />
-          <span>Bank Materi</span>
-          {matKinds && <span className="bank-tab-count">{totalMateri}</span>}
-        </button>
-      </div>
-
       {tab === "soal" && (
         <>
-          <section className="bank-cta">
-            <div className="bank-cta-copy">
-              <span className="bank-cta-icon" aria-hidden="true">
-                <Icon name="practice" size={20} />
-              </span>
-              <div>
-                <strong>Siap uji campuran?</strong>
-                <p>Latihan cepat ala Quizizz dari bank soal minggu ini.</p>
+          <section className="bank-quick" aria-labelledby="bank-quick-title">
+            <div className="bank-quick-copy">
+              <div className="bank-quick-title-row">
+                <span className="bank-quick-icon" aria-hidden="true">
+                  <Icon name="practice" size={17} />
+                </span>
+                <h2 id="bank-quick-title">Kuis Cepat Campuran</h2>
               </div>
+              <p>
+                Latih kecepatan ala kuis interaktif dari{" "}
+                {activeSubjectCount || 4} materi TOEFL ITP.
+              </p>
             </div>
-            <a className="btn primary small" href="#/quiz-session">
-              Mulai quiz sesi (10–20 soal) <Icon name="arrow" size={15} />
-            </a>
+            <div className="bank-quick-actions">
+              <div
+                className="bank-quick-counts"
+                aria-label="Pilihan jumlah soal"
+              >
+                {QUICK_COUNTS.map((count) => (
+                  <span
+                    key={count}
+                    className={
+                      count === QUICK_COUNTS[0]
+                        ? "bank-quick-count active"
+                        : "bank-quick-count"
+                    }
+                  >
+                    {count} Soal
+                  </span>
+                ))}
+              </div>
+              <a className="bank-quick-cta" href="#/quiz-session">
+                Mulai Kuis Cepat <Icon name="arrow" size={15} />
+              </a>
+            </div>
           </section>
 
-          <div
-            className="bank-subject-tabs"
-            role="tablist"
-            aria-label="Bagian bank soal"
-          >
-            {SECTIONS.map(({ key, label, icon }) => {
-              const count = subjects[key]?.length ?? 0;
-              return (
+          <div className="bank-soal-toolbar">
+            <div
+              className="bank-subject-tabs"
+              role="tablist"
+              aria-label="Bagian bank soal"
+            >
+              {SECTIONS.map(({ key, label, shortLabel }) => {
+                const count = subjects[key]?.length ?? 0;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    role="tab"
+                    aria-selected={section === key}
+                    aria-label={`${label} (${count})`}
+                    className={
+                      section === key
+                        ? "bank-subject-tab active"
+                        : "bank-subject-tab"
+                    }
+                    onClick={() => setSection(key)}
+                  >
+                    <strong>{shortLabel}</strong>
+                    <small>({count})</small>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="bank-search bank-soal-search">
+              <span className="bank-search-glyph" aria-hidden="true" />
+              <input
+                type="text"
+                value={soalQuery}
+                onChange={(event) => setSoalQuery(event.target.value)}
+                placeholder="Cari soal…"
+                aria-label="Cari soal"
+              />
+              {soalQuery && (
                 <button
-                  key={key}
                   type="button"
-                  role="tab"
-                  aria-selected={section === key}
-                  className={
-                    section === key
-                      ? "bank-subject-tab active"
-                      : "bank-subject-tab"
-                  }
-                  onClick={() => setSection(key)}
+                  className="bank-search-clear"
+                  aria-label="Hapus pencarian soal"
+                  onClick={() => setSoalQuery("")}
                 >
-                  <span className="bank-subject-icon" aria-hidden="true">
-                    <Icon name={icon} size={17} />
-                  </span>
-                  <span className="bank-subject-text">
-                    <strong>{label}</strong>
-                    <small>{count} soal</small>
-                  </span>
+                  <Icon name="close" size={14} />
                 </button>
-              );
-            })}
+              )}
+            </div>
           </div>
 
           <section
@@ -545,21 +665,20 @@ export default function Bank() {
             aria-label={activeSection.label}
             ref={soalTopRef}
           >
-            <div className="bank-list-head">
-              <div>
-                <h2>{activeSection.label}</h2>
-                <p>
-                  Menampilkan {soalStart}–{soalEnd} dari {sectionItems.length}{" "}
-                  soal
-                </p>
-              </div>
-            </div>
-
-            {sectionItems.length === 0 ? (
+            <p className="bank-sr-only" aria-live="polite">
+              Menampilkan {soalStart}–{soalEnd} dari {soalTotal} soal
+            </p>
+            {soalTotal === 0 ? (
               <EmptyState
                 compact
-                title="Belum ada soal"
-                hint="Bank mapel ini masih kosong."
+                title={
+                  soalQuery.trim() ? "Soal tidak ditemukan" : "Belum ada soal"
+                }
+                hint={
+                  soalQuery.trim()
+                    ? "Coba kata kunci lain atau pilih bagian lain."
+                    : "Bank mapel ini masih kosong."
+                }
               />
             ) : (
               <>
@@ -573,6 +692,8 @@ export default function Bank() {
                           item={item}
                           number={number}
                           promptId={promptId}
+                          sectionKey={activeSection.key}
+                          sectionLabel={activeSection.shortLabel}
                         />
                       </li>
                     );
@@ -588,6 +709,83 @@ export default function Bank() {
                   label="Navigasi halaman soal"
                 />
               </>
+            )}
+          </section>
+
+          <section className="bank-tracks" aria-labelledby="bank-tracks-title">
+            <h2 id="bank-tracks-title">Jalur Tersedia</h2>
+            {courseState === "ready" && trackCourses.length > 0 ? (
+              <div className="bank-tracks-grid">
+                {trackCourses.map((course) => {
+                  const active = courseData?.selectedCourseId === course.id;
+                  const planned = course.availability === "planned";
+                  const lessonCount = course.lessonCount ?? 0;
+                  const completedLessons = course.completedLessons ?? 0;
+                  const pct = lessonCount
+                    ? Math.round((completedLessons / lessonCount) * 100)
+                    : 0;
+                  return (
+                    <article
+                      key={course.id}
+                      className={active ? "bank-track active" : "bank-track"}
+                    >
+                      <div className="bank-track-top">
+                        <h3>{course.name}</h3>
+                        {active ? (
+                          <span className="bank-track-status">Aktif</span>
+                        ) : (
+                          <a
+                            className="bank-track-switch"
+                            href="#/courses"
+                            aria-label={`Ganti jalur ke ${course.name}`}
+                          >
+                            Ganti Jalur
+                          </a>
+                        )}
+                      </div>
+                      {active ? (
+                        <div className="bank-track-progress-row">
+                          <span className="bank-track-pct">{pct}% Selesai</span>
+                          <div
+                            className="bank-track-bar"
+                            role="progressbar"
+                            aria-label={`Progress ${course.name}`}
+                            aria-valuemin={0}
+                            aria-valuemax={lessonCount}
+                            aria-valuenow={Math.min(
+                              completedLessons,
+                              lessonCount,
+                            )}
+                          >
+                            <span style={{ width: `${pct}%` }} />
+                          </div>
+                          <span className="bank-track-modules">
+                            {completedLessons}/{lessonCount} Modul
+                          </span>
+                        </div>
+                      ) : (
+                        <div className="bank-track-foot">
+                          <span className="bank-track-preview">
+                            {planned ? "Belum tersedia" : "Pratinjau"}
+                          </span>
+                        </div>
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
+            ) : courseState === "loading" || courseState === "idle" ? (
+              <p className="bank-tracks-note">Memuat jalur…</p>
+            ) : courseState === "error" ? (
+              <p className="bank-tracks-note">
+                Daftar jalur belum bisa dimuat.{" "}
+                <a href="#/courses">Buka halaman Jalur</a>
+              </p>
+            ) : (
+              <p className="bank-tracks-note">
+                Belum ada jalur tersedia.{" "}
+                <a href="#/courses">Buka halaman Jalur</a>
+              </p>
             )}
           </section>
         </>
@@ -647,6 +845,7 @@ export default function Bank() {
                 </div>
                 <div className="bank-toolbar">
                   <div className="bank-search">
+                    <span className="bank-search-glyph" aria-hidden="true" />
                     <input
                       type="text"
                       value={matQuery}

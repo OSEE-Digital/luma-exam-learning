@@ -19,10 +19,30 @@ export default function Layout({ page, data, navigate, children }) {
     ["practice", "practice", "Latihan"],
     ["profile", "user", "Profil"],
   ];
+  const topbarTitle =
+    page === "padepokan"
+      ? "Padepokan · TOEFL"
+      : page === "courses" || !u.activeCourseId
+        ? "Tujuan belajarmu"
+        : data.course?.name || "Bahasa Inggris";
+  const topbarNote =
+    page === "padepokan"
+      ? "Siklus 7 Hari"
+      : page === "courses" || !u.activeCourseId
+        ? "Pilih jalur · simpan langkah"
+        : data.course?.availability === "legacy"
+          ? "Prototipe awal · A1"
+          : "Starter lessons · pratinjau";
+  const topbarFlag =
+    page === "padepokan"
+      ? "PD"
+      : page === "courses" || !u.activeCourseId
+        ? "GO"
+        : data.course?.badge || "EN";
   return (
     <div className={`app-shell page-${page}`}>
       <aside className="sidebar">
-        <a href="#/learn" className="brand-link" aria-label="SINAU — beranda">
+        <a href="#/learn" className="brand-link" aria-label="Sinau — beranda">
           <Brand />
         </a>
         <a
@@ -32,7 +52,7 @@ export default function Layout({ page, data, navigate, children }) {
           aria-label={`Profil ${u.name}`}
         >
           <CharacterAvatar
-            avatarId={u.avatarId || "luma-turtle"}
+            avatarId={u.avatarId || "kura-kura"}
             size={36}
             label={u.name ? `Avatar ${u.name}` : undefined}
           />
@@ -79,29 +99,19 @@ export default function Layout({ page, data, navigate, children }) {
           <div className="course-label">
             <span
               className={`english-flag ${
-                page === "courses" || !u.activeCourseId
-                  ? "flag-go"
-                  : `flag-${data.course?.color || "green"}`
+                page === "padepokan"
+                  ? "flag-orange"
+                  : page === "courses" || !u.activeCourseId
+                    ? "flag-go"
+                    : `flag-${data.course?.color || "green"}`
               }`}
               aria-hidden="true"
             >
-              {page === "courses" || !u.activeCourseId
-                ? "GO"
-                : data.course?.badge || "EN"}
+              {topbarFlag}
             </span>
             <div>
-              <strong title={data.course?.name}>
-                {page === "courses" || !u.activeCourseId
-                  ? "Tujuan belajarmu"
-                  : data.course?.name || "Bahasa Inggris"}
-              </strong>
-              <small>
-                {page === "courses" || !u.activeCourseId
-                  ? "Pilih jalur · simpan langkah"
-                  : data.course?.availability === "legacy"
-                    ? "Prototipe awal · A1"
-                    : "Starter lessons · pratinjau"}
-              </small>
+              <strong title={topbarTitle}>{topbarTitle}</strong>
+              <small>{topbarNote}</small>
             </div>
           </div>
           <div className="top-stats">
@@ -195,7 +205,15 @@ export default function Layout({ page, data, navigate, children }) {
               <small>Kalender belajar mengikuti WIB.</small>
             </section>
             <section className="buddy-card">
-              <Mascot size={125} context="sidebar" />
+              <Mascot
+                size={148}
+                speech="Satu langkah kecil tetap berarti!"
+                tips={[
+                  "Tak perlu sempurna. Salah hari ini, lebih paham besok.",
+                  "Satu langkah kecil tetap berarti!",
+                  "Aku temani sampai kamu siap latihan.",
+                ]}
+              />
               <h2>Tak perlu sempurna.</h2>
               <p>
                 Salah hari ini, lebih paham besok.

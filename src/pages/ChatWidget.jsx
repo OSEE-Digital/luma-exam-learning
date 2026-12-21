@@ -388,7 +388,9 @@ export default function ChatWidget() {
           "Pesan tersimpan di inbox Admin, tetapi gagal dikirim ke WhatsApp. Gunakan tombol Chat via WA.",
         );
       } else if (recipient === "admin" && r.providerStatus === "sent") {
-        setInfoNotice("Terkirim ke Admin & diteruskan ke WhatsApp via AnyChat.");
+        setInfoNotice(
+          "Terkirim ke Admin & diteruskan ke WhatsApp via AnyChat.",
+        );
       } else if (recipient === "admin" && r.providerStatus === "skipped") {
         setInfoNotice(
           "Pesan tersimpan di inbox Admin. Klik Chat via WA untuk langsung ke WhatsApp Admin.",
@@ -437,7 +439,7 @@ export default function ChatWidget() {
           <header className="chat-head">
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
               <CharacterAvatar
-                avatarId={me?.avatarId || "luma-turtle"}
+                avatarId={me?.avatarId || "kura-kura"}
                 size={34}
                 label={me?.name ? `Avatar ${me.name}` : undefined}
               />

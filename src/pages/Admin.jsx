@@ -4,7 +4,8 @@ import { Brand, Icon, Spinner, ErrorBox } from "../components/UI";
 import { formatCycleRange, formatDate } from "../format";
 import EmptyState from "../components/EmptyState";
 import SupportInbox, { useSupportUnread } from "../components/SupportInbox";
-import { CharacterAvatar } from "../components/Avatar";
+import { CharacterAvatar, DEFAULT_AVATAR_ID } from "../components/Avatar";
+import AvatarPicker from "../components/AvatarPicker";
 import "../program.css";
 import "../admin-bank.css";
 import "../admin.css";
@@ -38,6 +39,7 @@ export default function Admin({ user, onLogout }) {
     email: "",
     password: "",
     role: "guru",
+    avatarId: DEFAULT_AVATAR_ID,
   });
   const [userQuery, setUserQuery] = useState("");
   const [userFilter, setUserFilter] = useState("all");
@@ -167,47 +169,54 @@ export default function Admin({ user, onLogout }) {
           .includes(userQuery.trim().toLowerCase())),
   );
   const avatarById = Object.fromEntries(
-    users.map((u) => [u.id, u.avatarId || "luma-turtle"]),
+    users.map((u) => [u.id, u.avatarId || DEFAULT_AVATAR_ID]),
   );
-  const avatarFor = (id) => avatarById[id] || "luma-turtle";
+  const avatarFor = (id) => avatarById[id] || DEFAULT_AVATAR_ID;
 
   return (
     <div className="staff-shell">
       <header className="staff-top">
-        <Brand />
-        <div className="staff-tabs">
-          {["users", "cycles", "vouchers", "orders", "bank", "support"].map(
-            (t) => (
-              <button
-                key={t}
-                className={tab === t ? "active" : ""}
-                onClick={() => setTab(t)}
-              >
-                {t === "support" ? (
-                  <>
-                    Bantuan
-                    {supportUnread > 0 && tab !== "support" && (
-                      <span className="support-tab-badge">
-                        {supportUnread > 9 ? "9+" : supportUnread}
-                      </span>
-                    )}
-                  </>
-                ) : t === "users" ? (
-                  "Pengguna"
-                ) : t === "cycles" ? (
-                  "Cycle"
-                ) : t === "vouchers" ? (
-                  "Voucher"
-                ) : t === "orders" ? (
-                  "Pembayaran"
-                ) : (
-                  "Bank Soal"
-                )}
-              </button>
-            ),
-          )}
+        <div className="staff-brand">
+          <Brand />
+          <span className="staff-role">ADMIN</span>
+        </div>
+        <div className="staff-nav">
+          <div className="staff-tabs">
+            {["users", "cycles", "vouchers", "orders", "bank", "support"].map(
+              (t) => (
+                <button
+                  key={t}
+                  className={tab === t ? "active" : ""}
+                  onClick={() => setTab(t)}
+                >
+                  {t === "support" ? (
+                    <>
+                      Bantuan
+                      {supportUnread > 0 && tab !== "support" && (
+                        <span className="support-tab-badge">
+                          {supportUnread > 9 ? "9+" : supportUnread}
+                        </span>
+                      )}
+                    </>
+                  ) : t === "users" ? (
+                    "Pengguna"
+                  ) : t === "cycles" ? (
+                    "Cycle"
+                  ) : t === "vouchers" ? (
+                    "Voucher"
+                  ) : t === "orders" ? (
+                    "Pembayaran"
+                  ) : (
+                    "Bank Soal"
+                  )}
+                </button>
+              ),
+            )}
+          </div>
+        </div>
+        <div className="staff-actions">
           <a className="btn secondary small" href="#/profile-edit">
-            Profil
+            <Icon name="user" size={16} /> Profil
           </a>
           <button className="btn logout small" onClick={onLogout}>
             <Icon name="exit" size={16} /> Keluar
@@ -247,7 +256,7 @@ export default function Admin({ user, onLogout }) {
 
             <div className="studio-grid">
               <form
-                className="studio-card"
+                className="studio-card adm-create"
                 onSubmit={(e) => {
                   e.preventDefault();
                   run(async () => {
@@ -257,12 +266,21 @@ export default function Admin({ user, onLogout }) {
                       email: "",
                       password: "",
                       role: "guru",
+                      avatarId: DEFAULT_AVATAR_ID,
                     });
                     setMsg("Pengguna dibuat.");
                   });
                 }}
               >
-                <h2>Buat pengguna</h2>
+                <header className="adm-form-head">
+                  <span className="adm-form-icon" aria-hidden="true">
+                    <Icon name="user" size={18} />
+                  </span>
+                  <div>
+                    <h2>Buat pengguna</h2>
+                    <p>Tambahkan akun guru, murid, atau admin baru.</p>
+                  </div>
+                </header>
                 <div className="adm-form-row">
                   <label>
                     Nama
@@ -312,6 +330,13 @@ export default function Admin({ user, onLogout }) {
                     </select>
                   </label>
                 </div>
+                <AvatarPicker
+                  compact
+                  value={uForm.avatarId}
+                  onChange={(avatarId) => setUForm({ ...uForm, avatarId })}
+                  title="Pilih Karaktermu"
+                  subtitle="Karakter yang tampil untuk guru atau murid."
+                />
                 <button className="btn primary small">Buat pengguna</button>
               </form>
 
@@ -389,7 +414,7 @@ export default function Admin({ user, onLogout }) {
                     userFiltered.map((u) => (
                       <div className="adm-user" key={u.id}>
                         <CharacterAvatar
-                          avatarId={u.avatarId || "luma-turtle"}
+                          avatarId={u.avatarId || DEFAULT_AVATAR_ID}
                           size={40}
                           label={u.name ? `Avatar ${u.name}` : undefined}
                         />

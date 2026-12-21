@@ -65,7 +65,7 @@ function Monitoring() {
             <div className="tea-detail-head">
               <div className="tea-detail-id">
                 <CharacterAvatar
-                  avatarId={detail.student?.avatarId || "luma-turtle"}
+                  avatarId={detail.student?.avatarId || "kura-kura"}
                   size={46}
                   label={
                     detail.student?.name
@@ -168,7 +168,7 @@ function Monitoring() {
                 onClick={() => open(s.enrollmentId)}
               >
                 <CharacterAvatar
-                  avatarId={s.avatarId || "luma-turtle"}
+                  avatarId={s.avatarId || "kura-kura"}
                   size={44}
                   label={s.name ? `Avatar ${s.name}` : undefined}
                 />
@@ -781,7 +781,7 @@ export default function Teacher({ user, onLogout }) {
         <div className="tea-hero">
           <div className="tea-hero-left">
             <CharacterAvatar
-              avatarId={user.avatarId || "luma-turtle"}
+              avatarId={user.avatarId || "kura-kura"}
               size={56}
               label={user.name ? `Avatar ${user.name}` : undefined}
             />

@@ -1,26 +1,26 @@
 export const VALID_ROLES = ["student", "teacher"];
 
 export const AVATAR_IDS = [
-  "luma-turtle",
-  "owl-scholar",
-  "fox-explorer",
-  "cat-reader",
-  "bear-mentor",
-  "panda-coder",
-  "rabbit-runner",
-  "shiba-buddy",
-  "koala-calm",
-  "penguin-pro",
+  "kura-kura",
+  "burung-hantu",
+  "rubah",
+  "kucing",
+  "gajah",
+  "rusa",
+  "beruang",
+  "elang-jawa",
+  "harimau",
+  "kelinci",
 ];
 
 export const DEFAULT_ROLE = "student";
-export const DEFAULT_AVATAR_ID = "luma-turtle";
+export const DEFAULT_AVATAR_ID = "kura-kura";
 
 export function installProfilesSchema(db) {
   db.exec(`CREATE TABLE IF NOT EXISTS user_profiles(
     user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
     role TEXT NOT NULL DEFAULT 'student' CHECK(role IN ('student','teacher')),
-    avatar_id TEXT NOT NULL DEFAULT 'luma-turtle',
+    avatar_id TEXT NOT NULL DEFAULT 'kura-kura',
     bio TEXT NOT NULL DEFAULT '',
     updated_at INTEGER NOT NULL
   );`);

@@ -5,8 +5,8 @@
   width: 100%;
 }
 .has-word .word-context {
-  background: var(--surface-cream, #fcf5ed);
-  color: var(--ink, #4d2d1e);
+  background: #fbf3ed;
+  color: #4b2c1d;
   line-height: 2;
   font-size: 19px;
   font-weight: 500;
@@ -22,14 +22,14 @@
   font-family: ui-monospace, Consolas, monospace;
   margin: 0 2px;
   border-radius: 8px;
-  background: #fff;
-  border-bottom: 2px solid var(--brand, #fc7519);
+  background: #ffffff;
+  border-bottom: 2px solid #b77846;
 }
 .completion-prefix {
   flex: 0 1 auto;
   min-width: 0;
   font-weight: 900;
-  color: var(--sogan, #4d2d1e);
+  color: #5c3e2c;
 }
 .completion-token input {
   width: calc(var(--letter-count) * 1ch + 1.5rem);
@@ -41,30 +41,30 @@
   margin: 0;
   border: 0;
   border-radius: 5px;
-  background: #fff;
+  background: #ffffff;
   font: inherit;
   font-weight: 800;
   line-height: 1.4;
-  color: #245d78;
+  color: #654e37;
   outline-offset: 2px;
 }
 .completion-token input:focus-visible {
-  outline: 2px solid #28739b;
-  background: #eef8fd;
+  outline: 2px solid #816242;
+  background: #faf6f1;
 }
 .completion-token input[aria-invalid="true"] {
-  color: #9d3543;
-  background: #fff1f3;
+  color: #954e3d;
+  background: #fef4f2;
 }
 .completion-token input:disabled {
   opacity: 1;
-  color: var(--muted, #7a6354);
-  -webkit-text-fill-color: var(--muted, #7a6354);
+  color: #62534b;
+  -webkit-text-fill-color: #62534b;
 }
 .word-instruction {
   font-size: 14px;
   line-height: 1.6;
-  color: var(--muted, #7a6354);
+  color: #62534b;
   margin-top: 16px;
 }
 .word-instruction span {
@@ -73,7 +73,7 @@
   font-size: 12px;
 }
 .word-instruction .word-invalid {
-  color: #9d3543;
+  color: #954e3d;
   font-weight: 800;
 }
 @media (max-width: 600px) {

@@ -97,11 +97,6 @@ export default defineConfig({
       testMatch: "evidence.spec.js",
       use: { baseURL: "http://127.0.0.1:4323" },
     },
-    {
-      name: "sinau-rebrand",
-      testMatch: /sinau-rebrand\.spec\.js/,
-      use: { baseURL: "http://127.0.0.1:4333" },
-    },
   ],
   webServer: [
     server(4331, "itp-listening"),
@@ -115,7 +110,6 @@ export default defineConfig({
     server(4324, "ielts-v4"),
     server(4325, "itp-v5"),
     server(4326, "words-v6"),
-    server(4333, "sinau-rebrand"),
     {
       ...server(4327, "reviews-v7"),
       command: "node tests/fixtures/review-server.mjs",

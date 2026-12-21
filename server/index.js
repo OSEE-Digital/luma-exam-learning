@@ -16,7 +16,7 @@ ctx.app.use((_req, res) =>
   res.sendFile("index.html", { root: dist, dotfiles: "deny" }),
 );
 const server = ctx.app.listen(port, host, () =>
-  console.log(`Luma ready: http://${host}:${port}`),
+  console.log(`Sinau ready: http://${host}:${port}`),
 );
 let stopping = false;
 function close() {

@@ -642,7 +642,7 @@ export function installProgram({ app, db, now, requireUser, requireRole }) {
     const room =
       typeof roomUrl === "string" && /^https?:\/\//.test(roomUrl)
         ? roomUrl
-        : `https://${domain}/luma-${cycleId.slice(0, 8)}-d${day}`;
+        : `https://${domain}/sinau-${cycleId.slice(0, 8)}-d${day}`;
     let scheduled = null;
     if (scheduledAt != null) {
       const t = Date.parse(scheduledAt);

@@ -8,7 +8,6 @@ import "../features.css";
 import "../quiz-session.css";
 
 const LETTER = ["A", "B", "C", "D", "E", "F"];
-const OPTION_SHAPES = ["▲", "◆", "●", "■", "★", "✦"];
 const OPTION_COLORS = [
   "q-blue",
   "q-teal",
@@ -206,7 +205,10 @@ export default function QuizSession({ user, onExit }) {
     async (sessionId) => {
       setActionError("");
       try {
-        await api(`/quiz-sessions/${sessionId}`, { method: "DELETE", body: {} });
+        await api(`/quiz-sessions/${sessionId}`, {
+          method: "DELETE",
+          body: {},
+        });
         await loadSummary();
       } catch (e) {
         setActionError(e.message || "Belum bisa menghapus sesi lama.");
@@ -357,7 +359,14 @@ export default function QuizSession({ user, onExit }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [status, feedback, session?.question?.options, eliminated, answer, advance]);
+  }, [
+    status,
+    feedback,
+    session?.question?.options,
+    eliminated,
+    answer,
+    advance,
+  ]);
 
   if (status === "loading" || status === "starting")
     return (
@@ -535,9 +544,7 @@ export default function QuizSession({ user, onExit }) {
 
             <div className="qs-config-row">
               <div>
-                <span className="qs-section-label">
-                  2. Jumlah Soal (10–20)
-                </span>
+                <span className="qs-section-label">2. Jumlah Soal (10–20)</span>
                 <div className="qs-pill-group">
                   {COUNT_OPTIONS.map((n) => {
                     const disabled = availableForSubject < n;
@@ -636,7 +643,7 @@ export default function QuizSession({ user, onExit }) {
         <main className="qs-done">
           <section className="qs-done-hero">
             <CharacterAvatar
-              avatarId={user?.avatarId || "luma-turtle"}
+              avatarId={user?.avatarId || "kura-kura"}
               size={76}
               label={user?.name ? `Avatar ${user.name}` : undefined}
             />
@@ -657,7 +664,8 @@ export default function QuizSession({ user, onExit }) {
             </div>
             <div className="qs-stat-box">
               <strong>
-                {result?.score ?? session.solved}/{result?.total ?? session.total}
+                {result?.score ?? session.solved}/
+                {result?.total ?? session.total}
               </strong>
               <span>Soal Tuntas</span>
             </div>
@@ -672,11 +680,7 @@ export default function QuizSession({ user, onExit }) {
           </section>
 
           <div className="qs-done-actions">
-            <button
-              className="btn primary"
-              type="button"
-              onClick={loadSummary}
-            >
+            <button className="btn primary" type="button" onClick={loadSummary}>
               Main Kuis Lagi
             </button>
             <button
@@ -735,8 +739,7 @@ export default function QuizSession({ user, onExit }) {
     timerDuration > 0 && timerMax > 0
       ? Math.max(0, Math.min(100, (timeLeft / timerMax) * 100))
       : 100;
-  const timerTone =
-    timeLeft <= 5 ? "danger" : timeLeft <= 10 ? "warn" : "ok";
+  const timerTone = timeLeft <= 5 ? "danger" : timeLeft <= 10 ? "warn" : "ok";
   const canUseFifty =
     !locked &&
     Boolean(powerups?.fifty) &&
@@ -920,13 +923,13 @@ export default function QuizSession({ user, onExit }) {
                   onClick={() => answer(opt)}
                 >
                   <span className="qs-option-badge" aria-hidden="true">
-                    {OPTION_SHAPES[i % OPTION_SHAPES.length]} {LETTER[i] || i + 1}
+                    {LETTER[i] || i + 1}
                   </span>
                   <span className="qs-option-text">{opt}</span>
                   {i < 4 && !revealed && !isEliminated && (
-                    <span className="qs-option-key" aria-hidden="true">
-                      [{i + 1}]
-                    </span>
+                    <kbd className="qs-option-key" aria-hidden="true">
+                      {i + 1}
+                    </kbd>
                   )}
                 </button>
               );

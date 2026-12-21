@@ -95,7 +95,12 @@ test("task 1 e2e: student & teacher profile avatars, 10-20q Quizizz quiz, and Gu
           JSON.stringify({
             kind: "choice",
             prompt: `E2E Quiz Soal #${i + 1}: Choose the best answer.`,
-            options: ["Correct Option", "Distractor B", "Distractor C", "Distractor D"],
+            options: [
+              "Correct Option",
+              "Distractor B",
+              "Distractor C",
+              "Distractor D",
+            ],
             accepted: ["Correct Option"],
             explanation: `Pembahasan soal ${i + 1}.`,
           }),
@@ -109,7 +114,9 @@ test("task 1 e2e: student & teacher profile avatars, 10-20q Quizizz quiz, and Gu
 
   // Teacher updates own nickname & avatar on standalone ProfileEdit
   await page.goto("/#/profile-edit");
-  await expect(page.getByRole("heading", { name: "Ubah profil" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Ubah profil" }),
+  ).toBeVisible();
   await page.getByLabel("Nama panggilan").fill(teacherName);
   await page.getByRole("button", { name: "Pilih avatar Burung Hantu" }).click();
   await page.getByRole("button", { name: "Simpan perubahan" }).click();
@@ -126,13 +133,19 @@ test("task 1 e2e: student & teacher profile avatars, 10-20q Quizizz quiz, and Gu
 
     // Student updates nickname + inline avatar character on Profile page
     await studentPage.goto("/#/profile");
-    await expect(studentPage.getByRole("heading", { name: "Profil belajarmu" })).toBeVisible();
+    await expect(
+      studentPage.getByRole("heading", { name: "Profil belajarmu" }),
+    ).toBeVisible();
     await studentPage.getByLabel("Nama panggilan").fill(studentName);
-    await studentPage.getByRole("button", { name: "Pilih avatar Rubah" }).click();
+    await studentPage
+      .getByRole("button", { name: "Pilih avatar Rubah" })
+      .click();
     await studentPage.getByRole("button", { name: "SIMPAN PERUBAHAN" }).click();
     await expect(studentPage.getByText("Profil tersimpan.")).toBeVisible();
     await studentPage.reload();
-    await expect(studentPage.getByLabel("Nama panggilan")).toHaveValue(studentName);
+    await expect(studentPage.getByLabel("Nama panggilan")).toHaveValue(
+      studentName,
+    );
     await expect(
       studentPage.getByRole("button", { name: "Pilih avatar Rubah" }),
     ).toHaveAttribute("aria-pressed", "true");
@@ -142,13 +155,19 @@ test("task 1 e2e: student & teacher profile avatars, 10-20q Quizizz quiz, and Gu
     await expect(
       studentPage.getByRole("heading", { name: /Belajar soal lebih seru/i }),
     ).toBeVisible();
-    await studentPage.getByRole("button", { name: "10 Soal", exact: true }).click();
-    await studentPage.getByRole("button", { name: /MULAI KUIS \(10 SOAL\)/i }).click();
+    await studentPage
+      .getByRole("button", { name: "10 Soal", exact: true })
+      .click();
+    await studentPage
+      .getByRole("button", { name: /MULAI KUIS \(10 SOAL\)/i })
+      .click();
     await expect(studentPage.getByText("0/10 tuntas")).toBeVisible();
 
     // Use 50:50 power-up and answer first question
     await studentPage.getByRole("button", { name: /50:50/i }).click();
-    await expect(studentPage.getByRole("button", { name: /50:50 \(Terpakai\)/i })).toBeDisabled();
+    await expect(
+      studentPage.getByRole("button", { name: /50:50 \(Terpakai\)/i }),
+    ).toBeDisabled();
     await studentPage.getByRole("button", { name: /Correct Option/i }).click();
     await expect(studentPage.getByText(/Benar! Mantap!/i)).toBeVisible();
     await expect(studentPage.getByText("+100 poin")).toBeVisible();
@@ -171,32 +190,73 @@ test("task 1 e2e: student & teacher profile avatars, 10-20q Quizizz quiz, and Gu
     // Check Admin tab exposes WA 0821-4009988 bridge link
     await chatDialog.getByRole("button", { name: "Admin (WA)" }).click();
     const waLink = chatDialog.getByRole("link", { name: /WA/i });
-    await expect(waLink).toHaveAttribute("href", /https:\/\/wa\.me\/628214009988/);
+    await expect(waLink).toHaveAttribute(
+      "href",
+      /https:\/\/wa\.me\/628214009988/,
+    );
 
     // Switch to Guru tab, select Miss Rina, and send a message
     await chatDialog.getByRole("button", { name: "Guru", exact: true }).click();
     await chatDialog.locator("select").selectOption({ label: teacherName });
-    await chatDialog.getByPlaceholder(/pertanyaan materi/i).fill("Halo Miss Rina, mau tanya Structure");
+    await chatDialog
+      .getByPlaceholder(/pertanyaan materi/i)
+      .fill("Halo Miss Rina, mau tanya Structure");
     await chatDialog.getByRole("button", { name: "KIRIM PESAN" }).click();
-    await expect(chatDialog.getByText("Halo Miss Rina, mau tanya Structure")).toBeVisible();
+    await expect(
+      chatDialog.getByText("Halo Miss Rina, mau tanya Structure"),
+    ).toBeVisible();
 
     // Teacher opens Teacher dashboard Support Inbox & replies to student
     await page.goto("/#/teacher");
-    await expect(page.getByRole("heading", { name: `Halo, ${teacherName}` })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: `Halo, ${teacherName}` }),
+    ).toBeVisible();
     await page.getByRole("tab", { name: /Bantuan/i }).click();
     await expect(page.getByText(studentName).first()).toBeVisible();
     await page.getByText(studentName).first().click();
-    await expect(page.getByText("Halo Miss Rina, mau tanya Structure").last()).toBeVisible();
-    await page.getByPlaceholder(/Tulis balasan untuk murid/i).fill("Siap Dina, mari kita bahas!");
+    await expect(
+      page.getByText("Halo Miss Rina, mau tanya Structure").last(),
+    ).toBeVisible();
+    await page
+      .getByPlaceholder(/Tulis balasan untuk murid/i)
+      .fill("Siap Dina, mari kita bahas!");
     await page.getByRole("button", { name: "KIRIM BALASAN" }).click();
-    await expect(page.getByText("Siap Dina, mari kita bahas!").last()).toBeVisible();
+    await expect(
+      page.getByText("Siap Dina, mari kita bahas!").last(),
+    ).toBeVisible();
 
     // Student sees Guru's reply inside popup
-    await expect(chatDialog.getByText("Siap Dina, mari kita bahas!")).toBeVisible({
+    await expect(
+      chatDialog.getByText("Siap Dina, mari kita bahas!"),
+    ).toBeVisible({
       timeout: 8000,
     });
   } finally {
     await studentCtx.close();
   }
   expect(errors).toEqual([]);
+});
+
+test("guru self-registration via Auth role toggle lands on the teacher dashboard", async ({
+  page,
+}) => {
+  const name = `Guru Baru ${randomUUID().slice(0, 5)}`;
+  await page.goto("/");
+  await page.getByRole("button", { name: "Guru", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Guru", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.getByLabel("Nama panggilan").fill(name);
+  await page
+    .getByLabel("Email", { exact: true })
+    .fill(`guru-${randomUUID()}@example.test`);
+  await page
+    .getByLabel("Kata sandi", { exact: true })
+    .fill(`Synthetic-${randomUUID()}!`);
+  await page.getByRole("button", { name: "BUAT AKUN", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: `Halo, ${name}` }),
+  ).toBeVisible();
+  const me = await (await page.request.get("/api/me")).json();
+  expect(me.user.role).toBe("guru");
 });

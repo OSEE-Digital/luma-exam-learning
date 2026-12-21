@@ -1,21 +1,21 @@
 .has-audio .choice.is-incorrect {
   background: #fff1ea;
-  border-color: #dfa18c;
-  color: #994b38;
+  border-color: #d9a092;
+  color: #92503f;
 }
 .has-audio .choice.is-incorrect kbd {
-  border-color: #e0aa98;
-  color: #994b38;
+  border-color: #dbaa9d;
+  color: #92503f;
 }
 .audio-player {
   width: 100%;
   min-width: 0;
   padding: 18px;
-  border: 2px solid #e3d9f4;
+  border: 2px solid #f1e1dc;
   border-radius: 20px;
-  background: #faf7ff;
+  background: #fef9f8;
   margin: 18px 0 22px;
-  color: var(--ink, #4d2d1e);
+  color: #443b35;
   box-sizing: border-box;
 }
 .audio-top {
@@ -30,12 +30,12 @@
   font-size: 12px;
   font-weight: 900;
   letter-spacing: 1px;
-  color: #664793;
+  color: #8b5d4f;
 }
 .audio-badge {
   font-size: 12px;
   font-weight: 700;
-  color: #665879;
+  color: #76615b;
 }
 .audio-controls {
   display: flex;
@@ -68,18 +68,18 @@
   border: 0;
   border-radius: 8px;
   overflow: hidden;
-  background: #e7dfef;
+  background: #ede4e1;
   flex: 1;
 }
 .audio-timeline progress::-webkit-progress-bar {
-  background: #e7dfef;
+  background: #ede4e1;
 }
 .audio-timeline progress::-webkit-progress-value {
-  background: #9271bc;
+  background: #b48678;
   border-radius: 8px;
 }
 .audio-timeline progress::-moz-progress-bar {
-  background: #9271bc;
+  background: #b48678;
 }
 .audio-timeline span {
   font-size: 12px;
@@ -93,7 +93,7 @@
   margin: 13px 0 0;
 }
 .audio-error {
-  color: #9d3e3c;
+  color: #965443;
 }
 .audio-error .btn {
   margin-top: 10px;
@@ -103,9 +103,9 @@
 .audio-transcript {
   padding: 17px 20px;
   margin-top: 24px;
-  border: 1px solid var(--line, #e8ddd2);
+  border: 1px solid #e9e2da;
   border-radius: 16px;
-  background: var(--surface-cream, #fcf5ed);
+  background: #fbf8f5;
   overflow-wrap: anywhere;
 }
 .audio-transcript h2 {
@@ -121,7 +121,7 @@
 }
 .audio-transcript strong {
   font-size: 13px;
-  color: var(--muted, #7a6354);
+  color: #7d7062;
 }
 .has-audio .prompt-scene {
   margin-top: 10px;

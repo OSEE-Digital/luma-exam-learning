@@ -1,104 +1,117 @@
 import React from "react";
-import kuraKuraImg from "../assets/avatars/kura-kura.png";
-import burungHantuImg from "../assets/avatars/burung-hantu.png";
-import rubahImg from "../assets/avatars/rubah.png";
-import kucingImg from "../assets/avatars/kucing.png";
-import gajahImg from "../assets/avatars/gajah.png";
-import rusaImg from "../assets/avatars/rusa.png";
-import beruangImg from "../assets/avatars/beruang.png";
-import elangJawaImg from "../assets/avatars/elang-jawa.png";
-import harimauImg from "../assets/avatars/harimau.png";
-import kelinciImg from "../assets/avatars/kelinci.png";
 
 export const AVATAR_CATALOG = [
   {
-    id: "luma-turtle",
+    id: "kura-kura",
     name: "Kura-kura",
     tagline: "Santai tapi konsisten",
-    src: kuraKuraImg,
-    bg: "#f4e1c3",
-    accent: "#fc7519",
+    accent: "#a8c060",
+    bg: "#fbf0dd",
   },
   {
-    id: "owl-scholar",
+    id: "burung-hantu",
     name: "Burung Hantu",
     tagline: "Fokus analisis & grammar",
-    src: burungHantuImg,
-    bg: "#f4e1c3",
-    accent: "#fc7519",
+    accent: "#b98a52",
+    bg: "#fdf2e2",
   },
   {
-    id: "fox-explorer",
+    id: "rubah",
     name: "Rubah",
     tagline: "Cepat tangkap pola soal",
-    src: rubahImg,
-    bg: "#f4e1c3",
-    accent: "#fc7519",
+    accent: "#e07a2f",
+    bg: "#fff0de",
   },
   {
-    id: "cat-reader",
+    id: "kucing",
     name: "Kucing",
     tagline: "Hobi baca passage panjang",
-    src: kucingImg,
-    bg: "#f4e1c3",
-    accent: "#fc7519",
+    accent: "#d98f54",
+    bg: "#fdf1e0",
   },
   {
-    id: "panda-coder",
+    id: "gajah",
     name: "Gajah",
-    tagline: "Ingatan kuat & teliti",
-    src: gajahImg,
-    bg: "#f4e1c3",
-    accent: "#fc7519",
+    tagline: "Tenang dan kuat ingatannya",
+    accent: "#a88a6e",
+    bg: "#f7efe5",
   },
   {
-    id: "shiba-buddy",
+    id: "rusa",
     name: "Rusa",
-    tagline: "Semangat latihan harian",
-    src: rusaImg,
-    bg: "#f4e1c3",
-    accent: "#fc7519",
+    tagline: "Lincah kejar target harian",
+    accent: "#b77e4a",
+    bg: "#fbf1e3",
   },
   {
-    id: "bear-mentor",
+    id: "beruang",
     name: "Beruang",
-    tagline: "Pembimbing sabar & tekun",
-    src: beruangImg,
-    bg: "#f4e1c3",
-    accent: "#fc7519",
+    tagline: "Pembimbing sabar & teliti",
+    accent: "#a56d3d",
+    bg: "#f7eadb",
   },
   {
-    id: "koala-calm",
+    id: "elang-jawa",
     name: "Elang Jawa",
-    tagline: "Tajam tangkap detail",
-    src: elangJawaImg,
-    bg: "#f4e1c3",
-    accent: "#fc7519",
+    tagline: "Cepat dan teliti saat ujian",
+    accent: "#b07a43",
+    bg: "#fbf2e5",
   },
   {
-    id: "penguin-pro",
+    id: "harimau",
     name: "Harimau",
-    tagline: "Tangguh kejar target skor",
-    src: harimauImg,
-    bg: "#f4e1c3",
-    accent: "#fc7519",
+    tagline: "Semangat latihan harian",
+    accent: "#c97432",
+    bg: "#fdf0df",
   },
   {
-    id: "rabbit-runner",
+    id: "kelinci",
     name: "Kelinci",
-    tagline: "Lincah kejar streak kuis",
-    src: kelinciImg,
-    bg: "#f4e1c3",
-    accent: "#fc7519",
+    tagline: "Ringan langkah, cepat pulih",
+    accent: "#c58a55",
+    bg: "#fcf2e5",
   },
 ];
 
+export const DEFAULT_AVATAR_ID = "kura-kura";
+
+const AVATAR_ALIASES = {
+  "luma-turtle": "kura-kura",
+  "turtle-green": "kura-kura",
+  "owl-scholar": "burung-hantu",
+  "owl-blue": "burung-hantu",
+  "fox-explorer": "rubah",
+  "fox-orange": "rubah",
+  "cat-reader": "kucing",
+  "cat-pink": "kucing",
+  "bear-mentor": "beruang",
+  "bear-brown": "beruang",
+  "panda-coder": "gajah",
+  panda: "gajah",
+  "rabbit-runner": "kelinci",
+  "shiba-buddy": "harimau",
+  "koala-calm": "rusa",
+  "penguin-pro": "elang-jawa",
+};
+
+export function normalizeAvatarId(avatarId) {
+  const id = AVATAR_ALIASES[avatarId] || avatarId;
+  return AVATAR_CATALOG.some((avatar) => avatar.id === id)
+    ? id
+    : DEFAULT_AVATAR_ID;
+}
+
 export function getAvatarMeta(avatarId) {
-  return AVATAR_CATALOG.find((a) => a.id === avatarId) || AVATAR_CATALOG[0];
+  const id = normalizeAvatarId(avatarId);
+  return AVATAR_CATALOG.find((avatar) => avatar.id === id) || AVATAR_CATALOG[0];
+}
+
+export function avatarSrc(avatarId) {
+  return `/sinau/avatars/${getAvatarMeta(avatarId).id}.png`;
 }
 
 export function CharacterAvatar({
-  avatarId = "luma-turtle",
+  avatarId = DEFAULT_AVATAR_ID,
   size = 56,
   className = "",
   label,
@@ -107,30 +120,16 @@ export function CharacterAvatar({
   return (
     <span
       className={`char-avatar ${className}`.trim()}
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        justifyContent: "center",
-        borderRadius: "50%",
-        overflow: "hidden",
-        flexShrink: 0,
-        width: size,
-        height: size,
-        backgroundColor: meta.bg,
-        borderColor: meta.accent,
-      }}
+      style={{ width: size, height: size }}
       role="img"
       aria-label={label || `Avatar ${meta.name}`}
     >
       <img
-        src={meta.src}
+        src={avatarSrc(meta.id)}
         alt=""
-        style={{
-          width: "100%",
-          height: "100%",
-          objectFit: "cover",
-          display: "block",
-        }}
+        width={size}
+        height={size}
+        draggable="false"
       />
     </span>
   );

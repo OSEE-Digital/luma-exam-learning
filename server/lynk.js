@@ -137,7 +137,7 @@ export function installLynk({ app, db, now, requireUser, requireRole }) {
         "LYNK_PRICE_UNSUPPORTED",
       );
     const url = new URL(block.checkout_url);
-    url.searchParams.set("utm_source", "luma");
+    url.searchParams.set("utm_source", "sinau");
     url.searchParams.set("utm_content", order.id);
     const checkoutUrl = url.toString();
     transact(db, () => {

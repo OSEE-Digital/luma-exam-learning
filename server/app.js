@@ -66,7 +66,12 @@ export function createApp({
               ]
             : ["'self'", "'unsafe-inline'"],
           "img-src": anychatWidgetId
-            ? ["'self'", "data:", "https://api.anychat.one", "https://*.anychat.one"]
+            ? [
+                "'self'",
+                "data:",
+                "https://api.anychat.one",
+                "https://*.anychat.one",
+              ]
             : ["'self'", "data:"],
           "connect-src": [
             "'self'",
@@ -154,6 +159,9 @@ export function createApp({
   app.post("/api/auth/register", async (req, res) => {
     const data = cleanCredentials(req.body, true);
     const avatarId = req.body?.avatarId;
+    const role = req.body?.role ?? "murid";
+    if (role !== "murid" && role !== "guru")
+      return res.status(400).json({ error: "Peran tidak valid." });
     if (
       avatarId !== undefined &&
       avatarId !== null &&
@@ -168,7 +176,7 @@ export function createApp({
       id = newId();
     try {
       db.prepare(
-        "INSERT INTO users(id,name,email,password_hash,created_at,daily_goal,avatar_id) VALUES(?,?,?,?,?,?,?)",
+        "INSERT INTO users(id,name,email,password_hash,created_at,daily_goal,avatar_id,role) VALUES(?,?,?,?,?,?,?,?)",
       ).run(
         id,
         data.name,
@@ -177,6 +185,7 @@ export function createApp({
         now(),
         data.dailyGoal,
         avatarId ?? null,
+        role,
       );
     } catch (error) {
       if (
@@ -215,7 +224,7 @@ export function createApp({
     res.clearCookie("luma_session", { ...cookieOptions, maxAge: undefined });
     res.json({ ok: true });
   });
-  app.get("/api/health", (_req, res) => res.json({ ok: true, app: "Luma" }));
+  app.get("/api/health", (_req, res) => res.json({ ok: true, app: "Sinau" }));
   const requireUser = (req, res, next) => {
     const token = sessionCookie(req);
     const row =

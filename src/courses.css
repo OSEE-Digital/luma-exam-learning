@@ -16,11 +16,11 @@
   gap: 10px;
   align-items: flex-start;
   background: #fff8e8;
-  border: 1px solid #f0dfb8;
+  border: 1px solid #f1e0b7;
   border-radius: 13px;
   padding: 13px 15px;
   margin-bottom: 14px;
-  color: #7a5a14;
+  color: #7d5b11;
 }
 .course-choice-note svg {
   flex: 0 0 auto;
@@ -38,12 +38,12 @@
   display: flex;
   gap: 12px;
   align-items: flex-start;
-  background: var(--surface-cream, #fcf5ed);
-  border: 1px solid var(--line, #e8ddd2);
+  background: #fbf2eb;
+  border: 1px solid #f1e0d3;
   border-radius: 13px;
   padding: 14px 16px;
   margin-bottom: 22px;
-  color: var(--sogan, #4d2d1e);
+  color: #825b3a;
 }
 .course-release-note svg {
   margin-top: 3px;
@@ -64,7 +64,7 @@
 }
 .course-filter {
   border: 2px solid var(--line);
-  background: #fff;
+  background: #ffffff;
   border-radius: 12px;
   padding: 10px 18px;
   min-height: 44px;
@@ -72,9 +72,9 @@
   font-weight: 900;
 }
 .course-filter.selected {
-  color: var(--brand-dark, #d95d0b);
-  background: var(--brand-soft, #fff2e6);
-  border-color: var(--brand-border, #f5c199);
+  color: var(--green-ink);
+  background: #fff0e3;
+  border-color: #f0b07a;
 }
 .course-results-count {
   font-size: 11px;
@@ -95,10 +95,10 @@
   border-radius: 18px;
   padding: 19px;
   min-width: 0;
-  background: #fff;
+  background: #ffffff;
 }
 .course-card.current-course {
-  border-color: var(--brand, #fc7519);
+  border-color: #e6a874;
 }
 .course-card-top {
   display: flex;
@@ -111,10 +111,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid var(--brand-border, #f5c199);
+  border: 2px solid #ebd5c3;
   border-bottom-width: 4px;
-  background: var(--brand-soft, #fff2e6);
-  color: var(--brand-dark, #d95d0b);
+  background: #faeee4;
+  color: #90582a;
   min-width: 45px;
   min-height: 39px;
   padding: 5px 9px;
@@ -124,31 +124,31 @@
   letter-spacing: 0.3px;
 }
 .course-badge-blue {
-  background: #e8f6ff;
-  border-color: #bcdef2;
-  color: #397b9e;
+  background: #f9f3ee;
+  border-color: #e6d7c8;
+  color: #876c50;
 }
 .course-badge-orange {
   background: #fff5dc;
-  border-color: #eed79d;
-  color: #9b731e;
+  border-color: #f0d89b;
+  color: #9e741b;
 }
 .course-badge-violet {
-  background: #f3edff;
-  border-color: #ded1f2;
-  color: #7b5b9b;
+  background: #fbf6f2;
+  border-color: #efdad4;
+  color: #956d61;
 }
 .availability {
   font-size: 10px;
   border-radius: 20px;
   padding: 5px 9px;
-  background: var(--green-soft, #e6f6ec);
-  color: var(--green-ink, #166534);
+  background: #fcf0e6;
+  color: #7d4f34;
   white-space: nowrap;
 }
 .availability.planned {
-  background: var(--surface-warm, #f8eee4);
-  color: var(--muted, #7a6354);
+  background: #f4efec;
+  color: #7b6e63;
 }
 .course-card h2 {
   font-size: 20px;
@@ -161,7 +161,7 @@
   font-size: 12px;
   font-weight: 400;
   line-height: 1.6;
-  color: var(--muted, #7a6354);
+  color: #857466;
   margin-bottom: 19px;
   flex: 1;
 }
@@ -170,13 +170,13 @@
   align-items: center;
   gap: 7px;
   font-size: 10px;
-  color: var(--muted, #7a6354);
+  color: #8e7c6e;
   margin-bottom: 10px;
   min-height: 20px;
 }
 .course-card-progress strong {
   font-size: 14px;
-  color: var(--sogan, #4d2d1e);
+  color: #875e3b;
   font-weight: 900;
 }
 .course-card .meter {
@@ -204,13 +204,13 @@
 .course-card-actions > .course-plan {
   background: transparent;
   border: 0;
-  color: var(--muted, #7a6354);
+  color: #896b53;
   padding: 10px 0;
   flex: 0 1 auto;
 }
 .course-card-actions > .course-plan:hover {
-  color: var(--brand-dark, #d95d0b);
-  background: var(--brand-soft, #fff2e6);
+  color: #6c391b;
+  background: #fbf5f1;
 }
 .legacy-access {
   margin-top: 25px;
@@ -219,7 +219,7 @@
 }
 .legacy-access summary {
   font-size: 12px;
-  color: var(--muted, #7a6354);
+  color: #8d7b6c;
   cursor: pointer;
   min-height: 44px;
   padding-top: 10px;
@@ -237,7 +237,7 @@
 .roadmap-status {
   font-size: 11px;
   font-weight: 900;
-  color: var(--brand-dark, #d95d0b);
+  color: #8f6644;
 }
 .modal .roadmap-coverage {
   font-size: 13px;
@@ -254,14 +254,14 @@
   margin: 0 0 20px;
   font-size: 13px;
   font-weight: 400;
-  color: var(--sogan, #4d2d1e);
+  color: #755e4c;
 }
 .course-roadmap li {
   padding: 4px 0 4px 3px;
   line-height: 1.5;
 }
 .course-roadmap li::marker {
-  color: var(--brand, #fc7519);
+  color: #ad8462;
   font-weight: 900;
 }
 .course-context {
@@ -271,7 +271,7 @@
 }
 .course-context .eyebrow {
   font-size: 11px;
-  color: var(--brand-dark, #d95d0b);
+  color: #9c6231;
   margin-bottom: 7px;
   letter-spacing: 0.8px;
 }
@@ -290,7 +290,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--brand-dark, #d95d0b);
+  color: #894a26;
   font-size: 11px;
   min-height: 32px;
 }

@@ -324,7 +324,7 @@ export default function SupportInbox({ role, onRead }) {
               onClick={() => setActiveId(t.userId)}
             >
               <CharacterAvatar
-                avatarId={t.avatarId || "luma-turtle"}
+                avatarId={t.avatarId || "kura-kura"}
                 size={36}
                 label={t.studentName ? `Avatar ${t.studentName}` : undefined}
               />
@@ -356,7 +356,7 @@ export default function SupportInbox({ role, onRead }) {
                   avatarId={
                     thread?.student?.avatarId ||
                     activeThread?.avatarId ||
-                    "luma-turtle"
+                    "kura-kura"
                   }
                   size={38}
                   label={studentName ? `Avatar ${studentName}` : undefined}

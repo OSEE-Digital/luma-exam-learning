@@ -4,7 +4,7 @@ const RECIPIENTS = ["guru", "admin"];
 const ALLOWED_KEYS = ["recipientRole", "body", "teacherId"];
 const REPLY_KEYS = ["body"];
 const DEFAULT_ANYCHAT_BASE_URL = "https://api.anychat.one/public/v1";
-const LUMA_PREFIX = "[Luma · ke ";
+const SUPPORT_PREFIXES = ["[Sinau · ke ", "[Luma · ke "];
 const fail = (status, message, code) => {
   throw Object.assign(new Error(message), { status, code });
 };
@@ -112,7 +112,10 @@ async function syncReplies(db, provider, now) {
       const body = typeof item.message === "string" ? item.message.trim() : "";
       if (!body) continue;
       if (item.is_service || item.is_bot) continue;
-      if (item.from_guid === provider.agentId && body.startsWith(LUMA_PREFIX))
+      if (
+        item.from_guid === provider.agentId &&
+        SUPPORT_PREFIXES.some((prefix) => body.startsWith(prefix))
+      )
         continue;
       const createdAt = Number(item.created_at) * 1000;
       if (!Number.isFinite(createdAt) || createdAt <= 0) continue;
@@ -346,7 +349,11 @@ export function installSupport({ app, db, now, requireUser }) {
 
     if (recipientRole === "guru") {
       teacherId = assignedTeacherId(db, req.user.id);
-      if (!teacherId && typeof input.teacherId === "string" && input.teacherId.trim()) {
+      if (
+        !teacherId &&
+        typeof input.teacherId === "string" &&
+        input.teacherId.trim()
+      ) {
         const picked = db
           .prepare("SELECT id FROM users WHERE id=? AND role='guru'")
           .get(input.teacherId.trim());
@@ -356,7 +363,9 @@ export function installSupport({ app, db, now, requireUser }) {
       }
       if (!teacherId) {
         const fallbackGuru = db
-          .prepare("SELECT id FROM users WHERE role='guru' ORDER BY created_at ASC LIMIT 1")
+          .prepare(
+            "SELECT id FROM users WHERE role='guru' ORDER BY created_at ASC LIMIT 1",
+          )
           .get();
         teacherId = fallbackGuru?.id ?? null;
       }
@@ -372,7 +381,7 @@ export function installSupport({ app, db, now, requireUser }) {
               "Content-Type": "application/json",
             },
             body: JSON.stringify({
-              message: `[Luma · ke admin] ${req.user.name}: ${message}`,
+              message: `[Sinau · ke admin] ${req.user.name}: ${message}`,
               agent: provider.agentId,
             }),
             signal: AbortSignal.timeout(5000),

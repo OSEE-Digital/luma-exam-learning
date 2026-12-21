@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { api } from "../api";
 import { Icon, Spinner, ErrorBox } from "../components/UI";
+import AvatarPicker from "../components/AvatarPicker";
 import {
-  AVATAR_CATALOG,
   CharacterAvatar,
+  DEFAULT_AVATAR_ID,
   getAvatarMeta,
 } from "../components/Avatar";
 import "../features.css";
@@ -26,7 +27,7 @@ export default function ProfileEdit({ standalone = false, onUpdated }) {
       const r = await api("/profile/identity");
       setIdentity(r);
       setName(r.name ?? "");
-      setAvatarId(r.avatarId ?? null);
+      setAvatarId(r.avatarId ?? DEFAULT_AVATAR_ID);
       setStatus("ready");
     } catch (e) {
       setLoadError(e);
@@ -54,11 +55,11 @@ export default function ProfileEdit({ standalone = false, onUpdated }) {
         body: { name: trimmed, avatarId },
       });
       setName(r.name ?? trimmed);
-      setAvatarId(r.avatarId ?? null);
+      setAvatarId(r.avatarId ?? DEFAULT_AVATAR_ID);
       setSaved(true);
       onUpdated?.({
         name: r.name ?? trimmed,
-        avatarId: r.avatarId ?? null,
+        avatarId: r.avatarId ?? DEFAULT_AVATAR_ID,
       });
     } catch (err) {
       setFormError(err.message);
@@ -89,10 +90,6 @@ export default function ProfileEdit({ standalone = false, onUpdated }) {
       </div>
     );
 
-  const avatars =
-    Array.isArray(identity?.avatars) && identity.avatars.length > 0
-      ? identity.avatars
-      : AVATAR_CATALOG.map((a) => a.id);
   const selectedMeta = avatarId ? getAvatarMeta(avatarId) : null;
 
   return (
@@ -100,9 +97,10 @@ export default function ProfileEdit({ standalone = false, onUpdated }) {
       {back}
       <div className="pe-card">
         <aside className="pe-preview">
+          <span className="pe-preview-kicker">Profil &amp; Avatar</span>
           <div className="pe-avatar-preview">
             <CharacterAvatar
-              avatarId={avatarId || "luma-turtle"}
+              avatarId={avatarId || DEFAULT_AVATAR_ID}
               size={96}
               label={selectedMeta?.name || "Avatar Kura-kura"}
             />
@@ -111,6 +109,9 @@ export default function ProfileEdit({ standalone = false, onUpdated }) {
           <div className="pe-preview-sub">
             {selectedMeta?.name || "Belum pilih avatar"}
           </div>
+          <a className="pe-ganti" href="#/avatar">
+            Ganti Avatar
+          </a>
         </aside>
 
         <form className="pe-form" onSubmit={save}>
@@ -139,34 +140,16 @@ export default function ProfileEdit({ standalone = false, onUpdated }) {
             <small>{name.trim().length}/40 · 2–40 karakter</small>
           </label>
 
-          <div className="pe-avatars">
-            <span className="pe-label">Pilih avatar</span>
-            <div className="pe-avatar-grid">
-              {avatars.map((id) => {
-                const meta = getAvatarMeta(id);
-                const selected = avatarId === id;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    className={
-                      selected ? "pe-avatar-btn selected" : "pe-avatar-btn"
-                    }
-                    aria-label={`Pilih avatar ${meta.name}`}
-                    aria-pressed={selected}
-                    title={meta.name}
-                    disabled={saving}
-                    onClick={() => {
-                      setAvatarId(id);
-                      setSaved(false);
-                    }}
-                  >
-                    <CharacterAvatar avatarId={id} size={44} />
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          <AvatarPicker
+            value={avatarId || DEFAULT_AVATAR_ID}
+            onChange={(id) => {
+              setAvatarId(id);
+              setSaved(false);
+            }}
+            disabled={saving}
+            title="Pilih Karaktermu"
+            subtitle="Pilih teman belajarmu untuk memulai petualangan!"
+          />
 
           {formError && (
             <p className="pe-error" role="alert">

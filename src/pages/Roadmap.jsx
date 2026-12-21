@@ -131,7 +131,7 @@ export default function Roadmap({ navigate }) {
   if (state === "error") return <ErrorBox error={error} retry={load} />;
   if (state === "not-enrolled")
     return (
-      <>
+      <div className="rdm">
         <div className="page-heading">
           <div>
             <span className="eyebrow">ROADMAP 7 HARI</span>
@@ -139,7 +139,15 @@ export default function Roadmap({ navigate }) {
           </div>
         </div>
         <section className="roadmap-empty">
-          <Mascot size={130} context="roadmap" />
+          <Mascot
+            size={164}
+            speech="Belum ada cycle, tenang ya!"
+            tips={[
+              "Belum ada cycle, tenang ya!",
+              "Hubungi admin supaya cycle 7 harimu dimulai.",
+              "Aku tunggu di sini.",
+            ]}
+          />
           <h2>Kamu belum terdaftar di cycle belajar.</h2>
           <p>
             Hubungi admin untuk dimasukkan ke cycle 7 hari. Setelah terdaftar,
@@ -149,7 +157,7 @@ export default function Roadmap({ navigate }) {
             Kembali ke belajar
           </a>
         </section>
-      </>
+      </div>
     );
 
   const days = data.days;
@@ -173,7 +181,7 @@ export default function Roadmap({ navigate }) {
   const officialVoucher = days.find((d) => d.day === 7)?.voucher ?? null;
 
   return (
-    <>
+    <div className="rdm">
       <div className="page-heading">
         <div>
           <span className="eyebrow">7 HARI MENUJU SIAP</span>
@@ -484,6 +492,6 @@ export default function Roadmap({ navigate }) {
           onCompleted={load}
         />
       )}
-    </>
+    </div>
   );
 }

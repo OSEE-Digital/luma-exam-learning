@@ -1,4 +1,4 @@
-// Original A1 teaching content for Luma; no Duolingo assets or question bank.
+// Original A1 teaching content for Sinau; no Duolingo assets or question bank.
 export const units = [
   {
     id: "u1",

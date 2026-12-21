@@ -93,7 +93,7 @@ test("lynk checkout creates a pending link checkout with utm_content=orderId", a
           assert.equal(res.body.mode, "link");
           assert.match(res.body.checkoutUrl, /utm_content=/);
           const url = new URL(res.body.checkoutUrl);
-          assert.equal(url.searchParams.get("utm_source"), "luma");
+          assert.equal(url.searchParams.get("utm_source"), "sinau");
           assert.equal(url.searchParams.get("utm_content"), res.body.orderId);
 
           const after = await agent.get("/api/orders/checkout");

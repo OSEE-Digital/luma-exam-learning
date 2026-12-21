@@ -69,7 +69,7 @@ test("staff creates live briefing day 1 and mentor check-ups day 3 and 6 with ji
   const { c, admin, cycleId } = await setup();
   try {
     const domain = process.env.VC_DOMAIN || "meet.jit.si";
-    const prefix = `https://${domain}/luma-${cycleId.slice(0, 8)}`;
+    const prefix = `https://${domain}/sinau-${cycleId.slice(0, 8)}`;
 
     const live = await createSession(admin, {
       cycleId,

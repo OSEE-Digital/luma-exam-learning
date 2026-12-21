@@ -41,7 +41,7 @@ test(
         );
         child.stdout.on("data", (b) => {
           logs += b;
-          if (logs.includes("Luma ready:")) {
+          if (logs.includes("Sinau ready:")) {
             clearTimeout(timer);
             resolve();
           }

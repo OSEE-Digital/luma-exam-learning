@@ -12,8 +12,8 @@
   margin-left: 6px;
   padding: 0 4px;
   border-radius: 999px;
-  background: #e75a5a;
-  color: #fff;
+  background: #dc7d65;
+  color: #ffffff;
   font-size: 9.5px;
   font-weight: 900;
   line-height: 1;
@@ -46,22 +46,20 @@
   align-items: center;
   gap: 6px;
   padding: 8px 12px;
-  border: 1px solid var(--line, #e8ddd2);
+  border: 1px solid #f8ead9;
   border-radius: 999px;
-  background: #fff;
-  color: var(--sogan, #4d2d1e);
+  background: #ffffff;
+  color: #64402b;
   font-size: 11.5px;
   font-weight: 800;
   cursor: pointer;
   transition:
     border-color 0.15s,
-    background 0.15s,
-    color 0.15s;
+    background 0.15s;
 }
 .sinbox-refresh:hover {
-  border-color: var(--brand-border, #f5c199);
-  background: var(--brand-soft, #fff2e6);
-  color: var(--brand-dark, #d95d0b);
+  border-color: #e8c39d;
+  background: #fcf3ec;
 }
 
 .sinbox-grid {
@@ -79,7 +77,7 @@
   padding: 10px;
   border: 1px solid var(--line);
   border-radius: 18px;
-  background: #fff;
+  background: #ffffff;
 }
 .sinbox-thread {
   display: flex;
@@ -89,7 +87,7 @@
   padding: 10px;
   border: 1px solid transparent;
   border-radius: 13px;
-  background: #fff;
+  background: #ffffff;
   text-align: left;
   cursor: pointer;
   transition:
@@ -97,11 +95,11 @@
     border-color 0.15s;
 }
 .sinbox-thread:hover {
-  background: var(--surface-cream, #fcf5ed);
+  background: #fbf6f2;
 }
 .sinbox-thread.active {
-  border-color: var(--brand-border, #f5c199);
-  background: var(--brand-soft, #fff2e6);
+  border-color: #edcfb7;
+  background: #fff2e6;
 }
 .sinbox-avatar {
   display: grid;
@@ -110,8 +108,8 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: var(--brand-soft, #fff2e6);
-  color: var(--brand-dark, #d95d0b);
+  background: #f7e6d9;
+  color: #a3440a;
   font-size: 13px;
   font-weight: 900;
 }
@@ -136,7 +134,7 @@
 .sinbox-thread time {
   flex: 0 0 auto;
   font-size: 9.5px;
-  color: var(--muted-soft, #9a8475);
+  color: #a99d92;
 }
 
 .sinbox-chat {
@@ -147,7 +145,7 @@
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 18px;
-  background: #fff;
+  background: #ffffff;
 }
 .sinbox-placeholder {
   display: grid;
@@ -161,8 +159,8 @@
   align-items: center;
   gap: 10px;
   padding: 14px 16px;
-  border-bottom: 1px solid var(--line, #e8ddd2);
-  background: linear-gradient(135deg, var(--surface-cream, #fcf5ed), #fff);
+  border-bottom: 1px solid #f6ece0;
+  background: linear-gradient(135deg, #fcf7f3, #ffffff);
 }
 .sinbox-chat-head > div {
   display: flex;
@@ -186,14 +184,14 @@
   gap: 10px;
   overflow: auto;
   padding: 14px 16px;
-  background: var(--surface-cream, #fcf5ed);
+  background: #fffcf7;
 }
 .sinbox-msg {
   max-width: 86%;
   padding: 9px 12px;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: #fff;
+  background: #ffffff;
 }
 .sinbox-msg.out {
   align-self: flex-start;
@@ -201,8 +199,8 @@
 .sinbox-msg.in {
   align-self: flex-end;
   margin-left: 16px;
-  border-color: var(--brand-border, #f5c199);
-  background: var(--brand-soft, #fff2e6);
+  border-color: #edcfb7;
+  background: #fff2e6;
 }
 .sinbox-msg header {
   display: flex;
@@ -213,14 +211,14 @@
   font-weight: 900;
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  color: var(--muted, #7a6354);
+  color: #7b614a;
 }
 .sinbox-msg time {
   font-size: 9px;
   font-weight: 400;
   letter-spacing: 0;
   text-transform: none;
-  color: var(--muted-soft, #9a8475);
+  color: #98887b;
 }
 .sinbox-msg p {
   margin: 0;
@@ -236,15 +234,15 @@
   margin-top: 5px;
   font-size: 9.5px;
   font-weight: 700;
-  color: var(--green, #2e8b57);
+  color: #886548;
 }
 .sinbox-reply {
   display: flex;
   flex-direction: column;
   gap: 8px;
   padding: 12px 14px 14px;
-  border-top: 1px solid var(--line, #e8ddd2);
-  background: #fff;
+  border-top: 1px solid #f6ece0;
+  background: #ffffff;
 }
 .sinbox-reply .form-error {
   margin: 0;
@@ -255,7 +253,7 @@
   padding: 9px 11px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: var(--surface-cream, #fcf5ed);
+  background: #fffcf7;
   color: var(--ink);
   resize: none;
   font-family: inherit;
@@ -264,9 +262,9 @@
 }
 .sinbox-reply textarea:focus-visible {
   outline: none;
-  border-color: var(--brand, #fc7519);
-  background: #fff;
-  box-shadow: inset 0 0 0 1px var(--brand, #fc7519);
+  border-color: #f0b07a;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px #f0b07a;
 }
 .sinbox-reply-foot {
   display: flex;
@@ -276,7 +274,7 @@
 }
 .sinbox-reply-foot small {
   font-size: 10px;
-  color: var(--muted-soft, #9a8475);
+  color: #98887b;
 }
 .sinbox-reply-foot .btn {
   min-height: 38px;

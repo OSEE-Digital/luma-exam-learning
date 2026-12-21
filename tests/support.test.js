@@ -160,7 +160,7 @@ test("with AnyChat API key and chat id the message is forwarded and marked sent"
     assert.equal(calls[0].headers["x-api-key"], "anychat-test-key");
     assert.equal(calls[0].headers["Content-Type"], "application/json");
     assert.deepEqual(JSON.parse(calls[0].body), {
-      message: "[Luma · ke admin] Sari: Halo admin",
+      message: "[Sinau · ke admin] Sari: Halo admin",
       agent: "agent-456",
     });
   } finally {
@@ -232,7 +232,7 @@ test("replies from AnyChat are pulled into the support messages list", async () 
           {
             id: "m-ours",
             from_guid: "agent-456",
-            message: "[Luma · ke admin] Sari: Halo admin",
+            message: "[Sinau · ke admin] Sari: Halo admin",
             created_at: sentSeconds,
           },
           {
@@ -534,13 +534,11 @@ test("unassigned student can pick any registered guru, context exposes WA bridge
     assert.equal("apiKey" in ctx.body, false);
 
     // Unassigned student sends directly to Guru Beta
-    const sent = await student
-      .post("/api/support/messages")
-      .send({
-        recipientRole: "guru",
-        teacherId: guru2Id,
-        body: "Halo Guru Beta, mau tanya soal",
-      });
+    const sent = await student.post("/api/support/messages").send({
+      recipientRole: "guru",
+      teacherId: guru2Id,
+      body: "Halo Guru Beta, mau tanya soal",
+    });
     assert.equal(sent.status, 200);
     assert.deepEqual(sent.body, {
       ok: true,

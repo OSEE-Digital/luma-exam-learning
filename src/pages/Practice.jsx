@@ -49,7 +49,15 @@ export default function Practice({ data, onStart, busy }) {
           </div>
         </div>
         <div className="prac-hero-mascot">
-          <Mascot size={132} context="practice" />
+          <Mascot
+            size={154}
+            speech="Ruang aman untuk salah!"
+            tips={[
+              "Ruang aman untuk salah!",
+              "Selesaikan satu sesi, pulihkan satu hati.",
+              "Pelan-pelan, kamu pasti bisa.",
+            ]}
+          />
         </div>
       </section>
 

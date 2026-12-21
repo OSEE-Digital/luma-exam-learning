@@ -3,6 +3,7 @@ import { api } from "../api";
 import "../lesson-content.css";
 import "../evidence.css";
 import "../word-completion.css";
+import "../session.css";
 import AudioPrompt from "../components/AudioPrompt";
 import {
   Brand,
@@ -137,7 +138,16 @@ export default function Session({
       <main className="completion">
         <Brand />
         <div className="completion-art">
-          <Mascot size={215} celebrate context="completion" />
+          <Mascot
+            size={230}
+            celebrate
+            speech="Kamu berhasil! Aku bangga."
+            tips={[
+              "Kamu berhasil! Aku bangga.",
+              "Pelan-pelan, kamu jadi lebih bisa.",
+              "Satu langkah lebih jauh dari kemarin!",
+            ]}
+          />
         </div>
         <span className="eyebrow">SATU LANGKAH LEBIH JAUH</span>
         <h1>Pelajaran tuntas!</h1>
@@ -214,23 +224,41 @@ export default function Session({
             (!q.answerPolicy || wordCount <= q.answerPolicy.maxWords),
     ready = answerReady && (!q.audio || audioListened),
     noHearts = attempt.hearts === 0 && attempt.mode === "learn" && !feedback;
+  const mascotSpeech = feedback
+    ? feedback.correct
+      ? "Tepat sekali! Lanjut, ya."
+      : "Pelan-pelan, cek lagi ya!"
+    : q.kind === "evidence"
+      ? "Cari kalimat yang benar-benar menjawab, ya!"
+      : q.kind === "word"
+        ? "Cek huruf yang hilang, pelan-pelan."
+        : q.audio
+          ? "Dengarkan lagi kalau perlu. Aku temani."
+          : q.kind === "choice"
+            ? "Pelan-pelan, cek subjek terdekatnya!"
+            : "Pelan-pelan, baca perintahnya dulu.";
+  const questionNumber = Math.min(attempt.step + 1, attempt.total);
+  const sectionLabel = q.audio
+    ? "DENGAR & PAHAMI"
+    : q.kind === "word"
+      ? "PULIHKAN KATA"
+      : q.kind === "evidence"
+        ? "CARI BUKTI"
+        : q.kind === "choice"
+          ? attempt.courseId === "itp-level-1"
+            ? "STRUCTURE & WRITTEN EXPRESSION"
+            : "KENALI MAKNA"
+          : q.kind === "arrange"
+            ? "RANGKAI KATA"
+            : "COBA INGAT";
+  const eyebrowText = `${sectionLabel} - SOAL ${questionNumber}/${attempt.total}`;
+  const headerLabel =
+    attempt.mode === "practice" ? "Latihan Pemulih" : attempt.title;
+  const showQuestionArt = q.kind === "choice" && !q.stimuli?.length && !q.audio;
   const promptScene = (
     <div
       className={`prompt-scene ${q.stimuli?.length || q.kind === "word" || q.audio ? "reading-question" : ""}`}
     >
-      {!q.stimuli?.length && q.kind !== "word" && !q.audio && (
-        <Mascot
-          size={92}
-          context="session"
-          mood={
-            feedback && !feedback.correct
-              ? "sympathetic"
-              : feedback?.correct
-                ? "celebrate"
-                : undefined
-          }
-        />
-      )}
       <div
         className={`prompt-bubble ${q.kind === "word" ? "word-context" : ""}`}
         lang={
@@ -272,16 +300,96 @@ export default function Session({
       </div>
     </div>
   );
+  const questionRow = (
+    <div
+      className={`session-question-row ${showQuestionArt ? "with-art" : ""}`}
+    >
+      {showQuestionArt && (
+        <div className="session-question-art" aria-hidden="true">
+          <svg viewBox="0 0 170 160" fill="none">
+            <ellipse cx="88" cy="147" rx="60" ry="7" fill="#eedfce" />
+            <path
+              d="M30 45c20-12 42-12 58 0 18-12 40-12 60 0v78c-20-12-42-12-60 0-16-12-38-12-58 0z"
+              fill="#f6a04c"
+              stroke="#4b2c1d"
+              strokeWidth="3.5"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M44 55c14-7 30-7 44 0 14-7 30-7 46 0v62c-16-7-32-7-46 0-14-7-30-7-44 0z"
+              fill="#fff8ec"
+              stroke="#4b2c1d"
+              strokeWidth="3.5"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M88 55v62"
+              stroke="#4b2c1d"
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
+            <path
+              d="M55 72h21M55 84h17M104 72h20M104 84h16"
+              stroke="#4b2c1d"
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
+            <path
+              d="M109 130 145 76l12 8-36 54-14 4z"
+              fill="#ffc97a"
+              stroke="#4b2c1d"
+              strokeWidth="3.5"
+              strokeLinejoin="round"
+            />
+            <path
+              d="m145 76 12 8"
+              stroke="#4b2c1d"
+              strokeWidth="3.5"
+              strokeLinecap="round"
+            />
+            <path
+              d="M42 27c8-9 21-8 27-3-3 10-15 15-26 12"
+              fill="#ff9b45"
+              stroke="#4b2c1d"
+              strokeWidth="3"
+              strokeLinejoin="round"
+            />
+            <path
+              d="m28 35-8-4M35 21l-2-10M50 19l6-8"
+              stroke="#4b2c1d"
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
+          </svg>
+        </div>
+      )}
+      {promptScene}
+    </div>
+  );
   return (
-    <div className="lesson-page">
+    <div className={`lesson-page ${feedback ? "has-feedback" : ""}`}>
       <header className="lesson-header">
         <button
+          type="button"
           className="icon-button"
           aria-label="Simpan dan keluar dari pelajaran"
           onClick={() => setExit(true)}
         >
           <Icon name="close" size={29} />
         </button>
+        <span className="session-brand" role="img" aria-label="sinau.">
+          <span aria-hidden="true">sinau.</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M20 3C9 2 2 7 4 14s14 8 16-11M6 18l9-9"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </span>
         <div className="lesson-progress">
           <div
             className="meter"
@@ -295,19 +403,24 @@ export default function Session({
               style={{ width: `${(attempt.solved / attempt.total) * 100}%` }}
             />
           </div>
-          <span>
-            {attempt.mode === "practice" ? "LATIHAN PEMULIH" : attempt.title} ·{" "}
-            {attempt.solved}/{attempt.total} tuntas
-          </span>
         </div>
-        <span className="stat pink">
+        <span className="stat pink session-hearts">
           <Icon name="heart" filled size={25} />
           <b>{attempt.mode === "practice" ? "∞" : attempt.hearts}</b>
         </span>
+        <span className="session-header-label">{headerLabel}</span>
       </header>
       {noHearts ? (
         <main className="no-hearts">
-          <Mascot size={170} context="session" mood="sympathetic" />
+          <Mascot
+            size={184}
+            speech="Istirahat dulu, aku tunggu di sini."
+            tips={[
+              "Istirahat dulu, aku tunggu di sini.",
+              "Latihan pemulih tidak memakai hati.",
+              "Kembali lagi saat sudah segar, ya.",
+            ]}
+          />
           <h1>
             Hatimu habis,
             <br />
@@ -348,19 +461,7 @@ export default function Session({
           <main
             className={`challenge ${q.stimuli?.length ? "has-stimuli" : ""} ${q.kind === "word" ? "has-word" : ""} ${q.audio ? "has-audio" : ""}`}
           >
-            <span className="eyebrow">
-              {q.audio
-                ? "DENGAR & PAHAMI"
-                : q.kind === "word"
-                  ? "PULIHKAN KATA"
-                  : q.kind === "evidence"
-                    ? "CARI BUKTI"
-                    : q.kind === "choice"
-                      ? "KENALI MAKNA"
-                      : q.kind === "arrange"
-                        ? "RANGKAI KATA"
-                        : "COBA INGAT"}
-            </span>
+            <span className="eyebrow">{eyebrowText}</span>
             <h1 ref={questionHeading} tabIndex={-1}>
               {q.prompt}
             </h1>
@@ -374,7 +475,7 @@ export default function Session({
             )}
             {q.kind === "evidence" && (
               <>
-                {promptScene}
+                {questionRow}
                 <p className="evidence-instruction">
                   Pilih satu kalimat dalam dokumen. Cari bukti yang menjawab
                   pertanyaan, bukan hanya kata yang mirip.
@@ -437,7 +538,7 @@ export default function Session({
                 ))}
               </div>
             )}
-            {q.kind !== "evidence" && promptScene}
+            {q.kind !== "evidence" && questionRow}
             {q.kind === "word" && (
               <p
                 id="word-instruction"
@@ -480,7 +581,7 @@ export default function Session({
                     disabled={locked}
                     onClick={() => setValue(option)}
                   >
-                    <kbd>{i + 1}</kbd>
+                    <kbd>{String.fromCharCode(65 + i)}</kbd>
                     <span>{option}</span>
                     {value === option && (
                       <Icon
@@ -593,6 +694,17 @@ export default function Session({
                 </span>
               </label>
             )}
+            <div className="session-mascot">
+              <Mascot
+                size={88}
+                speech={mascotSpeech}
+                tips={[
+                  "Pelan-pelan, cek subjek terdekatnya!",
+                  "Tidak apa-apa kalau belum tahu.",
+                  "Aku temani sampai jawabanmu siap.",
+                ]}
+              />
+            </div>
           </main>
           <footer
             className={`lesson-footer ${feedback ? (feedback.correct ? "correct" : "incorrect") : ""}`}
@@ -625,16 +737,23 @@ export default function Session({
                     <br />
                     Jawabanmu belum terkonfirmasi. Kirim ulang dengan aman.
                   </p>
-                ) : (
+                ) : feedback ? (
                   <span className="footer-note">
-                    {feedback
-                      ? feedback.correct
-                        ? "Langkah kecil yang bagus."
-                        : "Kita ulangi lagi nanti, ya."
-                      : attempt.mode === "practice"
+                    {feedback.correct
+                      ? "Langkah kecil yang bagus."
+                      : "Kita ulangi lagi nanti, ya."}
+                  </span>
+                ) : (
+                  <>
+                    <span className="session-skip" aria-hidden="true">
+                      Lewati
+                    </span>
+                    <span className="footer-note">
+                      {attempt.mode === "practice"
                         ? "Di sini, salah tidak mengurangi hati."
                         : "Tidak apa-apa kalau belum tahu."}
-                  </span>
+                    </span>
+                  </>
                 )}
               </div>
               <button

@@ -44,7 +44,7 @@ export const legacyCourse = {
   badge: "A1",
   color: "green",
   description:
-    "Prototipe awal Luma, dipertahankan agar progress lama tetap bisa dipakai.",
+    "Prototipe awal Sinau, dipertahankan agar progress lama tetap bisa dipakai.",
   coverageNote: "Arsip prototipe Bahasa Inggris umum, bukan course ujian.",
   examVersion: "legacy-a1",
   revision: "v1",

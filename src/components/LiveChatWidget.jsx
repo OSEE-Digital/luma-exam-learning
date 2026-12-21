@@ -161,8 +161,8 @@ export default function LiveChatWidget({ user }) {
     const lastText =
       draft.trim() ||
       messages[messages.length - 1]?.body ||
-      "Halo Admin OSEE Digital, saya ada kendala di webapp SINAU.";
-    const composed = `[SINAU Live Chat]\nNama: ${user?.name || "Pengguna"} (${isTeacher ? "Guru" : "Murid"})\nEmail: ${user?.email || "-"}\nPesan: ${lastText}`;
+      "Halo Admin OSEE Digital, saya ada kendala di webapp Sinau.";
+    const composed = `[Sinau Live Chat]\nNama: ${user?.name || "Pengguna"} (${isTeacher ? "Guru" : "Murid"})\nEmail: ${user?.email || "-"}\nPesan: ${lastText}`;
     return `https://wa.me/${waNum}?text=${encodeURIComponent(composed)}`;
   }
 
@@ -187,14 +187,14 @@ export default function LiveChatWidget({ user }) {
         <section
           className="livechat-popup"
           role="dialog"
-          aria-label="Live Chat SINAU"
+          aria-label="Live Chat Sinau"
           data-testid="livechat-popup"
         >
           <header className="livechat-header">
             <div className="livechat-head-info">
               <Icon name="chat" size={20} />
               <div>
-                <strong>Live Chat SINAU</strong>
+                <strong>Live Chat Sinau</strong>
                 <small>
                   {isTeacher
                     ? "Balas murid atau hubungi Admin"
@@ -212,7 +212,11 @@ export default function LiveChatWidget({ user }) {
             </button>
           </header>
 
-          <div className="livechat-switcher" role="tablist" aria-label="Tujuan Live Chat">
+          <div
+            className="livechat-switcher"
+            role="tablist"
+            aria-label="Tujuan Live Chat"
+          >
             {isTeacher ? (
               <>
                 <button
@@ -340,7 +344,10 @@ export default function LiveChatWidget({ user }) {
                       className={`chat-bubble-row ${m.isMine ? "mine" : "theirs"}`}
                     >
                       {!m.isMine && (
-                        <CharacterAvatar avatarId={m.senderAvatarId} size={28} />
+                        <CharacterAvatar
+                          avatarId={m.senderAvatarId}
+                          size={28}
+                        />
                       )}
                       <div className="chat-bubble">
                         <div className="chat-bubble-meta">
@@ -399,9 +406,7 @@ export default function LiveChatWidget({ user }) {
                                 ? "Admin OSEE Digital"
                                 : t.teacherName || "Semua Guru"}
                           </strong>
-                          <span>
-                            {t.lastMessage?.body || t.subject}
-                          </span>
+                          <span>{t.lastMessage?.body || t.subject}</span>
                         </div>
                         <small>{formatClock(t.updatedAt)}</small>
                       </button>

@@ -2,18 +2,9 @@ const fail = (status, message, code) => {
   throw Object.assign(new Error(message), { status, code });
 };
 
-export const AVATARS = [
-  "luma-turtle",
-  "owl-scholar",
-  "fox-explorer",
-  "cat-reader",
-  "bear-mentor",
-  "panda-coder",
-  "rabbit-runner",
-  "shiba-buddy",
-  "koala-calm",
-  "penguin-pro",
-];
+import { AVATAR_IDS } from "./profiles.js";
+
+export const AVATARS = [...AVATAR_IDS];
 
 export function installProfile({ app, db, now, requireUser }) {
   const getUser = (id) => db.prepare("SELECT * FROM users WHERE id=?").get(id);

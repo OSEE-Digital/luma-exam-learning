@@ -105,7 +105,7 @@ export function installBlueprintSessions({
         joinUrl = joinUrlInput.trim();
       } else if (provider === "jitsi") {
         const domain = process.env.VC_DOMAIN || "meet.jit.si";
-        joinUrl = `https://${domain}/luma-${cycleId.slice(0, 8)}-${kind}-${dayNum}`;
+        joinUrl = `https://${domain}/sinau-${cycleId.slice(0, 8)}-${kind}-${dayNum}`;
       }
 
       const scheduledMs = parseScheduledAt(scheduledAt);

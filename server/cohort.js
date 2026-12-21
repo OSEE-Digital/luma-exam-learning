@@ -1,6 +1,7 @@
 import { cleanCredentials, hashPassword, newId, safeUser } from "./auth.js";
 import { rotationWeek } from "./bank.js";
 import { transact } from "./db.js";
+import { AVATAR_IDS } from "./profiles.js";
 
 const DAY = 86400000;
 const WIB_OFFSET = 7 * 3600000;
@@ -308,6 +309,13 @@ export function installCohort({ app, db, now, requireUser, requireRole }) {
   app.post("/api/admin/users", requireUser, admin, async (req, res) => {
     const role = req.body?.role;
     if (!ROLES.includes(role)) fail(400, "Peran tidak valid.");
+    const avatarId = req.body?.avatarId;
+    if (
+      avatarId !== undefined &&
+      avatarId !== null &&
+      !AVATAR_IDS.includes(avatarId)
+    )
+      fail(400, "Avatar tidak valid.");
     const data = cleanCredentials(req.body, true);
     if (db.prepare("SELECT id FROM users WHERE email=?").get(data.email))
       return res.status(409).json({ error: "Email sudah terdaftar." });
@@ -315,7 +323,7 @@ export function installCohort({ app, db, now, requireUser, requireRole }) {
     const passwordHash = await hashPassword(data.password);
     try {
       db.prepare(
-        "INSERT INTO users(id,name,email,password_hash,created_at,daily_goal,role) VALUES(?,?,?,?,?,?,?)",
+        "INSERT INTO users(id,name,email,password_hash,created_at,daily_goal,role,avatar_id) VALUES(?,?,?,?,?,?,?,?)",
       ).run(
         id,
         data.name,
@@ -324,6 +332,7 @@ export function installCohort({ app, db, now, requireUser, requireRole }) {
         now(),
         data.dailyGoal,
         role,
+        avatarId ?? null,
       );
     } catch (error) {
       if (error.code?.includes("CONSTRAINT") || /UNIQUE/.test(error.message))

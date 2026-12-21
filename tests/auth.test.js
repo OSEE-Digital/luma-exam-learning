@@ -143,3 +143,46 @@ test("validation, hostile origin and login rate limits are enforced", async () =
     c.close();
   }
 });
+
+test("registration accepts murid or guru roles and never admin", async () => {
+  const c = createApp({ dbPath: ":memory:" });
+  try {
+    const agent = request.agent(c.app);
+    const guru = await agent.post("/api/auth/register").send({
+      name: "Guru Baru",
+      email: "guru-baru@example.test",
+      password: "Synthetic-passphrase!",
+      role: "guru",
+      avatarId: "kucing",
+    });
+    assert.equal(guru.status, 201);
+    assert.equal(guru.body.user.role, "guru");
+    assert.equal(guru.body.user.avatarId, "kucing");
+    assert.equal((await agent.get("/api/me")).body.user.role, "guru");
+
+    const denied = await request(c.app).post("/api/auth/register").send({
+      name: "Bukan Admin",
+      email: "admin-palsu@example.test",
+      password: "Synthetic-passphrase!",
+      role: "admin",
+    });
+    assert.equal(denied.status, 400);
+    assert.equal(
+      c.db
+        .prepare("SELECT COUNT(*) c FROM users WHERE email=?")
+        .get("admin-palsu@example.test").c,
+      0,
+    );
+
+    const murid = await request(c.app).post("/api/auth/register").send({
+      name: "Murid Biasa",
+      email: "murid-biasa@example.test",
+      password: "Synthetic-passphrase!",
+      role: "murid",
+    });
+    assert.equal(murid.status, 201);
+    assert.equal(murid.body.user.role, "murid");
+  } finally {
+    c.close();
+  }
+});

@@ -21,7 +21,10 @@ function shuffle(items) {
 
 function loadBuiltinDecks() {
   const decks = [];
-  const jsonPath = new URL("../content/quiz/builtin-decks.json", import.meta.url);
+  const jsonPath = new URL(
+    "../content/quiz/builtin-decks.json",
+    import.meta.url,
+  );
   if (existsSync(jsonPath)) {
     const parsed = JSON.parse(readFileSync(jsonPath, "utf8"));
     for (const d of parsed) {
@@ -51,7 +54,7 @@ function loadBuiltinDecks() {
     }
   }
 
-  // Also synthesize playable 10-20 question quiz decks from Luma's original exam packs
+  // Also synthesize playable 10-20 question quiz decks from Sinau's original exam packs
   const colorMap = {
     itp: "#1699cf",
     ibt: "#7c3aed",
@@ -81,7 +84,8 @@ function loadBuiltinDecks() {
           continue;
         }
         const correctIndex = q.options.findIndex(
-          (opt) => opt.trim().toLowerCase() === q.accepted[0].trim().toLowerCase(),
+          (opt) =>
+            opt.trim().toLowerCase() === q.accepted[0].trim().toLowerCase(),
         );
         if (correctIndex === -1) continue;
         const passage = (q.stimuli || [])
@@ -90,14 +94,13 @@ function loadBuiltinDecks() {
           .join("\n\n");
         choiceQs.push({
           id: `luma-${q.id}`,
-          question: q.source
-            ? `${q.prompt}: ${q.source}`
-            : q.prompt,
+          question: q.source ? `${q.prompt}: ${q.source}` : q.prompt,
           options: q.options.map((o) => String(o)),
           correctIndex,
           pronounce: q.source || q.prompt,
           phonetic: "",
-          explanation: q.explanation || "Perhatikan konteks dan struktur kalimat.",
+          explanation:
+            q.explanation || "Perhatikan konteks dan struktur kalimat.",
           exampleSentence: "",
           passage,
         });
@@ -106,7 +109,7 @@ function loadBuiltinDecks() {
     if (choiceQs.length >= 10) {
       decks.push({
         id: `luma-pack-${c.id}`,
-        title: `Luma Bank · ${c.name}`,
+        title: `Bank Sinau · ${c.name}`,
         description: `Soal pilihan ganda orisinal dari jalur ${c.name} (acak 10–20 soal per sesi).`,
         category: catMap[c.family] || "Exam Prep",
         difficulty: "Exam Prep",
@@ -142,11 +145,17 @@ function cleanQuestionInput(raw, idx) {
   }
   let correctIndex = Number(raw.correctIndex);
   if (!Number.isInteger(correctIndex)) {
-    const letter = String(raw.answer ?? raw.kunci ?? "").trim().toUpperCase();
+    const letter = String(raw.answer ?? raw.kunci ?? "")
+      .trim()
+      .toUpperCase();
     const map = { A: 0, B: 1, C: 2, D: 3 };
     if (letter in map) correctIndex = map[letter];
   }
-  if (!Number.isInteger(correctIndex) || correctIndex < 0 || correctIndex >= options.length) {
+  if (
+    !Number.isInteger(correctIndex) ||
+    correctIndex < 0 ||
+    correctIndex >= options.length
+  ) {
     fail(400, `Kunci jawaban soal #${idx + 1} tidak valid.`);
   }
   return {
@@ -154,11 +163,22 @@ function cleanQuestionInput(raw, idx) {
     question,
     options,
     correctIndex,
-    pronounce: String(raw.pronounce ?? "").trim().slice(0, 300) || question.slice(0, 300),
-    phonetic: String(raw.phonetic ?? "").trim().slice(0, 120),
-    explanation: String(raw.explanation ?? raw.penjelasan ?? "").trim().slice(0, 600),
-    exampleSentence: String(raw.exampleSentence ?? "").trim().slice(0, 300),
-    passage: String(raw.passage ?? "").trim().slice(0, 1200),
+    pronounce:
+      String(raw.pronounce ?? "")
+        .trim()
+        .slice(0, 300) || question.slice(0, 300),
+    phonetic: String(raw.phonetic ?? "")
+      .trim()
+      .slice(0, 120),
+    explanation: String(raw.explanation ?? raw.penjelasan ?? "")
+      .trim()
+      .slice(0, 600),
+    exampleSentence: String(raw.exampleSentence ?? "")
+      .trim()
+      .slice(0, 300),
+    passage: String(raw.passage ?? "")
+      .trim()
+      .slice(0, 1200),
   };
 }
 
@@ -172,7 +192,10 @@ function publicDeckSummary(d) {
     color: d.color,
     timeLimit: d.timeLimit,
     questionCount: d.questions.length,
-    recommendedCount: Math.min(d.questions.length, Math.max(10, Math.min(15, d.questions.length))),
+    recommendedCount: Math.min(
+      d.questions.length,
+      Math.max(10, Math.min(15, d.questions.length)),
+    ),
     source: d.source,
     isBuiltin: Boolean(d.isBuiltin),
     createdBy: d.createdBy || null,
@@ -196,14 +219,15 @@ function publicQuizQuestion(q, index, total, eliminated = []) {
 function projectQuizSession(row) {
   const s = JSON.parse(row.state_json);
   const completed = row.status === "completed";
-  const currentQ = !completed && s.questions[s.cursor]
-    ? publicQuizQuestion(
-        s.questions[s.cursor],
-        s.cursor,
-        s.questions.length,
-        s.eliminatedStep === s.cursor ? s.eliminatedIndices || [] : [],
-      )
-    : null;
+  const currentQ =
+    !completed && s.questions[s.cursor]
+      ? publicQuizQuestion(
+          s.questions[s.cursor],
+          s.cursor,
+          s.questions.length,
+          s.eliminatedStep === s.cursor ? s.eliminatedIndices || [] : [],
+        )
+      : null;
   return {
     id: row.id,
     deckId: row.deck_id,
@@ -217,7 +241,10 @@ function projectQuizSession(row) {
     total: s.questions.length,
     score: row.score,
     correctCount: row.correct_count,
-    accuracy: s.questions.length > 0 ? Math.round((row.correct_count / s.questions.length) * 100) : 0,
+    accuracy:
+      s.questions.length > 0
+        ? Math.round((row.correct_count / s.questions.length) * 100)
+        : 0,
     streak: s.streak,
     maxStreak: row.max_streak,
     xpAwarded: s.xpAwarded || 0,
@@ -274,7 +301,7 @@ export function installQuiz({ app, db, now, requireUser }) {
       room_code TEXT NOT NULL REFERENCES quiz_rooms(code) ON DELETE CASCADE,
       user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       display_name TEXT NOT NULL,
-      avatar_id TEXT NOT NULL DEFAULT 'luma-turtle',
+      avatar_id TEXT NOT NULL DEFAULT 'kura-kura',
       role TEXT NOT NULL DEFAULT 'student',
       session_id TEXT NOT NULL,
       score INTEGER NOT NULL DEFAULT 0,
@@ -370,7 +397,10 @@ export function installQuiz({ app, db, now, requireUser }) {
           score: r.score,
           correctCount: r.correct_count,
           totalQuestions: r.total_questions,
-          accuracy: r.total_questions > 0 ? Math.round((r.correct_count / r.total_questions) * 100) : 0,
+          accuracy:
+            r.total_questions > 0
+              ? Math.round((r.correct_count / r.total_questions) * 100)
+              : 0,
           maxStreak: r.max_streak,
           status: r.status,
           createdAt: r.created_at,
@@ -396,15 +426,28 @@ export function installQuiz({ app, db, now, requireUser }) {
       questions,
     } = req.body ?? {};
 
-    if (typeof title !== "string" || title.trim().length < 3 || title.trim().length > 100) {
+    if (
+      typeof title !== "string" ||
+      title.trim().length < 3 ||
+      title.trim().length > 100
+    ) {
       fail(400, "Judul bank soal harus 3–100 karakter.");
     }
-    if (!Array.isArray(questions) || questions.length < 1 || questions.length > 200) {
+    if (
+      !Array.isArray(questions) ||
+      questions.length < 1 ||
+      questions.length > 200
+    ) {
       fail(400, "Masukkan 1 sampai 200 soal dalam satu bank soal.");
     }
     const cleaned = questions.map((q, i) => cleanQuestionInput(q, i));
-    const safeTime = Math.max(10, Math.min(90, Math.round(Number(timeLimit) || 25)));
-    const safeColor = /^#[0-9a-fA-F]{6}$/.test(String(color)) ? String(color) : "#2563eb";
+    const safeTime = Math.max(
+      10,
+      Math.min(90, Math.round(Number(timeLimit) || 25)),
+    );
+    const safeColor = /^#[0-9a-fA-F]{6}$/.test(String(color))
+      ? String(color)
+      : "#2563eb";
     const id = `custom-${newId().slice(0, 10)}`;
     const ts = now();
 
@@ -414,9 +457,15 @@ export function installQuiz({ app, db, now, requireUser }) {
     ).run(
       id,
       title.trim(),
-      String(description || "").trim().slice(0, 240),
-      String(category || "Bank Soal Guru").trim().slice(0, 40) || "Bank Soal Guru",
-      String(difficulty || "Campuran").trim().slice(0, 30) || "Campuran",
+      String(description || "")
+        .trim()
+        .slice(0, 240),
+      String(category || "Bank Soal Guru")
+        .trim()
+        .slice(0, 40) || "Bank Soal Guru",
+      String(difficulty || "Campuran")
+        .trim()
+        .slice(0, 30) || "Campuran",
       safeColor,
       safeTime,
       JSON.stringify(cleaned),
@@ -431,30 +480,36 @@ export function installQuiz({ app, db, now, requireUser }) {
   // Append questions to teacher's own custom deck
   app.post("/api/quizzes/decks/:id/append", requireUser, (req, res) => {
     const teacher = requireTeacher(req);
-    const row = db.prepare("SELECT * FROM quiz_decks WHERE id=?").get(req.params.id);
+    const row = db
+      .prepare("SELECT * FROM quiz_decks WHERE id=?")
+      .get(req.params.id);
     if (!row) fail(404, "Bank soal kustom tidak ditemukan.");
     if (row.created_by !== teacher.id) {
       fail(403, "Kamu hanya bisa mengubah bank soal buatanmu sendiri.");
     }
     const { questions } = req.body ?? {};
-    if (!Array.isArray(questions) || questions.length < 1 || questions.length > 200) {
+    if (
+      !Array.isArray(questions) ||
+      questions.length < 1 ||
+      questions.length > 200
+    ) {
       fail(400, "Masukkan 1–200 soal untuk ditambahkan.");
     }
     const existing = JSON.parse(row.questions_json);
     const cleaned = questions.map((q, i) => cleanQuestionInput(q, i));
     const combined = [...existing, ...cleaned].slice(0, 400);
-    db.prepare("UPDATE quiz_decks SET questions_json=?, updated_at=? WHERE id=?").run(
-      JSON.stringify(combined),
-      now(),
-      row.id,
-    );
+    db.prepare(
+      "UPDATE quiz_decks SET questions_json=?, updated_at=? WHERE id=?",
+    ).run(JSON.stringify(combined), now(), row.id);
     res.json({ deck: publicDeckSummary(findDeck(row.id)) });
   });
 
   // Delete teacher's own custom deck
   app.delete("/api/quizzes/decks/:id", requireUser, (req, res) => {
     const teacher = requireTeacher(req);
-    const row = db.prepare("SELECT * FROM quiz_decks WHERE id=?").get(req.params.id);
+    const row = db
+      .prepare("SELECT * FROM quiz_decks WHERE id=?")
+      .get(req.params.id);
     if (!row) fail(404, "Bank soal kustom tidak ditemukan.");
     if (row.created_by !== teacher.id) {
       fail(403, "Kamu hanya bisa menghapus bank soal buatanmu sendiri.");
@@ -485,7 +540,10 @@ export function installQuiz({ app, db, now, requireUser }) {
     if (!deck) fail(404, "Materi kuis tidak ditemukan.");
 
     const picked = sampleQuestions(deck, questionCount);
-    const safeTime = Math.max(10, Math.min(90, Math.round(Number(timeLimitSec) || deck.timeLimit || 25)));
+    const safeTime = Math.max(
+      10,
+      Math.min(90, Math.round(Number(timeLimitSec) || deck.timeLimit || 25)),
+    );
     const id = newId();
     const ts = now();
     const state = {
@@ -506,7 +564,15 @@ export function installQuiz({ app, db, now, requireUser }) {
     db.prepare(
       `INSERT INTO quiz_sessions(id, user_id, deck_id, room_code, state_json, score, correct_count, total_questions, max_streak, status, created_at, completed_at)
        VALUES(?,?,?,?,?,0,0,?,0,'active',?,NULL)`,
-    ).run(id, req.user.id, deck.id, null, JSON.stringify(state), picked.length, ts);
+    ).run(
+      id,
+      req.user.id,
+      deck.id,
+      null,
+      JSON.stringify(state),
+      picked.length,
+      ts,
+    );
 
     const row = db.prepare("SELECT * FROM quiz_sessions WHERE id=?").get(id);
     res.status(201).json({ session: projectQuizSession(row) });
@@ -533,7 +599,8 @@ export function installQuiz({ app, db, now, requireUser }) {
       if (!row) fail(404, "Sesi kuis tidak ditemukan.");
       if (row.status !== "active") fail(409, "Sesi kuis sudah selesai.");
       const s = JSON.parse(row.state_json);
-      if (!s.powerups[type]) fail(409, "Power-up ini sudah dipakai di sesi ini.");
+      if (!s.powerups[type])
+        fail(409, "Power-up ini sudah dipakai di sesi ini.");
       const q = s.questions[s.cursor];
       if (!q) fail(409, "Tidak ada soal aktif.");
 
@@ -543,7 +610,10 @@ export function installQuiz({ app, db, now, requireUser }) {
         const wrongs = q.options
           .map((_, idx) => idx)
           .filter((idx) => idx !== q.correctIndex);
-        const eliminated = shuffle(wrongs).slice(0, Math.min(2, Math.max(1, wrongs.length - 1)));
+        const eliminated = shuffle(wrongs).slice(
+          0,
+          Math.min(2, Math.max(1, wrongs.length - 1)),
+        );
         s.eliminatedStep = s.cursor;
         s.eliminatedIndices = eliminated;
         payload.eliminatedIndices = eliminated;
@@ -558,7 +628,9 @@ export function installQuiz({ app, db, now, requireUser }) {
         JSON.stringify(s),
         row.id,
       );
-      const updated = db.prepare("SELECT * FROM quiz_sessions WHERE id=?").get(row.id);
+      const updated = db
+        .prepare("SELECT * FROM quiz_sessions WHERE id=?")
+        .get(row.id);
       return { ...payload, session: projectQuizSession(updated) };
     });
     res.json(result);
@@ -566,7 +638,12 @@ export function installQuiz({ app, db, now, requireUser }) {
 
   // Submit answer for current quiz question (server-authoritative grading)
   app.post("/api/quizzes/sessions/:id/answer", requireUser, (req, res) => {
-    const { step, choiceIndex, elapsedMs = 0, timedOut = false } = req.body ?? {};
+    const {
+      step,
+      choiceIndex,
+      elapsedMs = 0,
+      timedOut = false,
+    } = req.body ?? {};
     if (!Number.isInteger(step) || step < 0) {
       fail(400, "Langkah soal tidak valid.");
     }
@@ -586,7 +663,10 @@ export function installQuiz({ app, db, now, requireUser }) {
       if (!q) fail(409, "Soal tidak ditemukan.");
 
       const chosen = timedOut ? -1 : Number(choiceIndex);
-      if (!timedOut && (!Number.isInteger(chosen) || chosen < 0 || chosen >= q.options.length)) {
+      if (
+        !timedOut &&
+        (!Number.isInteger(chosen) || chosen < 0 || chosen >= q.options.length)
+      ) {
         fail(400, "Pilihan jawaban tidak valid.");
       }
 
@@ -595,7 +675,10 @@ export function installQuiz({ app, db, now, requireUser }) {
       if (correct) {
         s.streak += 1;
         const limitMs = (s.timeLimitSec || 25) * 1000;
-        const clampedElapsed = Math.max(0, Math.min(limitMs, Number(elapsedMs) || 0));
+        const clampedElapsed = Math.max(
+          0,
+          Math.min(limitMs, Number(elapsedMs) || 0),
+        );
         const speedRatio = Math.max(0, 1 - clampedElapsed / limitMs);
         const speedBonus = Math.round(speedRatio * 50);
         const streakBonus = Math.min(50, Math.max(0, s.streak - 1) * 10);
@@ -632,11 +715,17 @@ export function installQuiz({ app, db, now, requireUser }) {
       if (completed) {
         xpAwarded = Math.max(
           5,
-          Math.min(30, Math.round((newCorrect / Math.max(1, s.questions.length)) * 20) + 5),
+          Math.min(
+            30,
+            Math.round((newCorrect / Math.max(1, s.questions.length)) * 20) + 5,
+          ),
         );
         s.xpAwarded = xpAwarded;
         const day = studyDay(ts);
-        db.prepare("UPDATE users SET xp = xp + ? WHERE id=?").run(xpAwarded, req.user.id);
+        db.prepare("UPDATE users SET xp = xp + ? WHERE id=?").run(
+          xpAwarded,
+          req.user.id,
+        );
         db.prepare(
           `INSERT INTO daily_activity(user_id, day, xp, sessions) VALUES(?,?,?,1)
            ON CONFLICT(user_id, day) DO UPDATE SET xp = xp + excluded.xp, sessions = sessions + 1`,
@@ -674,7 +763,9 @@ export function installQuiz({ app, db, now, requireUser }) {
         );
       }
 
-      const updated = db.prepare("SELECT * FROM quiz_sessions WHERE id=?").get(row.id);
+      const updated = db
+        .prepare("SELECT * FROM quiz_sessions WHERE id=?")
+        .get(row.id);
       return {
         correct,
         timedOut: Boolean(timedOut),
@@ -699,7 +790,10 @@ export function installQuiz({ app, db, now, requireUser }) {
     const deck = findDeck(deckId);
     if (!deck) fail(404, "Materi kuis tidak ditemukan.");
     const picked = sampleQuestions(deck, questionCount);
-    const safeTime = Math.max(10, Math.min(90, Math.round(Number(timeLimitSec) || deck.timeLimit || 25)));
+    const safeTime = Math.max(
+      10,
+      Math.min(90, Math.round(Number(timeLimitSec) || deck.timeLimit || 25)),
+    );
 
     let code = "";
     for (let attempt = 0; attempt < 20; attempt++) {
@@ -748,12 +842,17 @@ export function installQuiz({ app, db, now, requireUser }) {
     const user = enrichUser(db, req.user);
 
     const out = transact(db, () => {
-      const room = db.prepare("SELECT * FROM quiz_rooms WHERE code=?").get(code);
+      const room = db
+        .prepare("SELECT * FROM quiz_rooms WHERE code=?")
+        .get(code);
       if (!room) fail(404, "Room PIN tidak ditemukan.");
-      if (room.status !== "open") fail(409, "Room kuis ini sudah ditutup oleh host.");
+      if (room.status !== "open")
+        fail(409, "Room kuis ini sudah ditutup oleh host.");
 
       const existingPart = db
-        .prepare("SELECT * FROM quiz_room_participants WHERE room_code=? AND user_id=?")
+        .prepare(
+          "SELECT * FROM quiz_room_participants WHERE room_code=? AND user_id=?",
+        )
         .get(code, user.id);
       if (existingPart) {
         const existingSess = db
@@ -812,7 +911,9 @@ export function installQuiz({ app, db, now, requireUser }) {
         ts,
       );
 
-      const sessRow = db.prepare("SELECT * FROM quiz_sessions WHERE id=?").get(sessionId);
+      const sessRow = db
+        .prepare("SELECT * FROM quiz_sessions WHERE id=?")
+        .get(sessionId);
       return {
         roomCode: code,
         session: projectQuizSession(sessRow),
@@ -873,10 +974,9 @@ export function installQuiz({ app, db, now, requireUser }) {
     if (room.host_user_id !== req.user.id) {
       fail(403, "Hanya pembuat room yang dapat menutup room.");
     }
-    db.prepare("UPDATE quiz_rooms SET status='closed', updated_at=? WHERE code=?").run(
-      now(),
-      code,
-    );
+    db.prepare(
+      "UPDATE quiz_rooms SET status='closed', updated_at=? WHERE code=?",
+    ).run(now(), code);
     res.json({ ok: true });
   });
 }

@@ -1,23 +1,21 @@
 import React, { useState, useEffect } from "react";
 import { api } from "../api";
 import { Icon } from "../components/UI";
-import {
-  AVATAR_CATALOG,
-  CharacterAvatar,
-  getAvatarMeta,
-} from "../components/Avatar";
+import AvatarPicker from "../components/AvatarPicker";
+import { CharacterAvatar, DEFAULT_AVATAR_ID } from "../components/Avatar";
 import "../features.css";
+import "../profile-edit.css";
 export default function Profile({ data, onRefresh, onLogout }) {
   const [name, setName] = useState(data.user.name),
     [goal, setGoal] = useState(data.user.dailyGoal),
-    [avatarId, setAvatarId] = useState(data.user.avatarId || "luma-turtle"),
+    [avatarId, setAvatarId] = useState(data.user.avatarId || DEFAULT_AVATAR_ID),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [saved, setSaved] = useState(false);
   useEffect(() => {
     setName(data.user.name);
     setGoal(data.user.dailyGoal);
-    setAvatarId(data.user.avatarId || "luma-turtle");
+    setAvatarId(data.user.avatarId || DEFAULT_AVATAR_ID);
   }, [data.user.name, data.user.dailyGoal, data.user.avatarId]);
   async function save(e) {
     e.preventDefault();
@@ -29,7 +27,7 @@ export default function Profile({ data, onRefresh, onLogout }) {
         method: "PATCH",
         body: { name, dailyGoal: goal },
       });
-      if (avatarId !== (data.user.avatarId || "luma-turtle")) {
+      if (avatarId !== (data.user.avatarId || DEFAULT_AVATAR_ID)) {
         await api("/profile/identity", {
           method: "PATCH",
           body: { name: name.trim(), avatarId },
@@ -44,7 +42,7 @@ export default function Profile({ data, onRefresh, onLogout }) {
     }
   }
   return (
-    <>
+    <div className="profile-page">
       <div className="page-heading">
         <div>
           <span className="eyebrow">INI PERJALANANMU</span>
@@ -57,8 +55,8 @@ export default function Profile({ data, onRefresh, onLogout }) {
       <div className="profile-intro">
         <CharacterAvatar
           className="profile-avatar"
-          avatarId={avatarId || "luma-turtle"}
-          size={83}
+          avatarId={avatarId || DEFAULT_AVATAR_ID}
+          size={92}
           label={data.user.name ? `Avatar ${data.user.name}` : undefined}
         />
         <div>
@@ -69,6 +67,9 @@ export default function Profile({ data, onRefresh, onLogout }) {
               ? data.course?.name
               : "Belum memilih jalur"}
           </span>
+          <a className="profile-ganti" href="#/avatar">
+            Ganti Avatar
+          </a>
         </div>
       </div>
       <div className="profile-stats">
@@ -104,34 +105,17 @@ export default function Profile({ data, onRefresh, onLogout }) {
             disabled={busy}
           />
         </label>
-        <fieldset className="profile-avatar-picker">
-          <legend>
-            Karakter avatar · <span>{getAvatarMeta(avatarId).name}</span>
-          </legend>
-          <div className="profile-avatar-grid">
-            {AVATAR_CATALOG.map((av) => (
-              <button
-                key={av.id}
-                type="button"
-                className={
-                  avatarId === av.id
-                    ? "profile-avatar-tile selected"
-                    : "profile-avatar-tile"
-                }
-                aria-label={`Pilih avatar ${av.name}`}
-                aria-pressed={avatarId === av.id}
-                disabled={busy}
-                onClick={() => {
-                  setAvatarId(av.id);
-                  setSaved(false);
-                }}
-              >
-                <CharacterAvatar avatarId={av.id} size={46} />
-                <strong>{av.name}</strong>
-              </button>
-            ))}
-          </div>
-        </fieldset>
+        <AvatarPicker
+          compact
+          value={avatarId || DEFAULT_AVATAR_ID}
+          onChange={(id) => {
+            setAvatarId(id);
+            setSaved(false);
+          }}
+          disabled={busy}
+          title="Pilih Karaktermu"
+          subtitle="Ganti teman belajarmu kapan saja."
+        />
         <fieldset className="goals">
           <legend>Target harian</legend>
           <div>
@@ -193,6 +177,6 @@ export default function Profile({ data, onRefresh, onLogout }) {
       <p className="muted-note">
         Progress tersimpan di akunmu. Kamu bisa melanjutkan setelah masuk lagi.
       </p>
-    </>
+    </div>
   );
 }

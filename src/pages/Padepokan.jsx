@@ -431,44 +431,42 @@ function SessionJoin({ session }) {
 
   const label =
     session.kind === "mentor_checkup" ? "Mentor Check-up" : "Live Briefing";
+  const when = session.scheduledAt
+    ? formatWhen(session.scheduledAt)
+    : session.startedAt
+      ? formatWhen(session.startedAt)
+      : "Jadwal menyusul";
   return (
     <div className="pd-session">
-      <div className="pd-session-head">
-        <div>
-          <strong>{label}</strong>
-          <span className="pd-muted">
-            {session.scheduledAt
-              ? formatWhen(session.scheduledAt)
-              : session.startedAt
-                ? formatWhen(session.startedAt)
-                : "Jadwal menyusul"}
+      <div className="pd-row">
+        <div className="pd-row-main">
+          <strong className="pd-row-title">{label}</strong>
+          <span className="pd-row-meta">
+            {when}
+            {session.provider ? ` · ${session.provider}` : ""}
           </span>
-        </div>
-        <span className="pd-chips">
-          {session.provider && (
-            <span className="pd-badge info">{session.provider}</span>
-          )}
           {session.joined && (
-            <span className="pd-badge ok">
-              <Icon name="check" size={13} /> Sudah gabung
+            <span className="pd-chips">
+              <span className="pd-chip ok">
+                <Icon name="check" size={11} /> Sudah gabung
+              </span>
             </span>
           )}
-        </span>
-      </div>
-      <div className="pd-actions">
-        <button
-          type="button"
-          className="btn primary small"
-          onClick={join}
-          disabled={busy}
-        >
-          <Icon name="arrow" size={16} />
-          {busy
-            ? "Menyambungkan…"
-            : session.joined
-              ? "Gabung lagi"
-              : "Gabung sesi"}
-        </button>
+        </div>
+        <div className="pd-row-action">
+          <button
+            type="button"
+            className="pd-btn-outline"
+            onClick={join}
+            disabled={busy}
+          >
+            {busy
+              ? "Menyambungkan…"
+              : session.joined
+                ? "Gabung lagi"
+                : "Gabung Meet"}
+          </button>
+        </div>
       </div>
       {unavailable && (
         <p className="pd-msg err">
@@ -706,20 +704,27 @@ function VideoPart({ video }) {
     : video.url;
   return (
     <div className="pd-part">
-      <div className="pd-part-title">
-        <Icon name="eye" size={16} /> Video: {video.title || "Materi video"}
+      <div className="pd-part-head">
+        <span className="pd-part-icon" aria-hidden="true">
+          <Icon name="eye" size={15} />
+        </span>
+        <div className="pd-part-title">
+          <span className="pd-part-type">Video</span>
+          <span className="pd-part-dot" aria-hidden="true">
+            ·
+          </span>
+          <span>{video.title || "Materi video"}</span>
+        </div>
       </div>
       {url ? (
-        <div>
-          <a
-            className="btn secondary small"
-            href={url}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Tonton video <Icon name="arrow" size={14} />
-          </a>
-        </div>
+        <a
+          className="pd-btn-outline pd-btn-sm pd-btn-fit"
+          href={url}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Tonton video <Icon name="arrow" size={13} />
+        </a>
       ) : (
         <p className="pd-muted">Tautan video belum tersedia.</p>
       )}
@@ -736,9 +741,17 @@ function ReadingPart({ reading }) {
     open || !canCollapse ? body : `${body.slice(0, limit).trimEnd()}…`;
   return (
     <div className="pd-part">
-      <div className="pd-part-title">
-        <Icon name="book" size={16} /> Bacaan:{" "}
-        {reading.title || "Materi bacaan"}
+      <div className="pd-part-head">
+        <span className="pd-part-icon" aria-hidden="true">
+          <Icon name="book" size={15} />
+        </span>
+        <div className="pd-part-title">
+          <span className="pd-part-type">Teks</span>
+          <span className="pd-part-dot" aria-hidden="true">
+            ·
+          </span>
+          <span>{reading.title || "Materi bacaan"}</span>
+        </div>
       </div>
       <div className="pd-reading-body">{shown}</div>
       {canCollapse && (
@@ -758,9 +771,17 @@ function AudioPart({ audio }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="pd-part">
-      <div className="pd-part-title">
-        <Icon name="practice" size={16} /> Audio:{" "}
-        {audio.title || "Materi listening"}
+      <div className="pd-part-head">
+        <span className="pd-part-icon" aria-hidden="true">
+          <Icon name="practice" size={15} />
+        </span>
+        <div className="pd-part-title">
+          <span className="pd-part-type">Audio</span>
+          <span className="pd-part-dot" aria-hidden="true">
+            ·
+          </span>
+          <span>{audio.title || "Materi listening"}</span>
+        </div>
       </div>
       {audio.audioUrl ? (
         <audio
@@ -790,19 +811,23 @@ function AudioPart({ audio }) {
   );
 }
 
-function QuizPart({ quiz }) {
+function QuizRow({ hari, node }) {
+  const quiz = node.parts?.quiz;
+  if (!quiz) return null;
+  const label = node.title || quiz.subject || "Harian";
   return (
-    <div className="pd-part">
-      <div className="pd-part-title">
-        <Icon name="practice" size={16} /> Mini-quiz
+    <div className="pd-row pd-quiz-row">
+      <div className="pd-row-main">
+        <strong className="pd-row-title">
+          Kuis {label} Hari {hari}
+        </strong>
+        <span className="pd-row-meta">
+          {quiz.questionCount ?? 0} soal · Mini-quiz
+        </span>
       </div>
-      <div className="pd-quiz">
-        <div>
-          <strong>{quiz.subject || "Latihan soal"}</strong>
-          <p className="pd-muted">Mini-quiz: {quiz.questionCount ?? 0} soal</p>
-        </div>
-        <a className="btn secondary small" href={quizHref(quiz.href)}>
-          Kerjakan mini-quiz <Icon name="arrow" size={14} />
+      <div className="pd-row-action">
+        <a className="pd-btn-orange pd-btn-sm" href={quizHref(quiz.href)}>
+          Mulai Kuis
         </a>
       </div>
     </div>
@@ -813,8 +838,17 @@ function MaterialsPart({ materials }) {
   const list = Array.isArray(materials) ? materials : [];
   return (
     <div className="pd-part">
-      <div className="pd-part-title">
-        <Icon name="book" size={16} /> Materi tambahan
+      <div className="pd-part-head">
+        <span className="pd-part-icon" aria-hidden="true">
+          <Icon name="book" size={15} />
+        </span>
+        <div className="pd-part-title">
+          <span className="pd-part-type">Materi</span>
+          <span className="pd-part-dot" aria-hidden="true">
+            ·
+          </span>
+          <span>Materi tambahan</span>
+        </div>
       </div>
       {list.length === 0 ? (
         <p className="pd-muted">Belum ada materi tambahan.</p>
@@ -844,7 +878,7 @@ function MaterialsPart({ materials }) {
   );
 }
 
-function RobloxPart({ instructions, hari, onChanged }) {
+function RobloxPart({ instructions, hari, onChanged, completed }) {
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [success, setSuccess] = useState(null);
@@ -888,9 +922,23 @@ function RobloxPart({ instructions, hari, onChanged }) {
   }
 
   return (
-    <div className="pd-part">
-      <div className="pd-part-title">
-        <Icon name="flag" size={16} /> Misi Roblox
+    <div className="pd-part pd-roblox">
+      <div className="pd-part-head">
+        <span className="pd-part-icon" aria-hidden="true">
+          <Icon name="flag" size={15} />
+        </span>
+        <div className="pd-part-title">
+          <span className="pd-part-type">Misi</span>
+          <span className="pd-part-dot" aria-hidden="true">
+            ·
+          </span>
+          <span>Roblox</span>
+        </div>
+        {completed && (
+          <span className="pd-chip ok">
+            <Icon name="check" size={11} /> Selesai
+          </span>
+        )}
       </div>
       {instructionText && (
         <div className="pd-reading-body">{instructionText}</div>
@@ -904,7 +952,11 @@ function RobloxPart({ instructions, hari, onChanged }) {
           onChange={(event) => setCode(event.target.value)}
           disabled={busy}
         />
-        <button type="submit" className="btn primary small" disabled={busy}>
+        <button
+          type="submit"
+          className="pd-btn-orange pd-btn-sm"
+          disabled={busy}
+        >
           {busy ? "Menukar…" : "Redeem"}
         </button>
       </form>
@@ -919,9 +971,8 @@ function RobloxPart({ instructions, hari, onChanged }) {
   );
 }
 
-function NodeCard({ hari, node, completed, onChanged }) {
+function MaterialNode({ hari, node, completed, onChanged }) {
   const parts = node.parts || {};
-  const isRoblox = node.key === "roblox";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
@@ -942,60 +993,55 @@ function NodeCard({ hari, node, completed, onChanged }) {
     }
   }
 
+  const status = completed ? "completed" : node.status || "available";
+  const chipClass = completed
+    ? "ok"
+    : status === "in_progress"
+      ? "warn"
+      : status === "locked" || status === "upcoming"
+        ? "muted"
+        : "warn";
+  const hasParts = Boolean(
+    parts.video || parts.reading || parts.audio || parts.materials,
+  );
+
   return (
-    <article className={completed ? "pd-node completed" : "pd-node"}>
-      <header className="pd-node-head">
-        <span className="pd-node-icon">
-          <Icon name={NODE_ICONS[node.key] || "book"} size={20} />
+    <article className={`pd-material ${completed ? "completed" : ""}`}>
+      <div className="pd-row pd-material-top">
+        <span className="pd-icon-tile" aria-hidden="true">
+          <Icon name={NODE_ICONS[node.key] || "book"} size={19} />
         </span>
-        <div className="pd-node-main">
-          <div className="pd-node-title-row">
-            <h3>{node.title || node.key}</h3>
-            {completed ? (
-              <span className="pd-badge ok">
-                <Icon name="check" size={13} /> Selesai
-              </span>
-            ) : node.status ? (
-              <span className="pd-badge">{nodeStatusLabel(node.status)}</span>
-            ) : null}
-          </div>
-          <div className="pd-node-meta">
-            <span>
-              <Icon name="target" size={14} /> {node.durationMin ?? 45} menit
-            </span>
-          </div>
+        <div className="pd-row-main">
+          <h3 className="pd-row-title">{node.title || node.key}</h3>
+          <span className="pd-row-meta">
+            <Icon name="target" size={12} /> {node.durationMin ?? 45} menit
+          </span>
         </div>
-      </header>
-      {parts.video && <VideoPart video={parts.video} />}
-      {parts.reading && <ReadingPart reading={parts.reading} />}
-      {parts.audio && <AudioPart audio={parts.audio} />}
-      {parts.quiz && <QuizPart quiz={parts.quiz} />}
-      {parts.materials && <MaterialsPart materials={parts.materials} />}
-      {parts.instructions !== undefined && parts.instructions !== null && (
-        <RobloxPart
-          instructions={parts.instructions}
-          hari={hari}
-          onChanged={onChanged}
-        />
-      )}
-      {!isRoblox && (
-        <div className="pd-actions">
-          <button
-            type="button"
-            className="btn primary small"
-            onClick={complete}
-            disabled={completed || busy}
-          >
-            <Icon name="check" size={16} />
-            {completed
-              ? "Sudah selesai"
-              : busy
-                ? "Menyimpan…"
-                : "Tandai selesai"}
-          </button>
-          {error && <p className="pd-msg err">{error.message}</p>}
+        <span className={`pd-chip ${chipClass}`}>
+          {completed && <Icon name="check" size={11} />}
+          {completed ? "Selesai" : nodeStatusLabel(status)}
+        </span>
+      </div>
+      {hasParts && (
+        <div className="pd-material-parts">
+          {parts.reading && <ReadingPart reading={parts.reading} />}
+          {parts.video && <VideoPart video={parts.video} />}
+          {parts.audio && <AudioPart audio={parts.audio} />}
+          {parts.materials && <MaterialsPart materials={parts.materials} />}
         </div>
       )}
+      <div className="pd-material-foot">
+        <button
+          type="button"
+          className="pd-btn-outline pd-btn-sm"
+          onClick={complete}
+          disabled={completed || busy}
+        >
+          <Icon name="check" size={14} />
+          {completed ? "Sudah selesai" : busy ? "Menyimpan…" : "Tandai selesai"}
+        </button>
+        {error && <p className="pd-msg err">{error.message}</p>}
+      </div>
     </article>
   );
 }
@@ -1068,55 +1114,108 @@ function IntermediateDay({
   const percent = nodes.length
     ? Math.round((completedCount / nodes.length) * 100)
     : 0;
+  const materialNodes = nodes.filter((node) => node.key !== "roblox");
+  const robloxNode = nodes.find((node) => node.key === "roblox");
+  const quizNodes = materialNodes.filter((node) => node.parts?.quiz);
+  const mentorSessions = (sessions || []).filter(
+    (session) =>
+      session.kind === "mentor_checkup" && Number(session.day) === hari,
+  );
+  const showMentor = hari === 3 || hari === 6;
 
   return (
-    <div className="pd-stack">
-      {mentorCard}
-      <section className="pd-card">
-        <div className="pd-card-head">
-          <div>
-            <span className="eyebrow">PROGRES HARI {hari}</span>
-            <h2>
-              {completedCount}/{nodes.length} materi selesai
-            </h2>
-          </div>
-          <span className="pd-chips">
-            <span className="pd-badge">
-              {entry.data?.durationMin ?? 45} menit
-            </span>
-            <span className="pd-badge ok">{percent}%</span>
+    <div className="pd-panels">
+      <section className="pd-panel">
+        <div className="pd-panel-head">
+          <h2>Materi Self-Learning</h2>
+          <span className="pd-panel-meta">
+            {entry.data?.durationMin ?? 45} menit
           </span>
         </div>
-        <div
-          className="pd-progress"
-          role="progressbar"
-          aria-label={`Progres materi Hari ${hari}`}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={percent}
-        >
-          <span style={{ width: `${percent}%` }} />
-        </div>
-      </section>
-      {nodes.length === 0 ? (
-        <section className="pd-card">
+        {materialNodes.length === 0 ? (
           <EmptyState
             compact
             title="Materi belum tersedia"
             hint="Materi untuk hari ini belum bisa ditampilkan."
           />
-        </section>
-      ) : (
-        nodes.map((node) => (
-          <NodeCard
-            key={node.key}
-            hari={hari}
-            node={node}
-            completed={Boolean(node.completed || dayProgress[node.key])}
-            onChanged={onChanged}
-          />
-        ))
-      )}
+        ) : (
+          materialNodes.map((node) => (
+            <MaterialNode
+              key={node.key}
+              hari={hari}
+              node={node}
+              completed={Boolean(node.completed || dayProgress[node.key])}
+              onChanged={onChanged}
+            />
+          ))
+        )}
+      </section>
+
+      <section className="pd-panel">
+        <div className="pd-panel-head">
+          <h2>Evaluasi &amp; Kelas</h2>
+        </div>
+        {quizNodes.map((node) => (
+          <QuizRow key={`quiz-${node.key}`} hari={hari} node={node} />
+        ))}
+        {showMentor && (
+          <div className="pd-panel-block">
+            {mentorSessions.length === 0 ? (
+              <div className="pd-row">
+                <div className="pd-row-main">
+                  <strong className="pd-row-title">
+                    Kelas Live · Mentor Check-up
+                  </strong>
+                  <span className="pd-row-meta">
+                    Jadwal mentor check-up untuk Hari {hari} belum tersedia.
+                  </span>
+                </div>
+                <span className="pd-chip muted">Belum tersedia</span>
+              </div>
+            ) : (
+              mentorSessions.map((session) => (
+                <SessionJoin key={session.id} session={session} />
+              ))
+            )}
+          </div>
+        )}
+        {robloxNode && (
+          <div className="pd-panel-block">
+            <RobloxPart
+              instructions={robloxNode.parts?.instructions}
+              hari={hari}
+              onChanged={onChanged}
+              completed={Boolean(robloxNode.completed || dayProgress.roblox)}
+            />
+          </div>
+        )}
+        <div className="pd-row pd-progress-row">
+          <div className="pd-row-main">
+            <strong className="pd-row-title">Status Hari {hari}</strong>
+            <span className="pd-row-meta">
+              {completedCount}/{nodes.length} materi selesai ·{" "}
+              {entry.data?.durationMin ?? 45} menit
+            </span>
+            <div
+              className="pd-progress"
+              role="progressbar"
+              aria-label={`Progres materi Hari ${hari}`}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={percent}
+            >
+              <span style={{ width: `${percent}%` }} />
+            </div>
+          </div>
+          <span
+            className={`pd-chip ${
+              percent >= 100 ? "ok" : percent > 0 ? "warn" : "muted"
+            }`}
+          >
+            {percent}%
+          </span>
+        </div>
+      </section>
     </div>
   );
 }
@@ -1373,85 +1472,88 @@ export default function Padepokan() {
     fallbackPrerequisite = { type: "completion", day: activeHari - 1 };
   }
 
+  const liveSession =
+    sessions.find((session) => session.kind === "live_briefing") ||
+    sessions.find((session) => session.kind === "mentor_checkup");
+  const liveHari =
+    liveSession?.day !== undefined && liveSession?.day !== null
+      ? Number(liveSession.day)
+      : 1;
+
   return (
     <div className="pd">
       <header className="pd-head">
-        <span className="eyebrow">PADEPOKAN TOEFL</span>
-        <h1>
-          Padepokan TOEFL
-          <span className="pd-h1-sub">7-Day Intensive</span>
-        </h1>
-        <div className="pd-meta">
-          <span className="pd-badge ok">
-            <Icon name="flame" size={14} /> Hari {currentHari}
-          </span>
-          {blueprint?.day1Date && (
-            <span className="pd-badge">
-              <Icon name="flag" size={14} /> Mulai{" "}
-              {formatDate(blueprint.day1Date)}
+        <div className="pd-head-copy">
+          <h1>
+            Padepokan TOEFL{" "}
+            <span className="pd-h1-dot" aria-hidden="true">
+              ·
+            </span>{" "}
+            Siklus 7 Hari
+          </h1>
+          <p className="pd-head-sub">
+            Program intensif terpandu menuju skor target.
+          </p>
+          <div className="pd-meta">
+            <span className="pd-badge ok">
+              <Icon name="flame" size={13} /> Hari {currentHari}
             </span>
-          )}
-          {blueprint?.cycleId && (
-            <span className="pd-badge">
-              <Icon name="star" size={14} /> Cycle {blueprint.cycleId}
-            </span>
-          )}
+            {blueprint?.day1Date && (
+              <span className="pd-badge">
+                <Icon name="flag" size={13} /> Mulai{" "}
+                {formatDate(blueprint.day1Date)}
+              </span>
+            )}
+            {blueprint?.cycleId && (
+              <span className="pd-badge">
+                <Icon name="star" size={13} /> Cycle {blueprint.cycleId}
+              </span>
+            )}
+          </div>
         </div>
+        <button
+          type="button"
+          className="pd-head-cta"
+          onClick={() => setSelectedHari(liveHari)}
+        >
+          Masuk Kelas Live <Icon name="arrow" size={15} />
+        </button>
       </header>
 
       <nav className="pd-days" aria-label="Pilih hari Padepokan">
         {dayItems.map((day) => {
           const hari = Number(day.hari);
           const selected = hari === activeHari;
+          const showCheck = day.status === "past" && !selected;
+          const label = hari === 0 ? "Pre-Test" : `Hari ${hari}`;
           return (
             <button
               type="button"
               key={day.key || `hari-${hari}`}
-              className={`pd-day-pill ${day.status || ""} ${
+              className={`pd-day-item ${day.status || ""} ${
                 selected ? "selected" : ""
-              }`}
+              } ${hari === 0 ? "pre" : ""}`}
               onClick={() => setSelectedHari(hari)}
               aria-current={selected ? "step" : undefined}
+              aria-label={`${label}${DAY_STATUS_LABEL[day.status] ? `, ${DAY_STATUS_LABEL[day.status]}` : ""}`}
               title={day.title || FALLBACK_TITLES[hari]}
             >
-              <span className="pd-day-indicator" aria-hidden="true">
-                {day.status === "past" ? (
-                  <Icon name="check" size={14} />
-                ) : day.status === "current" ? (
-                  <span className="pd-day-pulse" />
-                ) : (
-                  <span className="pd-day-idle" />
-                )}
+              <span className="pd-day-circle" aria-hidden="true">
+                {showCheck ? <Icon name="check" size={17} /> : hari}
               </span>
-              <span className="pd-day-text">
-                <strong>Hari {hari}</strong>
-                <small>{DAY_STATUS_LABEL[day.status] || day.role || "—"}</small>
-              </span>
+              <span className="pd-day-label">{label}</span>
+              {day.status === "current" && (
+                <span className="pd-day-caption">Hari ini</span>
+              )}
             </button>
           );
         })}
       </nav>
 
       <section className="pd-day">
-        <div className="pd-day-head">
-          <div>
-            <span className="eyebrow">HARI {activeHari}</span>
-            <h2>{selectedTitle}</h2>
-          </div>
-          {selectedDay?.status && (
-            <span
-              className={`pd-badge ${
-                selectedDay.status === "past"
-                  ? "ok"
-                  : selectedDay.status === "current"
-                    ? "info"
-                    : ""
-              }`}
-            >
-              {DAY_STATUS_LABEL[selectedDay.status] || selectedDay.status}
-            </span>
-          )}
-        </div>
+        <h2 className="pd-sr-only">
+          Hari {activeHari}: {selectedTitle}
+        </h2>
 
         {activeHari === 0 && (
           <div className="pd-stack">

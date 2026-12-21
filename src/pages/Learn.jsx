@@ -32,7 +32,7 @@ export default function Learn({ data, onStart, busy }) {
           </p>
           <div className="lrn-hero-meta">
             <span className="lrn-badge ok">
-              <Icon name="practice" filled size={14} /> Target harian{" "}
+              <Icon name="practice" filled size={13} /> Target harian{" "}
               {data.todayXp}/{data.user.dailyGoal} XP
             </span>
             <span className="lrn-badge">
@@ -47,8 +47,8 @@ export default function Learn({ data, onStart, busy }) {
                 disabled={busy}
                 onClick={() => onStart(current.id)}
               >
-                {continuing ? "Lanjutkan belajar" : "Mulai belajar"}
-                <Icon name="arrow" size={17} />
+                Lanjutkan belajar
+                <Icon name="arrow" size={15} />
               </button>
             </div>
           )}
@@ -64,13 +64,12 @@ export default function Learn({ data, onStart, busy }) {
 
       {data.course?.availability !== "legacy" && (
         <section className="lrn-context">
-          <div className="lrn-context-main">
-            <span className="eyebrow">{data.course?.name}</span>
-            <strong>Latihan kecil menuju tujuan besar.</strong>
-            <p data-testid="course-coverage">{data.course?.coverageNote}</p>
-          </div>
+          <strong className="lrn-context-name">{data.course?.name}</strong>
+          <span className="lrn-sr" data-testid="course-coverage">
+            {data.course?.coverageNote}
+          </span>
           <a href="#/courses" className="lrn-switch">
-            Ganti jalur <Icon name="arrow" size={15} />
+            Ganti jalur <Icon name="arrow" size={14} />
           </a>
         </section>
       )}
@@ -85,97 +84,91 @@ export default function Learn({ data, onStart, busy }) {
             key={u.id}
             aria-label={`Unit ${u.number}: ${u.title}`}
           >
-            <header className="lrn-unit-head">
-              <div className="lrn-unit-title">
-                <span className="lrn-unit-number">UNIT {u.number}</span>
-                <h2>{u.title}</h2>
-                <p>{u.subtitle}</p>
-              </div>
-              <div className="lrn-unit-side">
-                <span className="lrn-unit-progress">
-                  {unitDone}/{unitTotal} selesai
-                </span>
-                <button
-                  aria-label={`Panduan unit ${u.number}`}
-                  className="lrn-guide-btn"
-                  onClick={() => setGuide(u)}
-                >
-                  <Icon name="guide" size={20} />
-                  <span>PANDUAN</span>
-                </button>
-              </div>
-            </header>
-            <div className="lrn-unit-bar" aria-hidden="true">
-              <span
-                style={{
-                  width: `${unitTotal ? (unitDone / unitTotal) * 100 : 0}%`,
-                }}
-              />
-            </div>
-            <div className="lrn-path">
-              {u.lessons.map((l, j) => {
-                const isCurrent = l.id === current?.id;
-                return (
-                  <div
-                    className={`lrn-step ${l.status} ${isCurrent ? "is-current" : ""}`}
-                    key={l.id}
-                  >
-                    <div className="lrn-step-rail" aria-hidden="true">
-                      <span className="lrn-step-index">{j + 1}</span>
-                      {j < u.lessons.length - 1 && (
-                        <span className="lrn-step-line" />
-                      )}
-                    </div>
-                    <button
-                      className={`lrn-node ${l.status}`}
-                      disabled={busy || l.status === "locked"}
-                      aria-label={`${l.status === "done" ? "Ulangi" : l.status === "locked" ? "Terkunci:" : "Mulai"} ${l.title}`}
-                      onClick={() => onStart(l.id)}
-                    >
-                      <span className="lrn-node-icon">
-                        <Icon
-                          name={
-                            l.status === "locked"
-                              ? "lock"
-                              : l.status === "done"
-                                ? "check"
-                                : j === 2
-                                  ? "flag"
-                                  : "star"
-                          }
-                          size={26}
-                          filled={l.status === "current" && j !== 2}
-                        />
-                      </span>
-                      <span className="lrn-node-body">
-                        <strong className="lrn-node-label">{l.title}</strong>
-                        <span className="lrn-node-meta">
-                          {l.status === "locked"
-                            ? "Selesaikan langkah sebelumnya"
-                            : l.status === "done"
-                              ? "Selesai · boleh diulang"
-                              : `${l.questions} tantangan`}
-                        </span>
-                      </span>
-                      {isCurrent && (
-                        <span className="lrn-start-tag">
-                          {data.activeAttempts.some(
-                            (a) => a.lesson_id === l.id && a.mode === "learn",
-                          )
-                            ? "LANJUTKAN"
-                            : "MULAI DI SINI"}
-                        </span>
-                      )}
-                      <span className="lrn-node-arrow" aria-hidden="true">
-                        <Icon name="arrow" size={18} />
-                      </span>
-                    </button>
+            <div className="lrn-unit-card">
+              <header className="lrn-unit-head">
+                <div className="lrn-unit-title">
+                  <div className="lrn-unit-kicker">
+                    <span className="lrn-unit-number">Unit {u.number}</span>
+                    <span className="lrn-unit-progress">
+                      {unitDone}/{unitTotal} selesai
+                    </span>
                   </div>
-                );
-              })}
+                  <h2>{u.title}</h2>
+                  <p className="lrn-sr">{u.subtitle}</p>
+                </div>
+                <div className="lrn-unit-side">
+                  <button
+                    aria-label={`Panduan unit ${u.number}`}
+                    className="lrn-guide-btn"
+                    onClick={() => setGuide(u)}
+                  >
+                    <Icon name="guide" size={15} />
+                    <span>PANDUAN</span>
+                  </button>
+                </div>
+              </header>
+              <div className="lrn-unit-bar" aria-hidden="true">
+                <span
+                  style={{
+                    width: `${unitTotal ? (unitDone / unitTotal) * 100 : 0}%`,
+                  }}
+                />
+              </div>
+              <div className="lrn-path">
+                {u.lessons.map((l, j) => {
+                  const isCurrent = l.id === current?.id;
+                  return (
+                    <div
+                      className={`lrn-step ${l.status} ${isCurrent ? "is-current" : ""}`}
+                      key={l.id}
+                    >
+                      <div className="lrn-step-rail" aria-hidden="true">
+                        <span className={`lrn-step-index ${l.status}`}>
+                          {l.status === "locked" ? (
+                            <Icon name="lock" size={15} />
+                          ) : l.status === "done" ? (
+                            <Icon name="check" size={16} />
+                          ) : (
+                            j + 1
+                          )}
+                        </span>
+                        {j < u.lessons.length - 1 && (
+                          <span className="lrn-step-line" />
+                        )}
+                      </div>
+                      <button
+                        className={`lrn-node ${l.status}`}
+                        disabled={busy || l.status === "locked"}
+                        aria-label={`${l.status === "done" ? "Ulangi" : l.status === "locked" ? "Terkunci:" : "Mulai"} ${l.title}`}
+                        onClick={() => onStart(l.id)}
+                      >
+                        <span className="lrn-node-body">
+                          <strong className="lrn-node-label">{l.title}</strong>
+                          <span className="lrn-node-meta">
+                            {l.status === "locked"
+                              ? "Selesaikan langkah sebelumnya"
+                              : l.status === "done"
+                                ? "Selesai · boleh diulang"
+                                : `${l.questions} tantangan`}
+                          </span>
+                        </span>
+                        {isCurrent && (
+                          <span className="lrn-start-tag">
+                            {continuing ? "LANJUTKAN" : "MULAI DI SINI"}
+                            <Icon name="arrow" size={13} />
+                          </span>
+                        )}
+                        <span className="lrn-node-arrow" aria-hidden="true">
+                          <Icon name="arrow" size={16} />
+                        </span>
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
             <footer className="lrn-unit-finish">
-              <Icon name="leaf" size={20} />
+              <Icon name="leaf" size={18} />
               <span>
                 {unitComplete
                   ? "Unit tuntas. Kamu berkembang!"
@@ -183,8 +176,15 @@ export default function Learn({ data, onStart, busy }) {
               </span>
               {i === 0 && (
                 <span className="lrn-buddy">
-                  <Mascot size={64} context="learn" />
-                  <span>Aku temani, pelan-pelan ya!</span>
+                  <Mascot
+                    size={78}
+                    speech="Aku temani, pelan-pelan ya!"
+                    tips={[
+                      "Satu langkah lebih dekat.",
+                      "Tak perlu buru-buru, yang penting konsisten.",
+                      "Aku temani, pelan-pelan ya!",
+                    ]}
+                  />
                 </span>
               )}
             </footer>

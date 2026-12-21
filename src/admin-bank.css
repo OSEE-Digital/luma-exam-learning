@@ -1,5 +1,5 @@
 .bank-admin {
-  background: #fff;
+  background: #ffffff;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 18px;
@@ -19,13 +19,13 @@
 .bank-admin-total {
   font-weight: 800;
   color: var(--muted);
-  background: var(--surface-warm, #f8eee4);
+  background: #f6f2ee;
   border-radius: 999px;
   padding: 6px 12px;
   font-size: 13px;
   white-space: nowrap;
 }
-.bank-toolbar {
+.bank-admin .bank-toolbar {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
@@ -43,7 +43,7 @@
   align-items: center;
   gap: 7px;
   border: 1px solid var(--line);
-  background: #fff;
+  background: #ffffff;
   border-radius: 999px;
   padding: 8px 12px;
   font-weight: 800;
@@ -52,14 +52,14 @@
   color: var(--ink);
 }
 .bank-tab:hover {
-  border-color: var(--brand, #fc7519);
+  border-color: var(--green);
 }
 .bank-tab.active {
-  background: var(--brand, #fc7519);
-  border-color: var(--brand, #fc7519);
-  color: #fff;
+  background: var(--green);
+  border-color: var(--green);
+  color: #ffffff;
 }
-.bank-tab-count {
+.bank-tab .bank-tab-count {
   font-size: 11px;
   background: rgba(0, 0, 0, 0.08);
   border-radius: 999px;
@@ -83,7 +83,7 @@
   color: var(--muted);
   pointer-events: none;
 }
-.bank-search {
+.bank-search-wrap .bank-search {
   width: 100%;
   height: 32px;
   min-height: 0;
@@ -94,23 +94,23 @@
   font-size: 13px;
   font-weight: 700;
   line-height: 1;
-  background: var(--surface-cream, #fcf5ed);
+  background: #fffcf7;
   color: var(--ink);
 }
-.bank-search:focus-visible {
-  outline: 3px solid #1885bd;
+.bank-search-wrap .bank-search:focus-visible {
+  outline: 3px solid #a56a3a;
   border-color: transparent;
 }
 .bank-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 12px;
 }
 .bank-q {
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 14px;
-  background: #fff;
+  background: #ffffff;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -120,8 +120,8 @@
     transform 0.15s;
 }
 .bank-q:hover {
-  border-color: var(--brand, #fc7519);
-  box-shadow: 0 8px 22px rgba(252, 117, 25, 0.12);
+  border-color: var(--green);
+  box-shadow: 0 8px 22px rgba(144, 74, 34, 0.1);
   transform: translateY(-1px);
 }
 .bank-q-top {
@@ -137,24 +137,24 @@
   text-transform: uppercase;
   padding: 3px 9px;
   border-radius: 999px;
-  background: #eef2ff;
-  color: #2a3f8f;
+  background: #fbf6f2;
+  color: #785c41;
 }
 .bank-q-subject.listening {
   background: #fff1e0;
-  color: #9a5a08;
+  color: #9e5a04;
 }
 .bank-q-subject.structure {
-  background: var(--brand-soft, #fff2e6);
-  color: var(--brand-dark, #d95d0b);
+  background: #fff1e3;
+  color: var(--green-ink);
 }
 .bank-q-subject.written {
-  background: #fde8ee;
-  color: #a32345;
+  background: #fbeee8;
+  color: #b4532f;
 }
 .bank-q-subject.reading {
-  background: #e6f4fb;
-  color: #0b6f93;
+  background: #fff8ef;
+  color: #8a5630;
 }
 .bank-q-del {
   border: 0;
@@ -167,7 +167,7 @@
   cursor: pointer;
 }
 .bank-q-del:hover {
-  background: #fde8ee;
+  background: #fbeee8;
 }
 .bank-q-prompt {
   margin: 0;
@@ -195,18 +195,18 @@
   color: var(--ink);
 }
 .bank-q-options li.correct {
-  border-color: var(--green, #2e8b57);
-  background: var(--green-soft, #e6f6ec);
+  border-color: var(--green);
+  background: #fff4e9;
 }
 .bank-q-options li.correct .bank-opt-letter {
-  background: var(--green, #2e8b57);
-  color: #fff;
+  background: var(--green);
+  color: #ffffff;
 }
 .bank-opt-letter {
   width: 20px;
   height: 20px;
   border-radius: 6px;
-  background: var(--surface-warm, #f8eee4);
+  background: #f6ece0;
   display: inline-grid;
   place-items: center;
   font-size: 11px;
@@ -247,7 +247,7 @@
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 14px;
-  background: #fff;
+  background: #ffffff;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -257,8 +257,8 @@
     transform 0.15s;
 }
 .bank-mat:hover {
-  border-color: var(--brand, #fc7519);
-  box-shadow: 0 8px 22px rgba(252, 117, 25, 0.14);
+  border-color: var(--green);
+  box-shadow: 0 8px 22px rgba(144, 74, 34, 0.1);
   transform: translateY(-1px);
 }
 .bank-mat-top {
@@ -279,13 +279,13 @@
   line-height: 1.5;
   color: var(--muted);
 }
-.bank-mat-more {
+.bank-admin .bank-mat-more {
   font-size: 12px;
 }
-.bank-mat-more summary {
+.bank-admin .bank-mat-more summary {
   cursor: pointer;
   font-weight: 800;
-  color: var(--brand-dark, #c45408);
+  color: var(--green-ink);
 }
 .bank-mat-fields {
   margin: 8px 0 0;

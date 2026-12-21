@@ -16,6 +16,7 @@ import Quiz from "./pages/Quiz";
 import ClassRoom from "./pages/ClassRoom";
 import Bank from "./pages/Bank";
 import ProfileEdit from "./pages/ProfileEdit";
+import AvatarPickerPage from "./pages/AvatarPickerPage";
 import QuizSession from "./pages/QuizSession";
 import ChatWidget from "./pages/ChatWidget";
 import Teacher from "./pages/Teacher";
@@ -163,7 +164,7 @@ export default function App() {
     setData(null);
     setError(null);
     navigate("learn");
-  }
+  };
   if (boot)
     return (
       <div className="app-loading">
@@ -209,6 +210,22 @@ export default function App() {
                   : "courses",
           );
         }}
+      />
+    );
+  if (route === "avatar")
+    return (
+      <AvatarPickerPage
+        user={user}
+        onUpdated={syncIdentity}
+        onDone={() =>
+          navigate(
+            user.role === "guru"
+              ? "teacher"
+              : user.role === "admin"
+                ? "admin"
+                : "learn",
+          )
+        }
       />
     );
   if (route.startsWith("class/"))

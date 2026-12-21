@@ -25,15 +25,15 @@
   border: 2px solid var(--line);
   border-radius: 12px;
   padding: 12px;
-  background: #fff;
+  background: #ffffff;
   color: var(--ink);
   font-size: 16px;
   line-height: 1.7;
   font-weight: 400;
 }
 .evidence-sentence:not(:disabled):hover {
-  border-color: #9ccee2;
-  background: #f6fbfd;
+  border-color: #d2bfac;
+  background: #fff8ef;
 }
 .evidence-sentence:focus-visible {
   outline: 3px solid var(--sky);
@@ -41,13 +41,13 @@
 }
 .evidence-sentence.selected {
   border-color: var(--sky);
-  background: #eaf7fd;
+  background: #fff8ef;
 }
 .sentence-number {
   flex: 0 0 23px;
   height: 23px;
   border-radius: 7px;
-  background: var(--surface-warm, #f8eee4);
+  background: #f6efe9;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -65,22 +65,22 @@
 .evidence-sentence > svg {
   flex-shrink: 0;
   margin-top: 5px;
-  color: #18759a;
+  color: #7d5935;
 }
 .evidence-sentence.selected .sentence-number {
-  background: #d8eff8;
-  color: #185b77;
+  background: #f1e8df;
+  color: #62482d;
 }
 .evidence-sentence.is-incorrect {
-  border-color: #e88f97;
-  background: #fff2f2;
+  border-color: #e1a596;
+  background: #fef5f3;
 }
 .evidence-sentence.is-incorrect > svg {
-  color: #b94753;
+  color: #b06350;
 }
 .evidence-sentence.is-correct {
-  border-color: #6bc490;
-  background: var(--green-soft, #e6f6ec);
+  border-color: #d9965f;
+  background: #fcf0e6;
 }
 .evidence-sentence:disabled {
   opacity: 1;

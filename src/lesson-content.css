@@ -12,8 +12,8 @@
   margin-bottom: 24px;
 }
 .stimulus {
-  background: var(--surface-cream, #fcf5ed);
-  border: 2px solid var(--line, #e8ddd2);
+  background: #fefbf8;
+  border: 2px solid #eee2d8;
   border-radius: 16px;
   padding: 20px 24px;
   min-width: 0;
@@ -24,7 +24,7 @@
   gap: 9px;
   font-size: 14px;
   letter-spacing: 0;
-  color: var(--sogan, #4d2d1e);
+  color: #86654a;
   margin-bottom: 13px;
   line-height: 1.4;
 }
@@ -37,7 +37,7 @@
   line-height: 1.8;
   white-space: pre-line;
   overflow-wrap: anywhere;
-  color: var(--ink, #4d2d1e);
+  color: #4d4038;
   max-width: 76ch;
 }
 .prompt-scene.reading-question {
@@ -48,7 +48,7 @@
   width: 100%;
   max-width: 100%;
   border: 0;
-  background: var(--surface-warm, #f8eee4);
+  background: #f8eee6;
   border-radius: 13px;
   padding: 17px 20px;
   font-size: 19px;
@@ -62,7 +62,7 @@
   resize: vertical;
 }
 .typing-label > span.over-word-limit {
-  color: #b64049;
+  color: #ad5d49;
   font-weight: 800;
 }
 .has-stimuli .choices .choice {

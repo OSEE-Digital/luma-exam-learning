@@ -323,12 +323,22 @@ export function openDatabase(filename = "data/luma.sqlite") {
   return db;
 }
 const LEGACY_AVATAR_MAP = {
-  "turtle-green": "luma-turtle",
-  "owl-blue": "owl-scholar",
-  "fox-orange": "fox-explorer",
-  "cat-pink": "cat-reader",
-  "bear-brown": "bear-mentor",
-  panda: "panda-coder",
+  "turtle-green": "kura-kura",
+  "owl-blue": "burung-hantu",
+  "fox-orange": "rubah",
+  "cat-pink": "kucing",
+  "bear-brown": "beruang",
+  panda: "gajah",
+  "luma-turtle": "kura-kura",
+  "owl-scholar": "burung-hantu",
+  "fox-explorer": "rubah",
+  "cat-reader": "kucing",
+  "bear-mentor": "beruang",
+  "panda-coder": "gajah",
+  "rabbit-runner": "kelinci",
+  "shiba-buddy": "harimau",
+  "koala-calm": "rusa",
+  "penguin-pro": "elang-jawa",
 };
 function migrateLegacyAvatars(db) {
   for (const [from, to] of Object.entries(LEGACY_AVATAR_MAP)) {

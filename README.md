@@ -138,6 +138,17 @@ Selain jalur latihan mandiri, aplikasi kini punya alur cohort TOEFL ITP (mengacu
 
 Env opsional: `OSEE_URL`, `OSEE_GUIDE`, `VC_DOMAIN` (default `meet.jit.si`), `PAYMENT_WEBHOOK_SECRET`. Salin `.env.example` → `.env` (jangan commit; `.env` di-gitignore). `npm run dev` memuat `.env` otomatis dan memakai Vite di **5174** (`APP_ORIGIN` harus sama, sudah diset di `.env`); `npm start` tidak memuat `.env`. Spesifikasi Task 2 (bank soal + rotasi mingguan) dan Task 3 (profil/avatar, quiz gaya Quizizz, live chat AnyChat) ada di `openspec/changes/`.
 
+### OSEE daily learning, Kurikulum 4 & feedback
+
+- **Daily Learning Progress** (`GET /api/daily-progress`): target wajib 4 kurikulum × 45 menit = **180 menit/hari**; game Roblox +30 menit bersifat opsional dan tidak menghambat target. Progres dihitung dari penyelesaian aktivitas belajar dan waktu belajar aktif (heartbeat `POST /api/study-time` setiap 15 detik saat halaman belajar aktif).
+- **Sequential curriculum**: Curriculum 1 (Listening) → 2 (Structure) → 3 (Written) → 4 (Personalized). Node yang belum gilirannya berstatus `locked` di API dan UI; status `in_progress`/`completed` tersimpan di `blueprint_node_progress` dan bertahan setelah logout/login.
+- **Turtle motivation & teacher feedback** (`/api/feedback/me`, `/api/feedback/:userId`): guru/admin mengisi motivasi, apresiasi, catatan, evaluasi, rekomendasi per murid; murid hanya melihat miliknya. Tersedia di Padepokan, dashboard murid, Pantauan Guru, dan tab Feedback Admin.
+- **Kurikulum 4 · Personalized** (`/api/personalized`, `/api/personalized/me`): guru memilih murid, drag-and-drop soal dari Bank Soal, mengatur urutan, menghapus, lalu murid mengerjakannya lewat sesi kuis personalized. Soal tampil di node Kurikulum 4 Padepokan dan panel dashboard murid.
+- **Media aman** (`/api/media/upload`, `/api/media/:id/stream`): video/audio di-upload ke `data/media` (privat), di-stream dengan dukungan Range dan `Content-Disposition: inline`, tanpa tombol unduh (`controlsList="nodownload"`); YouTube/Vimeo dirender sebagai embed di dalam aplikasi.
+- **Bulk import materi** (`/api/materials/bulk`): CSV/XLSX (semua worksheet dibaca) dengan validasi baris, deteksi duplikat (judul+tipe+mapel), dan laporan berhasil/gagal.
+- **Cycle management guru/admin** (`/api/cycles`, `/api/cycles/:id/enroll`, `/api/cycles/:id/students`): membuat cycle dengan nama/periode, memilih murid, enroll, assign materi/quiz per kurikulum, dan melihat progres. Admin tetap memakai alur Senin untuk pembuatan cycle otomatis.
+- **Quiz dari node belajar**: tautan node kini membawa subject + hari (`#/quiz-session/<subject>/<hari>`) dan langsung memulai sesi dengan soal bank yang sesuai; menyelesaikan kuis menandai progres kurikulum terkait.
+
 ### Task 2 & 3 — fondasi yang sudah ada
 
 - **Bank soal + rotasi** (`#/bank`): `GET /api/bank/slice` mengembalikan soal per mapel untuk rotasi mingguan (batas **Minggu 00:00 WIB**). Admin mengimpor soal lewat `POST /api/admin/bank/import`; tab **Bank** di konsol admin juga menampilkan **daftar soal** (prompt/opsi/kunci) + tombol hapus. Seed asli masih menunggu 3 dokumen kurikulum.

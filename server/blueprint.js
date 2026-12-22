@@ -87,10 +87,10 @@ export const BLUEPRINT_NODE_KEYS = [
 export function isDayComplete(db, userId, cycleId, day) {
   const row = db
     .prepare(
-      "SELECT COUNT(*) n FROM blueprint_node_progress WHERE user_id=? AND cycle_id=? AND day=?",
+      "SELECT COUNT(*) n FROM blueprint_node_progress WHERE user_id=? AND cycle_id=? AND day=? AND node IN ('listening','structure','written','additional')",
     )
     .get(userId, cycleId, day);
-  return row.n >= BLUEPRINT_NODE_KEYS.length;
+  return row.n >= 4;
 }
 
 export function isDayUnlocked(db, { userId, cycleId, enrollment, day, nowMs }) {

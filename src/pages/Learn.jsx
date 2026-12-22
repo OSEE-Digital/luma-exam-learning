@@ -1,6 +1,8 @@
 import React, { useState } from "react";
+import StudentDailyPanel from "../components/StudentDailyPanel";
 import { Icon, Mascot, Modal } from "../components/UI";
 import "../learn.css";
+import "../osee.css";
 
 export default function Learn({ data, onStart, busy }) {
   const [guide, setGuide] = useState(null),
@@ -17,7 +19,8 @@ export default function Learn({ data, onStart, busy }) {
     ),
   );
   return (
-    <div className="lrn">
+    <div className="lrn lrn-modern">
+      <StudentDailyPanel compact />
       <section className="lrn-hero">
         <div className="lrn-hero-main">
           <span className="eyebrow">SETIAP LANGKAH BERARTI</span>
@@ -178,6 +181,7 @@ export default function Learn({ data, onStart, busy }) {
                 <span className="lrn-buddy">
                   <Mascot
                     size={78}
+                    variant="belajar"
                     speech="Aku temani, pelan-pelan ya!"
                     tips={[
                       "Satu langkah lebih dekat.",

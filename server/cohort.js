@@ -163,7 +163,7 @@ export function installCohort({ app, db, now, requireUser, requireRole }) {
     const day1Ms = Date.parse(enrollment.day1_date + "T00:00:00.000Z");
     const assignments = db
       .prepare(
-        "SELECT * FROM assignments WHERE cycle_id=? AND (user_id IS NULL OR user_id=?) ORDER BY day",
+        "SELECT * FROM assignments WHERE cycle_id=? AND (user_id IS NULL OR user_id=?) ORDER BY day, curriculum, position, created_at",
       )
       .all(enrollment.cycle_id, req.user.id);
     const doneMaterials = new Set(
@@ -234,6 +234,7 @@ export function installCohort({ app, db, now, requireUser, requireRole }) {
             type: m.type,
             section: m.section,
             url: m.url,
+            curriculum: a.curriculum ?? null,
             completed: doneMaterials.has(m.id),
           };
         })
@@ -255,6 +256,7 @@ export function installCohort({ app, db, now, requireUser, requireRole }) {
             title: q.title,
             section: q.section,
             timeLimit: q.time_limit ?? null,
+            curriculum: a.curriculum ?? null,
             bestScore: best,
           };
         })
@@ -347,27 +349,81 @@ export function installCohort({ app, db, now, requireUser, requireRole }) {
     if (!ROLES.includes(role)) fail(400, "Peran tidak valid.");
     const target = getUser(req.params.id);
     if (!target) fail(404, "Pengguna tidak ditemukan.");
+    if (target.id === req.user.id && role !== target.role)
+      return res
+        .status(400)
+        .json({ error: "Tidak dapat mengubah peran akun sendiri." });
+    if (target.role === "admin" && role !== "admin") {
+      const { count } = db
+        .prepare("SELECT COUNT(*) AS count FROM users WHERE role='admin'")
+        .get();
+      if (count <= 1)
+        return res.status(409).json({ error: "Minimal harus ada satu admin." });
+    }
     db.prepare("UPDATE users SET role=? WHERE id=?").run(role, target.id);
     res.json({ user: safeUser(getUser(target.id)) });
   });
 
   app.get("/api/admin/cycles", requireUser, admin, (req, res) => {
+    const today = wibDay(now());
     const cycles = db
       .prepare(
         "SELECT c.*, (SELECT COUNT(*) FROM enrollments e WHERE e.cycle_id=c.id AND e.status='active') AS students FROM cycles c ORDER BY c.day1_date DESC",
       )
-      .all();
+      .all()
+      .map((cycle) => {
+        const periodEnd =
+          cycle.end_date ||
+          (cycle.day1_date
+            ? new Date(
+                Date.parse(`${cycle.day1_date}T00:00:00.000Z`) + 6 * DAY,
+              )
+                .toISOString()
+                .slice(0, 10)
+            : null);
+        const effectiveStatus =
+          cycle.status === "closed"
+            ? "closed"
+            : cycle.day1_date && today < cycle.day1_date
+              ? "upcoming"
+              : periodEnd && today > periodEnd
+                ? "expired"
+                : "active";
+        return {
+          ...cycle,
+          name: cycle.label ?? `Cycle ${cycle.day1_date}`,
+          endDate: cycle.end_date ?? null,
+          periodEndDate: periodEnd,
+          effectiveStatus,
+        };
+      });
     res.json({ cycles });
   });
 
   app.post("/api/admin/cycles", requireUser, admin, (req, res) => {
-    const { day1Date, label } = req.body ?? {};
+    const { day1Date, label, name, endDate } = req.body ?? {};
     const day1 = day1Date ? parseDay(day1Date) : upcomingMonday(wibDay(now()));
     if (!isMonday(day1))
       fail(400, "Day 1 harus hari Senin (WIB).", "NOT_MONDAY");
     if (typeof label !== "undefined" && typeof label !== "string")
       fail(400, "Label tidak valid.");
-    const cycle = transact(db, () => ensureCycle(day1, label));
+    if (typeof name !== "undefined" && typeof name !== "string")
+      fail(400, "Nama tidak valid.");
+    if (typeof endDate !== "undefined" && endDate !== null && endDate !== "")
+      parseDay(endDate, "Tanggal selesai tidak valid.");
+    const cycle = transact(db, () => {
+      const existing = ensureCycle(day1, name?.trim() || label);
+      if (name?.trim() || endDate) {
+        db.prepare(
+          "UPDATE cycles SET label=?, end_date=COALESCE(?, end_date) WHERE id=?",
+        ).run(
+          name?.trim() || existing.label,
+          endDate || null,
+          existing.id,
+        );
+      }
+      return db.prepare("SELECT * FROM cycles WHERE id=?").get(existing.id);
+    });
     res.status(201).json({ cycle });
   });
 

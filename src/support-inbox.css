@@ -1,9 +1,9 @@
 .sinbox {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  display: grid;
+  gap: 14px;
   min-width: 0;
 }
+
 .support-tab-badge {
   display: inline-grid;
   place-items: center;
@@ -18,35 +18,75 @@
   font-weight: 900;
   line-height: 1;
 }
-.sinbox-head {
+
+.sinbox-hero {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 14px;
+  gap: 20px;
   flex-wrap: wrap;
+  padding: 22px 24px;
+  border-radius: 22px;
+  border: 1px solid #e6e1d6;
+  background:
+    radial-gradient(520px 220px at 100% 0%, rgba(63, 91, 130, 0.12), transparent 65%),
+    linear-gradient(135deg, #f8fafc 0%, #fffdf9 55%, #fff6ea 100%);
+  box-shadow: 0 14px 36px rgba(84, 98, 113, 0.08);
 }
-.sinbox-head .eyebrow {
-  font-size: 9.5px;
-  letter-spacing: 1.2px;
+.sinbox-hero h2 {
+  margin: 0 0 6px;
+  font-size: 23px;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: var(--ink, #2b2118);
 }
-.sinbox-head h1 {
-  margin: 4px 0;
-  font-size: 26px;
-  letter-spacing: -0.5px;
-}
-.sinbox-head p {
-  max-width: 60ch;
+.sinbox-hero p {
   margin: 0;
   font-size: 13px;
-  line-height: 1.6;
-  color: var(--muted);
+  line-height: 1.65;
+  color: var(--muted, #806a57);
+  max-width: 58ch;
+}
+.sinbox-hero-side {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sinbox-role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  background: #f8f4ee;
+  border: 1px solid #ecdfd0;
+  color: #85715f;
+}
+.sinbox-role-badge.admin {
+  background: #f3eefc;
+  border-color: #ded2f3;
+  color: #65439c;
+}
+.sinbox-role-badge.guru {
+  background: #eef7e4;
+  border-color: #d3e3bd;
+  color: #4b6b22;
 }
 .sinbox-refresh {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 12px;
-  border: 1px solid #f8ead9;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid #ecdfd0;
   border-radius: 999px;
   background: #ffffff;
   color: #64402b;
@@ -54,8 +94,8 @@
   font-weight: 800;
   cursor: pointer;
   transition:
-    border-color 0.15s,
-    background 0.15s;
+    border-color 0.15s ease,
+    background 0.15s ease;
 }
 .sinbox-refresh:hover {
   border-color: #e8c39d;
@@ -64,20 +104,45 @@
 
 .sinbox-grid {
   display: grid;
-  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  grid-template-columns: minmax(230px, 300px) minmax(0, 1fr);
   gap: 14px;
   align-items: start;
 }
 .sinbox-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  max-height: min(70vh, 620px);
+  gap: 7px;
+  max-height: min(72vh, 640px);
   overflow: auto;
   padding: 10px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
+  border: 1px solid #efe2d2;
+  border-radius: 20px;
   background: #ffffff;
+  box-shadow: 0 10px 26px rgba(120, 76, 36, 0.05);
+  scrollbar-width: thin;
+  scrollbar-color: #e6d5c1 transparent;
+}
+.sinbox-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 4px 7px;
+  border-bottom: 1px solid #f4ece2;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #94806c;
+}
+.sinbox-list-head strong {
+  font-size: 10.5px;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #fff1e2;
+  border: 1px solid #f6d7b7;
+  color: #9c530f;
 }
 .sinbox-thread {
   display: flex;
@@ -91,27 +156,18 @@
   text-align: left;
   cursor: pointer;
   transition:
-    background 0.15s,
-    border-color 0.15s;
+    background 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 .sinbox-thread:hover {
-  background: #fbf6f2;
+  background: #fffaf4;
+  border-color: #f1e3d4;
 }
 .sinbox-thread.active {
-  border-color: #edcfb7;
-  background: #fff2e6;
-}
-.sinbox-avatar {
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: #f7e6d9;
-  color: #a3440a;
-  font-size: 13px;
-  font-weight: 900;
+  border-color: #f0b27a;
+  background: #fff5e9;
+  box-shadow: 0 6px 14px rgba(120, 76, 36, 0.07);
 }
 .sinbox-thread-main {
   display: flex;
@@ -122,30 +178,36 @@
 }
 .sinbox-thread-main strong {
   font-size: 13px;
-  color: var(--ink);
+  font-weight: 900;
+  color: #33271d;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .sinbox-thread-preview {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 11px;
-  color: var(--muted);
+  color: #94806c;
 }
 .sinbox-thread time {
   flex: 0 0 auto;
   font-size: 9.5px;
   color: #a99d92;
+  white-space: nowrap;
 }
 
 .sinbox-chat {
   display: flex;
   flex-direction: column;
-  min-height: 420px;
-  max-height: min(74vh, 660px);
+  min-height: 460px;
+  max-height: min(76vh, 680px);
   overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 18px;
+  border: 1px solid #efe2d2;
+  border-radius: 20px;
   background: #ffffff;
+  box-shadow: 0 10px 26px rgba(120, 76, 36, 0.05);
 }
 .sinbox-placeholder {
   display: grid;
@@ -158,9 +220,9 @@
   flex-direction: row;
   align-items: center;
   gap: 10px;
-  padding: 14px 16px;
-  border-bottom: 1px solid #f6ece0;
-  background: linear-gradient(135deg, #fcf7f3, #ffffff);
+  padding: 13px 16px;
+  border-bottom: 1px solid #f1e7da;
+  background: linear-gradient(135deg, #fffaf4, #fffdfb);
 }
 .sinbox-chat-head > div {
   display: flex;
@@ -169,13 +231,37 @@
   min-width: 0;
 }
 .sinbox-chat-head strong {
-  font-size: 14.5px;
-  color: var(--ink);
+  font-size: 14px;
+  font-weight: 900;
+  color: #33271d;
 }
 .sinbox-chat-head small {
   font-size: 11px;
-  font-weight: 400;
-  color: var(--muted);
+  font-weight: 600;
+  color: #94806c;
+}
+.sinbox-chat-role {
+  margin-left: auto;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: #f4ece4;
+  border: 1px solid #eadccb;
+  color: #7d6a58;
+}
+.sinbox-chat-role.admin {
+  background: #f3eefc;
+  border-color: #ded2f3;
+  color: #65439c;
+}
+.sinbox-chat-role.guru {
+  background: #eef7e4;
+  border-color: #d3e3bd;
+  color: #4b6b22;
 }
 .sinbox-messages {
   display: flex;
@@ -183,24 +269,36 @@
   flex-direction: column;
   gap: 10px;
   overflow: auto;
-  padding: 14px 16px;
-  background: #fffcf7;
+  padding: 16px;
+  background-color: #fdf8f2;
+  background-image:
+    radial-gradient(circle at 10% 12%, rgba(255, 190, 122, 0.18), transparent 34%),
+    radial-gradient(circle at 92% 88%, rgba(123, 161, 64, 0.12), transparent 36%),
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27260%27%20height%3D%27260%27%20viewBox%3D%270%200%20260%20260%27%3E%0A%3Cg%20fill%3D%27none%27%20stroke%3D%27%23e9cdb0%27%20stroke-width%3D%271.4%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%20opacity%3D%27.55%27%3E%0A%3Cpath%20d%3D%27M28%2042h72a14%2014%200%200%201%2014%2014v30a14%2014%200%200%201-14%2014H64l-16%2012v-12h-4a14%2014%200%200%201-16-14V56a14%2014%200%200%201%2014-14z%27%2F%3E%0A%3Cpath%20d%3D%27M48%2068h40M48%2082h26%27%2F%3E%0A%3Cpath%20d%3D%27M172%20138h48a12%2012%200%200%201%2012%2012v22a12%2012%200%200%201-12%2012h-2v10l-12-10h-34a12%2012%200%200%201-12-12v-22a12%2012%200%200%201%2012-12z%27%2F%3E%0A%3Ccircle%20cx%3D%27184%27%20cy%3D%27161%27%20r%3D%273%27%2F%3E%3Ccircle%20cx%3D%27200%27%20cy%3D%27161%27%20r%3D%273%27%2F%3E%3Ccircle%20cx%3D%27216%27%20cy%3D%27161%27%20r%3D%273%27%2F%3E%0A%3Cpath%20d%3D%27M70%20160l12%2012%2022-26%27%2F%3E%0A%3Cpath%20d%3D%27M196%2036l6%2012%2012%206-12%206-6%2012-6-12-12-6%2012-6z%27%2F%3E%0A%3C%2Fg%3E%0A%3Cg%20fill%3D%27%23f2a15d%27%20opacity%3D%27.3%27%3E%0A%3Ccircle%20cx%3D%27136%27%20cy%3D%2796%27%20r%3D%274%27%2F%3E%3Ccircle%20cx%3D%27156%27%20cy%3D%27118%27%20r%3D%272.5%27%2F%3E%3Ccircle%20cx%3D%2742%27%20cy%3D%27132%27%20r%3D%273%27%2F%3E%3Ccircle%20cx%3D%27232%27%20cy%3D%27106%27%20r%3D%273.5%27%2F%3E%3Ccircle%20cx%3D%27130%27%20cy%3D%27212%27%20r%3D%273%27%2F%3E%3Ccircle%20cx%3D%2720%27%20cy%3D%27206%27%20r%3D%272.5%27%2F%3E%0A%3C%2Fg%3E%0A%3C%2Fsvg%3E");
+  background-size: auto, auto, 130px 130px;
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-position: center;
+  scrollbar-width: thin;
+  scrollbar-color: #e6d5c1 transparent;
 }
 .sinbox-msg {
-  max-width: 86%;
+  max-width: 78%;
   padding: 9px 12px;
-  border: 1px solid var(--line);
+  border: 1px solid #efe2d2;
   border-radius: 14px;
   background: #ffffff;
+  box-shadow: 0 2px 8px rgba(120, 76, 36, 0.04);
 }
 .sinbox-msg.out {
   align-self: flex-start;
+  border-bottom-left-radius: 5px;
 }
 .sinbox-msg.in {
   align-self: flex-end;
   margin-left: 16px;
-  border-color: #edcfb7;
-  background: #fff2e6;
+  border-color: #f0c69d;
+  background: #fff1e2;
+  border-bottom-right-radius: 5px;
 }
 .sinbox-msg header {
   display: flex;
@@ -213,12 +311,16 @@
   text-transform: uppercase;
   color: #7b614a;
 }
+.sinbox-msg.in header {
+  color: #9c4e08;
+}
 .sinbox-msg time {
   font-size: 9px;
   font-weight: 400;
   letter-spacing: 0;
   text-transform: none;
   color: #98887b;
+  white-space: nowrap;
 }
 .sinbox-msg p {
   margin: 0;
@@ -227,7 +329,7 @@
   line-height: 1.55;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  color: var(--ink);
+  color: #33271d;
 }
 .sinbox-status {
   display: block;
@@ -241,30 +343,30 @@
   flex-direction: column;
   gap: 8px;
   padding: 12px 14px 14px;
-  border-top: 1px solid #f6ece0;
+  border-top: 1px solid #f1e7da;
   background: #ffffff;
 }
 .sinbox-reply .form-error {
   margin: 0;
 }
 .sinbox-reply textarea {
-  min-height: 58px;
+  min-height: 62px;
   margin: 0;
-  padding: 9px 11px;
-  border: 1px solid var(--line);
+  padding: 10px 12px;
+  border: 1px solid #e6d6c3;
   border-radius: 12px;
-  background: #fffcf7;
-  color: var(--ink);
+  background: #fffdfb;
+  color: #33271d;
   resize: none;
   font-family: inherit;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 600;
+  line-height: 1.5;
 }
-.sinbox-reply textarea:focus-visible {
+.sinbox-reply textarea:focus {
   outline: none;
-  border-color: #f0b07a;
-  background: #ffffff;
-  box-shadow: inset 0 0 0 1px #f0b07a;
+  border-color: #f2a15d;
+  box-shadow: 0 0 0 3px rgba(242, 106, 12, 0.12);
 }
 .sinbox-reply-foot {
   display: flex;
@@ -274,15 +376,23 @@
 }
 .sinbox-reply-foot small {
   font-size: 10px;
+  font-weight: 700;
   color: #98887b;
 }
 .sinbox-reply-foot .btn {
-  min-height: 38px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 11.5px;
+  border-radius: 10px;
+  line-height: 1;
 }
 .sinbox-note {
   margin: 0;
+  padding: 4px;
   font-size: 12px;
-  color: var(--muted);
+  font-weight: 600;
+  color: #94806c;
 }
 
 @media (max-width: 820px) {
@@ -293,10 +403,28 @@
     max-height: 240px;
   }
   .sinbox-chat {
-    min-height: 360px;
-    max-height: 62vh;
+    min-height: 380px;
+    max-height: 66vh;
   }
-  .sinbox-head h1 {
-    font-size: 22px;
+  .sinbox-hero {
+    padding: 18px 16px;
+    border-radius: 18px;
+  }
+  .sinbox-hero h2 {
+    font-size: 20px;
+  }
+}
+@media (max-width: 520px) {
+  .sinbox-hero-side {
+    width: 100%;
+  }
+  .sinbox-msg {
+    max-width: 88%;
+  }
+  .sinbox-list {
+    max-height: 220px;
+  }
+  .sinbox-chat-head small {
+    display: none;
   }
 }

@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { api } from "../api";
 import { Icon, Spinner, ErrorBox } from "../components/UI";
-import EmptyState from "../components/EmptyState";
-import { formatDate } from "../format";
+import { formatDateTime } from "../format";
 import "../program.css";
 import "../payment.css";
+import "../osee.css";
 
 const formatRp = (value) =>
   typeof value === "number"
@@ -25,6 +25,13 @@ const STATUS_TONE = {
   refunded: "refunded",
 };
 
+const STATUS_SHORT = {
+  pending: "Menunggu",
+  paid: "Lunas",
+  failed: "Gagal",
+  refunded: "Refund",
+};
+
 const NAV = [
   ["Beranda", "#/learn", "beranda"],
   ["Kurikulum", "#/roadmap", "kurikulum"],
@@ -35,14 +42,7 @@ const NAV = [
 ];
 
 function formatPaidAt(value) {
-  if (!value) return "";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return formatDate(value);
-  const time = date.toLocaleTimeString("id-ID", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-  return `${formatDate(value)} · ${time}`;
+  return formatDateTime(value);
 }
 
 function heroCopy(order) {
@@ -65,12 +65,12 @@ function heroCopy(order) {
 
 function PageTabs() {
   return (
-    <nav className="pay-tabs" aria-label="Navigasi Pembayaran">
+    <nav className="pyp-tabs" aria-label="Navigasi Pembayaran">
       {NAV.map(([label, href, id]) => (
         <a
           key={id}
           href={href}
-          className={id === "payment" ? "pay-tab active" : "pay-tab"}
+          className={id === "payment" ? "pyp-tab is-active" : "pyp-tab"}
           aria-current={id === "payment" ? "page" : undefined}
         >
           {label}
@@ -80,23 +80,30 @@ function PageTabs() {
   );
 }
 
-function StatusPanel({ order, checkout, enrolled, busy, onRetryCheckout }) {
+function StatusPanel({
+  order,
+  checkout,
+  enrolled,
+  busy,
+  onRetryCheckout,
+  tone,
+}) {
   if (order.status === "paid") {
     return (
-      <div className="pay-state paid">
-        <span className="pay-state-icon" aria-hidden="true">
+      <div className="pyp-state is-paid">
+        <span className="pyp-state-icon" aria-hidden="true">
           <Icon name="check" size={20} />
         </span>
-        <div className="pay-state-body">
+        <div className="pyp-state-body">
           <h3>Pembayaran lunas</h3>
           <p role="status">
             {enrolled
               ? "Kamu sudah terdaftar di cycle belajar."
               : "Pendaftaran cycle akan diproses admin."}
           </p>
-          <div className="pay-state-actions">
-            <a className="btn primary" href="#/roadmap">
-              Buka Roadmap <Icon name="arrow" size={16} />
+          <div className="pyp-state-actions">
+            <a className="btn primary small pyp-state-btn" href="#/roadmap">
+              Buka Roadmap <Icon name="arrow" size={14} />
             </a>
           </div>
         </div>
@@ -106,25 +113,25 @@ function StatusPanel({ order, checkout, enrolled, busy, onRetryCheckout }) {
 
   if (order.status === "pending" && checkout?.checkoutUrl) {
     return (
-      <div className="pay-state pending">
-        <span className="pay-state-icon" aria-hidden="true">
+      <div className="pyp-state is-pending">
+        <span className="pyp-state-icon" aria-hidden="true">
           <Icon name="flag" size={20} />
         </span>
-        <div className="pay-state-body">
+        <div className="pyp-state-body">
           <h3>Menunggu pembayaran</h3>
           <p>
             Selesaikan pembayaran di halaman Lynk.id. Status akan otomatis
             berubah menjadi Lunas setelah pembayaran diterima.
           </p>
-          <div className="pay-state-actions">
+          <div className="pyp-state-actions">
             <a
-              className="btn primary"
+              className="btn primary small pyp-state-btn"
               href={checkout.checkoutUrl}
               target="_blank"
               rel="noreferrer"
             >
               Lanjut ke halaman pembayaran Lynk.id
-              <Icon name="arrow" size={16} />
+              <Icon name="arrow" size={14} />
             </a>
           </div>
         </div>
@@ -138,11 +145,11 @@ function StatusPanel({ order, checkout, enrolled, busy, onRetryCheckout }) {
   ) {
     const failed = order.status === "failed";
     return (
-      <div className={`pay-state ${failed ? "failed" : "pending"}`}>
-        <span className="pay-state-icon" aria-hidden="true">
+      <div className={`pyp-state ${failed ? "is-failed" : "is-pending"}`}>
+        <span className="pyp-state-icon" aria-hidden="true">
           <Icon name={failed ? "close" : "flag"} size={20} />
         </span>
-        <div className="pay-state-body">
+        <div className="pyp-state-body">
           <h3>
             {failed ? "Pembayaran belum berhasil" : "Lanjutkan pembayaran"}
           </h3>
@@ -151,10 +158,10 @@ function StatusPanel({ order, checkout, enrolled, busy, onRetryCheckout }) {
               ? "Tagihan sebelumnya gagal atau kedaluwarsa. Buat tagihan baru untuk melanjutkan pendaftaran."
               : "Buat tautan pembayaran Lynk.id untuk menyelesaikan pendaftaran."}
           </p>
-          <div className="pay-state-actions">
+          <div className="pyp-state-actions">
             <button
               type="button"
-              className="btn primary"
+              className="btn primary small pyp-state-btn"
               onClick={onRetryCheckout}
               disabled={busy}
             >
@@ -168,11 +175,11 @@ function StatusPanel({ order, checkout, enrolled, busy, onRetryCheckout }) {
 
   if (order.status === "refunded") {
     return (
-      <div className="pay-state refunded">
-        <span className="pay-state-icon" aria-hidden="true">
+      <div className="pyp-state is-refunded">
+        <span className="pyp-state-icon" aria-hidden="true">
           <Icon name="back" size={20} />
         </span>
-        <div className="pay-state-body">
+        <div className="pyp-state-body">
           <h3>Pembayaran dikembalikan</h3>
           <p>
             Tagihan ini sudah direfund. Hubungi admin bila kamu ingin
@@ -184,11 +191,11 @@ function StatusPanel({ order, checkout, enrolled, busy, onRetryCheckout }) {
   }
 
   return (
-    <div className="pay-state neutral">
-      <span className="pay-state-icon" aria-hidden="true">
+    <div className={`pyp-state is-${tone || "neutral"}`}>
+      <span className="pyp-state-icon" aria-hidden="true">
         <Icon name="flag" size={20} />
       </span>
-      <div className="pay-state-body">
+      <div className="pyp-state-body">
         <h3>Status pembayaran</h3>
         <p>
           Status tagihan saat ini: {STATUS_LABEL[order.status] ?? order.status}.
@@ -200,38 +207,34 @@ function StatusPanel({ order, checkout, enrolled, busy, onRetryCheckout }) {
 
 function StaffPanelCard() {
   return (
-    <section className="pay-card pay-panel" aria-label="Panel Guru & Admin">
-      <header className="pay-panel-head">
-        <span className="pay-icon pay-panel-icon" aria-hidden="true">
-          <Icon name="user" size={19} />
+    <section className="pyp-panel" aria-label="Panel Guru & Admin">
+      <header className="pyp-panel-head">
+        <span className="pyp-icon is-purple" aria-hidden="true">
+          <Icon name="user" size={18} />
         </span>
-        <div className="pay-panel-title">
+        <div className="pyp-panel-title">
           <h2>Panel Guru &amp; Admin</h2>
-          <p>Pantauan Siklus &amp; Kelola Soal</p>
+          <p>Pantauan siklus &amp; kelola soal</p>
         </div>
-        <span className="pay-panel-badge">Admin</span>
+        <span className="pyp-badge is-purple">Guru / Admin</span>
       </header>
-      <div className="pay-panel-body">
-        <div className="pay-panel-preview">
-          <div className="pay-table-head" aria-hidden="true">
-            <span>Nama</span>
-            <span>Progres</span>
-            <span>Kehadiran</span>
-            <span>Kuis</span>
-          </div>
-          <div className="pay-panel-lock">
-            <span className="pay-panel-lock-icon" aria-hidden="true">
-              <Icon name="lock" size={17} />
-            </span>
-            <p className="pay-panel-empty">
-              Data murid hanya tampil untuk akun Guru atau Admin.
-            </p>
-          </div>
+      <div className="pyp-lock-preview">
+        <div className="pyp-lock-table" aria-hidden="true">
+          <span>Nama</span>
+          <span>Progres</span>
+          <span>Kehadiran</span>
+          <span>Kuis</span>
         </div>
-        <a className="pay-panel-cta" href="#/teacher">
-          Buka Panel Guru/Admin <Icon name="arrow" size={14} />
-        </a>
+        <div className="pyp-lock-body">
+          <span className="pyp-lock-icon">
+            <Icon name="lock" size={17} />
+          </span>
+          <p>Data murid hanya tampil untuk akun Guru atau Admin.</p>
+        </div>
       </div>
+      <a className="pyp-panel-cta" href="#/teacher">
+        Buka Panel Guru/Admin <Icon name="arrow" size={13} />
+      </a>
     </section>
   );
 }
@@ -288,13 +291,13 @@ export default function Payment() {
 
   if (state === "loading")
     return (
-      <div className="pay">
+      <div className="pyp-shell">
         <Spinner label="Memuat status pembayaran…" />
       </div>
     );
   if (state === "error")
     return (
-      <div className="pay">
+      <div className="pyp-shell">
         <ErrorBox error={error} retry={load} />
       </div>
     );
@@ -304,110 +307,122 @@ export default function Payment() {
   const status = order?.status ?? "none";
   const tone = STATUS_TONE[status] || "neutral";
   const label = order ? (STATUS_LABEL[status] ?? status) : "Belum ada tagihan";
+  const shortLabel = order ? (STATUS_SHORT[status] ?? status) : "—";
   const amount = order?.amount ?? checkout?.price ?? null;
   const productName = checkout?.productName || "Pendaftaran Padepokan TOEFL";
   const paidAt = order?.paidAt ? formatPaidAt(order.paidAt) : "";
   const method = checkout?.mode === "link" ? "Lynk.id" : "Tagihan pendaftaran";
 
   return (
-    <div className="pay">
-      <header className="pay-topbar">
-        <div className="pay-topbar-top">
-          <div>
-            <span className="eyebrow">PEMBAYARAN</span>
-            <div className="pay-title-row">
-              <h1>Pembayaran Pendaftaran</h1>
-              <span className="pay-padepokan">Padepokan</span>
+    <div className="pyp-shell">
+      <header className="pyp-hero">
+        <div className="c4-hero-copy">
+          <span className="c4-eyebrow">
+            <Icon name="flag" size={13} /> PEMBAYARAN
+          </span>
+          <h2>Pembayaran Pendaftaran</h2>
+          <p>{heroCopy(order)}</p>
+        </div>
+        <div className="pyp-hero-side">
+          <div className="pyp-hero-stats" aria-label="Ringkasan pembayaran">
+            <div className="pyp-stat">
+              <span>Status tagihan</span>
+              <strong className={`is-${tone}`}>{shortLabel}</strong>
+              <small>{productName}</small>
+            </div>
+            <div className="pyp-stat">
+              <span>Total paket</span>
+              <strong>{amount !== null ? formatRp(amount) : "—"}</strong>
+              <small>Diproses aman via Lynk.id</small>
             </div>
           </div>
-          <button type="button" className="pay-refresh" onClick={load}>
-            <Icon name="refresh" size={15} />
-            Perbarui status
+          <button type="button" className="pyp-refresh" onClick={load}>
+            <Icon name="refresh" size={14} /> Perbarui status
           </button>
         </div>
-        <PageTabs />
       </header>
 
+      <PageTabs />
+
       {actionError && (
-        <div className="inline-error" role="alert">
-          {actionError}
+        <div className="c4-notice is-error" role="alert">
+          <Icon name="close" size={15} /> {actionError}
         </div>
       )}
 
-      <div className="pay-layout">
-        <div className="pay-col">
+      <div className="pyp-layout">
+        <div className="pyp-col">
           {!order ? (
-            <section className="pay-card pay-empty">
-              <p className="pay-hero-sub">{heroCopy(order)}</p>
-              <div className="pay-hero-meta">
-                <span className={`pay-badge ${tone}`}>
-                  <Icon name="flag" size={14} /> {label}
+            <section className="pyp-panel pyp-empty-panel">
+              <div className="pyp-empty">
+                <span className="c4-empty-icon">
+                  <Icon name="flag" size={24} />
                 </span>
-                <span className="pay-badge">
-                  <Icon name="lock" size={14} /> Diproses aman oleh Lynk.id
-                </span>
-              </div>
-              <EmptyState
-                title="Belum ada tagihan"
-                hint="Klik tombol di bawah untuk membuat tagihan pendaftaran lewat Lynk.id."
-              />
-              <div className="pay-empty-action">
+                <h2>Belum ada tagihan</h2>
+                <p>
+                  Klik tombol di bawah untuk membuat tagihan pendaftaran lewat
+                  Lynk.id. Akses belajar terbuka setelah pembayaran lunas.
+                </p>
+                <div className="pyp-empty-meta">
+                  <span className={`pyp-badge is-${tone}`}>
+                    <Icon name="flag" size={12} /> {label}
+                  </span>
+                  <span className="pyp-badge">
+                    <Icon name="lock" size={12} /> Diproses aman oleh Lynk.id
+                  </span>
+                </div>
                 <button
                   type="button"
-                  className="btn primary"
+                  className="btn primary small pyp-pay-btn"
                   onClick={startCheckout}
                   disabled={busy}
                 >
                   {busy ? "Memproses…" : "Bayar sekarang"}
-                  <Icon name="arrow" size={17} />
+                  <Icon name="arrow" size={14} />
                 </button>
               </div>
             </section>
           ) : (
-            <section className={`pay-card ${tone}`}>
-              <header className="pay-card-head">
-                <div className="pay-card-title">
-                  <span className="pay-icon" aria-hidden="true">
-                    <Icon name="flag" size={20} />
-                  </span>
-                  <div>
-                    <span className="pay-kicker">Tagihan pendaftaran</span>
-                    <h2>Pembayaran &amp; Paket</h2>
-                    <p className="pay-card-sub">
-                      {label} · {productName}
-                    </p>
-                  </div>
+            <section className="pyp-panel">
+              <header className="pyp-panel-head">
+                <span className={`pyp-icon is-${tone}`} aria-hidden="true">
+                  <Icon name="flag" size={18} />
+                </span>
+                <div className="pyp-panel-title">
+                  <span className="pyp-kicker">Tagihan pendaftaran</span>
+                  <h2>Pembayaran &amp; Paket</h2>
+                  <p>
+                    {label} · {productName}
+                  </p>
                 </div>
-                <span className={`pay-status ${tone}`}>{label}</span>
+                <span className={`pyp-status is-${tone}`}>{label}</span>
               </header>
 
-              <p className="pay-hero-sub">{heroCopy(order)}</p>
-              <div className="pay-hero-meta">
-                <span className={`pay-badge ${tone}`}>
-                  <Icon name="flag" size={14} /> {label}
+              <p className="pyp-copy">{heroCopy(order)}</p>
+              <div className="pyp-meta">
+                <span className={`pyp-badge is-${tone}`}>
+                  <Icon name="flag" size={12} /> {label}
                 </span>
-                <span className="pay-badge">
-                  <Icon name="lock" size={14} /> Diproses aman oleh Lynk.id
+                <span className="pyp-badge">
+                  <Icon name="lock" size={12} /> Diproses aman oleh Lynk.id
                 </span>
               </div>
 
               {amount !== null && (
-                <div className="pay-amount">
+                <div className="pyp-amount">
                   <div>
-                    <span className="pay-amount-label">
-                      Total Paket Padepokan
-                    </span>
+                    <span>Total Paket Padepokan</span>
                     <strong>{formatRp(amount)}</strong>
                   </div>
                   {checkout?.mode === "link" && (
-                    <span className="pay-amount-badge">
-                      <Icon name="lock" size={14} /> Lynk.id
+                    <span className="pyp-amount-badge">
+                      <Icon name="lock" size={12} /> Lynk.id
                     </span>
                   )}
                 </div>
               )}
 
-              <dl className="pay-details">
+              <dl className="pyp-details">
                 {order.id && (
                   <div>
                     <dt>ID pesanan</dt>
@@ -440,51 +455,47 @@ export default function Payment() {
                 enrolled={Boolean(data?.enrolled)}
                 busy={busy}
                 onRetryCheckout={startCheckout}
+                tone={tone}
               />
 
-              <div className="pay-history">
+              <div className="pyp-history">
                 <h3>Riwayat Transaksi</h3>
-                <ul className="pay-history-list">
-                  <li>
-                    <span className="pay-history-main">
-                      {paidAt || "Tagihan terbaru"}
-                      {" - "}
-                      {method}
-                      {amount !== null && (
-                        <>
-                          {" - "}
-                          <strong>{formatRp(amount)}</strong>
-                        </>
-                      )}
-                    </span>
-                    <span className={`pay-history-status ${tone}`}>
-                      {label}
-                    </span>
-                  </li>
-                </ul>
+                <div className="pyp-history-row">
+                  <span>
+                    {paidAt || "Tagihan terbaru"} · {method}
+                    {amount !== null && (
+                      <>
+                        {" · "}
+                        <strong>{formatRp(amount)}</strong>
+                      </>
+                    )}
+                  </span>
+                  <span className={`pyp-history-status is-${tone}`}>
+                    {label}
+                  </span>
+                </div>
               </div>
             </section>
           )}
         </div>
 
-        <div className="pay-col">
-          <section className="pay-info">
-            <div className="pay-info-head">
-              <span className="pay-info-icon" aria-hidden="true">
+        <div className="pyp-col">
+          <section className="pyp-panel">
+            <header className="pyp-panel-head">
+              <span className="pyp-icon is-green" aria-hidden="true">
                 <Icon name="guide" size={18} />
               </span>
-              <div>
+              <div className="pyp-panel-title">
                 <h2>Alur pembayaran</h2>
-                <p className="pay-note">
-                  Pembayaran diproses oleh Lynk.id. Setelah lunas, status akan
-                  otomatis berubah menjadi Lunas (webhook) atau dapat diperbarui
-                  di halaman ini.
+                <p>
+                  Pembayaran diproses oleh Lynk.id. Setelah lunas, status
+                  otomatis berubah menjadi Lunas.
                 </p>
               </div>
-            </div>
-            <ol className="pay-steps" role="list">
+            </header>
+            <ol className="pyp-steps" role="list">
               <li>
-                <span className="pay-step-num" aria-hidden="true">
+                <span className="pyp-step-num" aria-hidden="true">
                   1
                 </span>
                 <div>
@@ -496,7 +507,7 @@ export default function Payment() {
                 </div>
               </li>
               <li>
-                <span className="pay-step-num" aria-hidden="true">
+                <span className="pyp-step-num" aria-hidden="true">
                   2
                 </span>
                 <div>
@@ -508,7 +519,7 @@ export default function Payment() {
                 </div>
               </li>
               <li>
-                <span className="pay-step-num" aria-hidden="true">
+                <span className="pyp-step-num" aria-hidden="true">
                   3
                 </span>
                 <div>

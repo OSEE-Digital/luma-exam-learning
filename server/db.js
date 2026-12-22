@@ -298,7 +298,99 @@ export function openDatabase(filename = "data/luma.sqlite") {
         mode TEXT NOT NULL DEFAULT 'link',
         lynk_order_id TEXT,
         created_at INTEGER NOT NULL
-      );`);
+      );
+      CREATE TABLE IF NOT EXISTS student_feedback (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+        author_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+        motivation TEXT NOT NULL DEFAULT '',
+        appreciation TEXT NOT NULL DEFAULT '',
+        note TEXT NOT NULL DEFAULT '',
+        evaluation TEXT NOT NULL DEFAULT '',
+        recommendation TEXT NOT NULL DEFAULT '',
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS personalized_items (
+        id TEXT PRIMARY KEY,
+        cycle_id TEXT NOT NULL REFERENCES cycles(id) ON DELETE CASCADE,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        question_id TEXT NOT NULL,
+        position INTEGER NOT NULL DEFAULT 0,
+        created_by TEXT REFERENCES users(id) ON DELETE SET NULL,
+        created_at INTEGER NOT NULL,
+        UNIQUE(user_id, cycle_id, question_id)
+      );
+      CREATE INDEX IF NOT EXISTS personalized_items_owner ON personalized_items(user_id, cycle_id, position);
+      CREATE TABLE IF NOT EXISTS media_assets (
+        id TEXT PRIMARY KEY,
+        kind TEXT NOT NULL CHECK(kind IN ('video','audio')),
+        filename TEXT NOT NULL,
+        original_name TEXT,
+        mime TEXT NOT NULL,
+        size INTEGER NOT NULL,
+        created_by TEXT REFERENCES users(id) ON DELETE SET NULL,
+        created_at INTEGER NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS media_access (
+        media_id TEXT NOT NULL REFERENCES media_assets(id) ON DELETE CASCADE,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        created_at INTEGER NOT NULL,
+        PRIMARY KEY(media_id, user_id)
+      );
+      CREATE TABLE IF NOT EXISTS study_time (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        cycle_id TEXT NOT NULL REFERENCES cycles(id) ON DELETE CASCADE,
+        day INTEGER NOT NULL,
+        node TEXT NOT NULL,
+        seconds INTEGER NOT NULL CHECK(seconds BETWEEN 1 AND 60),
+        created_at INTEGER NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS study_time_user ON study_time(user_id, cycle_id, created_at);`);
+      const addColumn = (table, column, definition) => {
+        const cols = db
+          .prepare(`PRAGMA table_info(${table})`)
+          .all()
+          .map((c) => c.name);
+        if (!cols.includes(column))
+          db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+      };
+      addColumn("cycles", "end_date", "TEXT");
+      addColumn("cycles", "owner_id", "TEXT");
+      addColumn("materials", "curriculum", "INTEGER");
+      addColumn("materials", "media_id", "TEXT");
+      addColumn("materials", "description", "TEXT");
+      addColumn("materials", "position", "INTEGER NOT NULL DEFAULT 0");
+      addColumn("assignments", "curriculum", "INTEGER");
+      addColumn("assignments", "position", "INTEGER NOT NULL DEFAULT 0");
+      addColumn("users", "daily_minutes_goal", "INTEGER NOT NULL DEFAULT 180");
+      const personalizedSql =
+        db
+          .prepare(
+            "SELECT sql FROM sqlite_master WHERE type='table' AND name='personalized_items'",
+          )
+          .get()?.sql || "";
+      if (
+        personalizedSql &&
+        !personalizedSql.includes("UNIQUE(user_id, cycle_id, question_id)")
+      ) {
+        db.exec(`CREATE TABLE personalized_items_new (
+          id TEXT PRIMARY KEY,
+          cycle_id TEXT NOT NULL REFERENCES cycles(id) ON DELETE CASCADE,
+          user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          question_id TEXT NOT NULL,
+          position INTEGER NOT NULL DEFAULT 0,
+          created_by TEXT REFERENCES users(id) ON DELETE SET NULL,
+          created_at INTEGER NOT NULL,
+          UNIQUE(user_id, cycle_id, question_id)
+        );
+        INSERT INTO personalized_items_new(id,cycle_id,user_id,question_id,position,created_by,created_at)
+          SELECT id,cycle_id,user_id,question_id,position,created_by,created_at FROM personalized_items;
+        DROP TABLE personalized_items;
+        ALTER TABLE personalized_items_new RENAME TO personalized_items;
+        CREATE INDEX IF NOT EXISTS personalized_items_owner ON personalized_items(user_id, cycle_id, position);`);
+      }
       const supportMessageCols = db
         .prepare("PRAGMA table_info(support_messages)")
         .all()

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { formatDateTimeShort } from "../format";
 import { api } from "../api";
 import { Icon } from "../components/UI";
 import EmptyState from "../components/EmptyState";
@@ -16,14 +17,7 @@ function replyLabel(m) {
 }
 
 function formatTime(value) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleString("id-ID", {
-    day: "2-digit",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  return formatDateTimeShort(value);
 }
 
 export default function ChatWidget() {

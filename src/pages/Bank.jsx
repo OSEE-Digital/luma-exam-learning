@@ -10,6 +10,8 @@ import { Icon, Mascot, Spinner, ErrorBox, Modal } from "../components/UI";
 import EmptyState from "../components/EmptyState";
 import "../program.css";
 import "../bank.css";
+import "../osee.css";
+import { SafeAudio } from "../components/SafeMedia";
 
 const SECTIONS = [
   {
@@ -254,11 +256,10 @@ function QuestionCard({ item, number, promptId, sectionKey, sectionLabel }) {
       {expanded && (
         <div className="bank-item-detail" id={detailId}>
           {audioUrl && (
-            <audio
+            <SafeAudio
               className="bank-audio"
-              controls
-              preload="none"
               src={audioUrl}
+              title="Audio bank soal"
             />
           )}
           {options.length > 0 && (
@@ -444,13 +445,13 @@ export default function Bank() {
 
   if (state === "loading")
     return (
-      <div className="bank">
+      <div className="bank bank-modern">
         <Spinner label="Memuat bank soal…" />
       </div>
     );
   if (state === "error")
     return (
-      <div className="bank">
+      <div className="bank bank-modern">
         <ErrorBox error={error} retry={load} />
       </div>
     );
@@ -474,7 +475,14 @@ export default function Bank() {
   const hero = (
     <header className="bank-head">
       <div className="bank-head-main">
+        <span className="bank-head-eyebrow">
+          <Icon name="practice" size={13} /> BANK SOAL &amp; MATERI
+        </span>
         <h1>Bank Soal Mingguan</h1>
+        <p className="bank-head-sub">
+          Latihan soal terstruktur dan materi belajar mandiri untuk persiapan
+          TOEFL ITP-mu.
+        </p>
         {state === "ready" && data?.rotationWeek != null && (
           <span className="bank-week-pill">
             Pekan #{data.rotationWeek} · {total} Soal Aktif
@@ -525,11 +533,12 @@ export default function Bank() {
 
   if (state === "not-enrolled")
     return (
-      <div className="bank">
+      <div className="bank bank-modern">
         {hero}
         <section className="bank-enrolled-card">
           <Mascot
             size={156}
+            variant="mikir"
             speech="Bank soal menunggu kamu!"
             tips={[
               "Bank soal menunggu kamu!",
@@ -567,7 +576,7 @@ export default function Bank() {
   const matEnd = Math.min(safeMatPage * MAT_PAGE_SIZE, matTotal);
 
   return (
-    <div className="bank">
+    <div className="bank bank-modern">
       {hero}
 
       {tab === "soal" && (
@@ -638,7 +647,7 @@ export default function Bank() {
               })}
             </div>
             <div className="bank-search bank-soal-search">
-              <span className="bank-search-glyph" aria-hidden="true" />
+              <Icon name="search" size={15} />
               <input
                 type="text"
                 value={soalQuery}
@@ -818,9 +827,22 @@ export default function Bank() {
           ) : (
             <>
               <div className="bank-materi-controls" ref={matTopRef}>
-                <p className="bank-rotation">
-                  Materi belajar mandiri dari kurikulum (semua topik)
-                </p>
+                <div className="bank-materi-head">
+                  <div className="bank-materi-title">
+                    <span className="bank-materi-eyebrow">
+                      <Icon name="book" size={13} /> MATERI BELAJAR MANDIRI
+                    </span>
+                    <p className="bank-rotation">
+                      Materi belajar mandiri dari kurikulum (semua topik)
+                    </p>
+                  </div>
+                  <span className="bank-result-count">
+                    {matQuery.trim()
+                      ? `${matTotal} hasil untuk “${matQuery.trim()}”`
+                      : `Menampilkan ${matStart}–${matEnd} dari ${matTotal} materi`}
+                  </span>
+                </div>
+
                 <div
                   className="bank-kind-tabs"
                   role="tablist"
@@ -843,14 +865,15 @@ export default function Bank() {
                     </button>
                   ))}
                 </div>
+
                 <div className="bank-toolbar">
                   <div className="bank-search">
-                    <span className="bank-search-glyph" aria-hidden="true" />
+                    <Icon name="search" size={15} />
                     <input
                       type="text"
                       value={matQuery}
                       onChange={(event) => setMatQuery(event.target.value)}
-                      placeholder="Cari materi…"
+                      placeholder="Cari judul materi, topik, atau kata kunci…"
                       aria-label="Cari materi"
                     />
                     {matQuery && (
@@ -864,11 +887,6 @@ export default function Bank() {
                       </button>
                     )}
                   </div>
-                  <span className="bank-result-count">
-                    {matQuery.trim()
-                      ? `${matTotal} hasil untuk “${matQuery.trim()}”`
-                      : `Menampilkan ${matStart}–${matEnd} dari ${matTotal} materi`}
-                  </span>
                 </div>
               </div>
 

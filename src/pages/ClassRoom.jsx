@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { api } from "../api";
 import { Brand, Icon, Spinner, ErrorBox } from "../components/UI";
 import "../program.css";
+import "../osee.css";
 
 export default function ClassRoom({ sessionId, onExit }) {
   const [state, setState] = useState("loading"),
@@ -36,12 +37,18 @@ export default function ClassRoom({ sessionId, onExit }) {
         {state === "loading" && <Spinner label="Menyambungkan ke kelas…" />}
         {state === "error" && <ErrorBox error={error} retry={join} />}
         {state === "ready" && (
-          <iframe
-            className="class-frame"
-            src={roomUrl}
-            title="Kelas live"
-            allow="camera; microphone; fullscreen; display-capture; autoplay"
-          />
+          <div className="class-frame-wrap">
+            <iframe
+              className="class-frame"
+              src={roomUrl}
+              title="Kelas live"
+              allow="camera; microphone; fullscreen; display-capture; autoplay"
+            />
+            <div className="class-brand-mask" aria-hidden="true">
+              <span className="class-brand-dot" />
+              Sinau Class
+            </div>
+          </div>
         )}
       </div>
     </div>

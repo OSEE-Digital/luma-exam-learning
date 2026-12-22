@@ -16,6 +16,9 @@ import { installRoblox } from "./roblox.js";
 import { installCertificate } from "./certificate.js";
 import { installBlueprintSessions } from "./blueprintSessions.js";
 import { installLynk } from "./lynk.js";
+import { installFeedback } from "./feedback.js";
+import { installPersonalized } from "./personalized.js";
+import { installMedia } from "./media.js";
 import {
   hashPassword,
   verifyPassword,
@@ -65,6 +68,7 @@ export function createApp({
                 "https://*.anychat.one",
               ]
             : ["'self'", "'unsafe-inline'"],
+          "media-src": ["'self'", "blob:", "https:"],
           "img-src": anychatWidgetId
             ? [
                 "'self'",
@@ -85,6 +89,9 @@ export function createApp({
             "'self'",
             `https://${vcDomain}`,
             "https://*.zoom.us",
+            "https://www.youtube.com",
+            "https://www.youtube-nocookie.com",
+            "https://player.vimeo.com",
             ...(anychatWidgetId
               ? ["https://api.anychat.one", "https://*.anychat.one"]
               : []),
@@ -109,7 +116,13 @@ export function createApp({
         return res
           .status(403)
           .json({ error: "Asal permintaan tidak diizinkan." });
-      if (!req.is("application/json"))
+      const pathname = req.originalUrl.split("?")[0];
+      const uploadPath =
+        pathname === "/api/media/upload" || pathname === "/api/materials/bulk";
+      if (
+        !req.is("application/json") &&
+        !(uploadPath && req.is("multipart/form-data"))
+      )
         return res
           .status(415)
           .json({ error: "Gunakan JSON untuk permintaan ini." });
@@ -127,6 +140,10 @@ export function createApp({
         error: "Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.",
       },
     }),
+  );
+  app.use(
+    "/api/materials/bulk",
+    express.json({ limit: "2mb", type: ["application/json", "application/*+json"] }),
   );
   app.use(express.json({ limit: "12kb" }));
   app.use(
@@ -290,6 +307,9 @@ export function createApp({
   installCertificate({ app, db, now, requireUser, requireRole });
   installBlueprintSessions({ app, db, now, requireUser, requireRole });
   installLynk({ app, db, now, requireUser, requireRole });
+  installFeedback({ app, db, now, requireUser, requireRole });
+  installPersonalized({ app, db, now, requireUser, requireRole });
+  installMedia({ app, db, now, requireUser, requireRole });
   app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);
     const status = error.status || 500;

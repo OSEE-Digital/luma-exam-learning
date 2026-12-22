@@ -285,6 +285,9 @@ export function installBank({ app, db, now, requireUser, requireRole }) {
     const abs = path.join(AUDIO_DIR, file);
     if (!abs.startsWith(AUDIO_DIR + path.sep) || !fs.existsSync(abs))
       return res.status(404).json({ error: "Audio tidak ditemukan." });
+    res.setHeader("Accept-Ranges", "bytes");
+    res.setHeader("Content-Disposition", "inline");
+    res.setHeader("Cache-Control", "private, no-store");
     res.sendFile(file, { root: AUDIO_DIR, dotfiles: "deny" });
   });
 }

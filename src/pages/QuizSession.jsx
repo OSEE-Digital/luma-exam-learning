@@ -3,6 +3,7 @@ import { api } from "../api";
 import { Brand, Icon, Spinner, ErrorBox } from "../components/UI";
 import { CharacterAvatar } from "../components/Avatar";
 import { quizSound } from "../utils/quizSound";
+import { SafeAudio } from "../components/SafeMedia";
 import "../program.css";
 import "../features.css";
 import "../quiz-session.css";
@@ -51,6 +52,11 @@ const SUBJECTS = [
     label: "Reading",
     desc: "Pemahaman bacaan & ide pokok teks",
   },
+  {
+    id: "personalized",
+    label: "Kurikulum 4 · Personalized",
+    desc: "Soal pilihan guru sesuai kebutuhanmu",
+  },
 ];
 
 const SUBJECT_NAME = Object.fromEntries(SUBJECTS.map((s) => [s.id, s.label]));
@@ -61,10 +67,21 @@ const TIMER_OPTIONS = [
   { seconds: 0, label: "Santai" },
 ];
 
-export default function QuizSession({ user, onExit }) {
+export default function QuizSession({
+  user,
+  onExit,
+  initialSubject = null,
+  initialDay = null,
+  initialSessionId = null,
+  autoStart = false,
+}) {
+  const validInitialSubject =
+    initialSubject && SUBJECTS.some((s) => s.id === initialSubject)
+      ? initialSubject
+      : "all";
   const [status, setStatus] = useState("loading"),
     [summary, setSummary] = useState(null),
-    [subject, setSubject] = useState("all"),
+    [subject, setSubject] = useState(validInitialSubject),
     [count, setCount] = useState(15),
     [timerDuration, setTimerDuration] = useState(25),
     [timerMax, setTimerMax] = useState(25),
@@ -81,6 +98,7 @@ export default function QuizSession({ user, onExit }) {
     [submitting, setSubmitting] = useState(false);
 
   const busy = useRef(false);
+  const autoStartedRef = useRef(false);
 
   const loadSummary = useCallback(async () => {
     setStatus("loading");
@@ -89,7 +107,17 @@ export default function QuizSession({ user, onExit }) {
     try {
       const r = await api("/quiz-sessions/summary");
       setSummary(r);
-      if ((r?.totalQuestions ?? 0) < 10 && !r?.activeSession) {
+      if (
+        validInitialSubject === "personalized" &&
+        autoStart &&
+        !(r?.personalizedCount > 0)
+      ) {
+        setStartError({
+          code: "PERSONALIZED_EMPTY",
+          message: "Belum ada soal personalized untukmu. Hubungi guru.",
+        });
+        setStatus("error");
+      } else if ((r?.totalQuestions ?? 0) < 10 && !r?.activeSession) {
         setStartError({
           code: "BANK_INSUFFICIENT",
           message: "Bank soal belum cukup untuk memulai sesi.",
@@ -102,16 +130,20 @@ export default function QuizSession({ user, onExit }) {
       setStartError(e);
       setStatus("error");
     }
-  }, []);
+  }, [validInitialSubject, autoStart]);
 
   useEffect(() => {
-    loadSummary();
+    if (initialSessionId) {
+      resumeActiveRef.current?.(initialSessionId);
+    } else {
+      loadSummary();
+    }
     return () => {
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
       }
     };
-  }, [loadSummary]);
+  }, [loadSummary, initialSessionId]);
 
   const toggleMute = () => {
     const next = !muted;
@@ -153,11 +185,15 @@ export default function QuizSession({ user, onExit }) {
   );
 
   const startNew = useCallback(async () => {
-    const available =
-      subject === "all"
+    const personalized = subject === "personalized";
+    const available = personalized
+      ? (summary?.personalizedCount ?? 0)
+      : subject === "all"
         ? (summary?.totalQuestions ?? 20)
         : (summary?.bySubject?.[subject] ?? 0);
-    const effectiveCount = Math.max(10, Math.min(20, count, available || 20));
+    const effectiveCount = personalized
+      ? Math.min(20, available)
+      : Math.max(10, Math.min(20, count, available || 20));
     setStatus("starting");
     setStartError(null);
     setActionError("");
@@ -166,8 +202,13 @@ export default function QuizSession({ user, onExit }) {
       const r = await api("/quiz-sessions", {
         method: "POST",
         body: {
-          ...(subject !== "all" ? { subject } : {}),
-          count: effectiveCount,
+          ...(personalized
+            ? { personalized: true }
+            : subject !== "all"
+              ? { subject }
+              : {}),
+          ...(personalized ? {} : { count: effectiveCount }),
+          ...(initialDay ? { day: initialDay } : {}),
         },
       });
       applySessionPayload({
@@ -182,7 +223,7 @@ export default function QuizSession({ user, onExit }) {
       setStartError(e);
       setStatus("error");
     }
-  }, [subject, count, summary, applySessionPayload]);
+  }, [subject, count, summary, applySessionPayload, initialDay]);
 
   const resumeActive = useCallback(
     async (sessionId) => {
@@ -200,6 +241,20 @@ export default function QuizSession({ user, onExit }) {
     },
     [applySessionPayload],
   );
+  const resumeActiveRef = useRef(resumeActive);
+  resumeActiveRef.current = resumeActive;
+
+  useEffect(() => {
+    if (
+      status === "lobby" &&
+      autoStart &&
+      validInitialSubject !== "all" &&
+      !autoStartedRef.current
+    ) {
+      autoStartedRef.current = true;
+      startNew();
+    }
+  }, [status, autoStart, validInitialSubject, startNew]);
 
   const discardActive = useCallback(
     async (sessionId) => {
@@ -383,6 +438,27 @@ export default function QuizSession({ user, onExit }) {
     );
 
   if (status === "error") {
+    if (startError?.code === "PERSONALIZED_EMPTY")
+      return (
+        <div className="app-loading">
+          <Brand />
+          <div className="quiz-empty" role="alert">
+            <span className="eyebrow">KURIKULUM 4</span>
+            <h1>Belum ada soal personalized</h1>
+            <p className="muted-note">
+              Guru belum menambahkan soal Kurikulum 4 untukmu. Kembali ke
+              Padepokan dan cek lagi nanti.
+            </p>
+            <button
+              className="btn primary"
+              type="button"
+              onClick={() => onExit?.()}
+            >
+              Kembali
+            </button>
+          </div>
+        </div>
+      );
     if (startError?.code === "BANK_INSUFFICIENT")
       return (
         <div className="app-loading">
@@ -423,11 +499,15 @@ export default function QuizSession({ user, onExit }) {
     const bySubject = summary?.bySubject ?? {};
     const totalQuestions = summary?.totalQuestions ?? 0;
     const availableForSubject =
-      subject === "all" ? totalQuestions : (bySubject[subject] ?? 0);
-    const effectiveCount = Math.max(
-      10,
-      Math.min(20, count, availableForSubject || 10),
-    );
+      subject === "personalized"
+        ? (summary?.personalizedCount ?? 0)
+        : subject === "all"
+          ? totalQuestions
+          : (bySubject[subject] ?? 0);
+    const effectiveCount =
+      subject === "personalized"
+        ? Math.min(20, availableForSubject)
+        : Math.max(10, Math.min(20, count, availableForSubject || 10));
     const active = summary?.activeSession ?? null;
 
     return (
@@ -514,8 +594,13 @@ export default function QuizSession({ user, onExit }) {
               <div className="qs-subject-grid">
                 {SUBJECTS.map((s) => {
                   const avail =
-                    s.id === "all" ? totalQuestions : (bySubject[s.id] ?? 0);
-                  const disabled = avail < 10;
+                    s.id === "all"
+                      ? totalQuestions
+                      : s.id === "personalized"
+                        ? (summary?.personalizedCount ?? 0)
+                        : (bySubject[s.id] ?? 0);
+                  const disabled =
+                    s.id === "personalized" ? avail < 1 : avail < 10;
                   return (
                     <button
                       key={s.id}
@@ -547,7 +632,8 @@ export default function QuizSession({ user, onExit }) {
                 <span className="qs-section-label">2. Jumlah Soal (10–20)</span>
                 <div className="qs-pill-group">
                   {COUNT_OPTIONS.map((n) => {
-                    const disabled = availableForSubject < n;
+                    const disabled =
+                      subject === "personalized" || availableForSubject < n;
                     return (
                       <button
                         key={n}
@@ -598,10 +684,16 @@ export default function QuizSession({ user, onExit }) {
               <button
                 type="button"
                 className="btn primary"
-                disabled={availableForSubject < 10}
+                disabled={
+                  subject === "personalized"
+                    ? availableForSubject < 1
+                    : availableForSubject < 10
+                }
                 onClick={startNew}
               >
-                MULAI KUIS ({effectiveCount} SOAL)
+                {subject === "personalized"
+                  ? `MULAI KURIKULUM 4 (${effectiveCount} SOAL)`
+                  : `MULAI KUIS (${effectiveCount} SOAL)`}
               </button>
             </div>
           </section>
@@ -853,11 +945,10 @@ export default function QuizSession({ user, onExit }) {
           </div>
 
           {q?.audioUrl && (
-            <audio
+            <SafeAudio
               className="quiz-audio"
-              controls
-              preload="none"
               src={q.audioUrl}
+              title="Audio soal"
             />
           )}
 

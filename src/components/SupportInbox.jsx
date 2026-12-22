@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { formatDateTimeShort } from "../format";
 import { api } from "../api";
 import { Icon } from "./UI";
 import EmptyState from "./EmptyState";
@@ -15,15 +16,17 @@ function replyLabel(m) {
     : `${role} · ${name}`;
 }
 
+function threadPrefix(t, role) {
+  if (t.lastDirection !== "in") return "";
+  const sender = t.lastSenderRole || "admin";
+  const isMe =
+    (role === "admin" && sender === "admin") ||
+    (role === "guru" && sender === "guru");
+  return isMe ? "Anda: " : `${sender === "guru" ? "Guru" : "Admin"}: `;
+}
+
 function formatTime(value) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleString("id-ID", {
-    day: "2-digit",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  return formatDateTimeShort(value);
 }
 
 export function useSupportUnread() {
@@ -272,32 +275,45 @@ export default function SupportInbox({ role, onRead }) {
 
   return (
     <section className="sinbox">
-      <header className="sinbox-head">
-        <div>
-          <span className="eyebrow">
+      <header className="sinbox-hero">
+        <div className="c4-hero-copy">
+          <span className="c4-eyebrow">
+            <Icon name="mail" size={13} />{" "}
             {role === "admin" ? "INBOX ADMIN" : "INBOX GURU"}
           </span>
-          <h1>Bantuan murid</h1>
+          <h2>Bantuan murid</h2>
           <p>
             {role === "admin"
               ? "Semua percakapan bantuan murid (global) — balas langsung dari sini."
               : "Percakapan bantuan dari murid yang ditugaskan kepada Anda."}
           </p>
         </div>
-        <button
-          className="sinbox-refresh"
-          type="button"
-          onClick={() => {
-            loadThreads();
-            if (activeId) loadThread(activeId);
-          }}
-        >
-          <Icon name="practice" size={16} /> Muat ulang
-        </button>
+        <div className="sinbox-hero-side">
+          <span className={`sinbox-role-badge ${role}`}>
+            <Icon name={role === "admin" ? "user" : "guide"} size={13} />{" "}
+            {role === "admin"
+              ? "Admin · semua murid"
+              : "Guru · murid binaan"}
+          </span>
+          <button
+            className="sinbox-refresh"
+            type="button"
+            onClick={() => {
+              loadThreads();
+              if (activeId) loadThread(activeId);
+            }}
+          >
+            <Icon name="refresh" size={14} /> Muat ulang
+          </button>
+        </div>
       </header>
 
       <div className="sinbox-grid">
         <aside className="sinbox-list">
+          <div className="sinbox-list-head">
+            <span>Percakapan</span>
+            <strong>{threads.length}</strong>
+          </div>
           {threadsState === "loading" && (
             <p className="sinbox-note">Memuat percakapan…</p>
           )}
@@ -331,7 +347,7 @@ export default function SupportInbox({ role, onRead }) {
               <span className="sinbox-thread-main">
                 <strong>{t.studentName}</strong>
                 <span className="sinbox-thread-preview">
-                  {t.lastDirection === "in" ? "Anda: " : ""}
+                  {threadPrefix(t, role)}
                   {t.lastMessage}
                 </span>
               </span>
@@ -369,6 +385,9 @@ export default function SupportInbox({ role, onRead }) {
                       : "Pesan murid untuk guru (Anda)."}
                   </small>
                 </div>
+                <span className={`sinbox-chat-role ${role}`}>
+                  {role === "admin" ? "Admin" : "Guru"}
+                </span>
               </header>
               <div className="sinbox-messages" ref={messagesRef}>
                 {threadState === "loading" && (

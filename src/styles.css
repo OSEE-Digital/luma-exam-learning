@@ -168,6 +168,11 @@ button svg {
   transform: translateY(1px) scale(0.98);
 }
 .mascot {
+  display: block;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 8px 14px rgba(91, 44, 14, 0.14));
   transition: transform 0.18s ease;
   animation: mascot-bob 4.2s ease-in-out infinite;
   transform-origin: center bottom;

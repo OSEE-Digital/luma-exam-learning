@@ -3,6 +3,9 @@ import { api } from "../api";
 import { Icon, Mascot, Spinner, ErrorBox, Modal } from "../components/UI";
 import { formatDate } from "../format";
 import "../roadmap.css";
+import "../osee.css";
+import StudentDailyPanel from "../components/StudentDailyPanel";
+import { SafeAudio, SafeVideo } from "../components/SafeMedia";
 
 const TYPE_META = {
   mockup_vc: { label: "Mockup + Live", icon: "star" },
@@ -74,10 +77,10 @@ function MaterialModal({ materialId, onClose, onCompleted }) {
             <p className="material-text">{material.body}</p>
           )}
           {material.type === "video" && (
-            <video className="material-media" controls src={material.url} />
+            <SafeVideo src={material.url} title={material.title} />
           )}
           {material.type === "audio" && (
-            <audio className="material-media" controls src={material.url} />
+            <SafeAudio src={material.url} title={material.title} />
           )}
           <div className="material-actions">
             {material.completed ? (
@@ -91,6 +94,18 @@ function MaterialModal({ materialId, onClose, onCompleted }) {
         </div>
       )}
     </Modal>
+  );
+}
+
+function ContentRow({ icon, title, chip, chipClass = "muted", onClick }) {
+  return (
+    <button type="button" className="rmp-row" onClick={onClick}>
+      <span className="rmp-row-icon">
+        <Icon name={icon} size={14} />
+      </span>
+      <span className="rmp-row-title">{title}</span>
+      <span className={`rmp-chip ${chipClass}`}>{chip}</span>
+    </button>
   );
 }
 
@@ -131,16 +146,20 @@ export default function Roadmap({ navigate }) {
   if (state === "error") return <ErrorBox error={error} retry={load} />;
   if (state === "not-enrolled")
     return (
-      <div className="rdm">
-        <div className="page-heading">
-          <div>
-            <span className="eyebrow">ROADMAP 7 HARI</span>
-            <h1>Belum ada cycle</h1>
+      <div className="rmp-shell">
+        <header className="rmp-hero">
+          <div className="c4-hero-copy">
+            <span className="c4-eyebrow">
+              <Icon name="flag" size={13} /> ROADMAP 7 HARI
+            </span>
+            <h2>Belum ada cycle</h2>
+            <p>Roadmap akan muncul setelah kamu terdaftar di cycle belajar.</p>
           </div>
-        </div>
-        <section className="roadmap-empty">
+        </header>
+        <section className="rmp-empty">
           <Mascot
             size={164}
+            variant="santai"
             speech="Belum ada cycle, tenang ya!"
             tips={[
               "Belum ada cycle, tenang ya!",
@@ -179,102 +198,169 @@ export default function Roadmap({ navigate }) {
     voucher ? (VOUCHER_LABEL[voucher.status] ?? voucher.status) : "Belum";
   const mockupVoucher = days.find((d) => d.day === 1)?.voucher ?? null;
   const officialVoucher = days.find((d) => d.day === 7)?.voucher ?? null;
+  const dayPct = Math.round((Math.min(data.currentDay, 7) / 7) * 100);
+  const materialPct = totalMaterials
+    ? Math.round((completedMaterials / totalMaterials) * 100)
+    : 0;
+
+  const renderMaterials = (materials) => (
+    <div className="rmp-list">
+      <span className="rmp-list-label">Materi</span>
+      {materials.map((m) => (
+        <ContentRow
+          key={m.id}
+          icon="book"
+          title={m.title}
+          chip={
+            m.completed
+              ? "Selesai"
+              : `${m.type.toUpperCase()}${m.curriculum ? ` · C${m.curriculum}` : ""}`
+          }
+          chipClass={m.completed ? "ok" : "muted"}
+          onClick={() => setOpenMaterial(m.id)}
+        />
+      ))}
+    </div>
+  );
+
+  const renderQuizzes = (quizzes) => (
+    <div className="rmp-list">
+      <span className="rmp-list-label">Quiz</span>
+      {quizzes.map((q) => (
+        <ContentRow
+          key={q.id}
+          icon="target"
+          title={q.title}
+          chip={
+            q.bestScore
+              ? `Skor ${q.bestScore}`
+              : `${q.curriculum ? `C${q.curriculum} · ` : ""}${q.timeLimit ? `${q.timeLimit}s` : "Mulai"}`
+          }
+          onClick={() => navigate(`quiz/${q.id}`)}
+        />
+      ))}
+    </div>
+  );
 
   return (
-    <div className="rdm">
-      <div className="page-heading">
-        <div>
-          <span className="eyebrow">7 HARI MENUJU SIAP</span>
-          <h1>Roadmap belajarmu</h1>
+    <div className="rmp-shell">
+      <StudentDailyPanel compact />
+
+      <header className="rmp-hero">
+        <div className="c4-hero-copy">
+          <span className="c4-eyebrow">
+            <Icon name="flag" size={13} /> 7 HARI MENUJU SIAP
+          </span>
+          <h2>Roadmap belajarmu</h2>
+          <p>
+            Cycle dimulai <strong>{formatDate(data.cycle.day1Date)}</strong>.
+            Setiap hari punya fokusnya sendiri — ikuti berurutan.
+          </p>
         </div>
-        <span className="course-count">Hari {data.currentDay} / 7</span>
-      </div>
-      <p className="roadmap-intro">
-        Cycle ini dimulai <strong>{formatDate(data.cycle.day1Date)}</strong>.
-        Setiap hari punya fokusnya sendiri. Ikuti berurutan.
-      </p>
-      <section className="progress-summary" aria-label="Ringkasan progres">
-        <span className="progress-title">Ringkasan progres</span>
-        <div className="progress-grid">
-          <div className="progress-tile">
-            <span className="progress-tile-head">
-              <span className="progress-tile-icon">
-                <Icon name="flag" size={16} />
-              </span>
-              <span className="progress-tile-label">Hari selesai</span>
-            </span>
-            <strong className="progress-tile-value">{pastCount}/7</strong>
+        <div className="rmp-hero-stats" aria-label="Ringkasan progres">
+          <div className="rmp-stat">
+            <span>Hari berjalan</span>
+            <strong>
+              {data.currentDay}
+              <em>/7</em>
+            </strong>
+            <div className="rmp-bar">
+              <i style={{ width: `${dayPct}%` }} />
+            </div>
           </div>
-          <div className="progress-tile">
-            <span className="progress-tile-head">
-              <span className="progress-tile-icon">
-                <Icon name="book" size={16} />
-              </span>
-              <span className="progress-tile-label">Materi selesai</span>
-            </span>
-            <strong className="progress-tile-value">
+          <div className="rmp-stat">
+            <span>Materi selesai</span>
+            <strong>
+              {completedMaterials}
+              <em>/{totalMaterials}</em>
+            </strong>
+            <div className="rmp-bar">
+              <i style={{ width: `${materialPct}%` }} />
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section className="rmp-progress" aria-label="Ringkasan progres">
+        <div className="rmp-progress-card">
+          <span className="rmp-progress-ico is-orange">
+            <Icon name="flag" size={16} />
+          </span>
+          <div>
+            <span>Hari selesai</span>
+            <strong>{pastCount}/7</strong>
+          </div>
+        </div>
+        <div className="rmp-progress-card">
+          <span className="rmp-progress-ico is-green">
+            <Icon name="book" size={16} />
+          </span>
+          <div>
+            <span>Materi selesai</span>
+            <strong>
               {completedMaterials}/{totalMaterials}
             </strong>
           </div>
-          <div className="progress-tile">
-            <span className="progress-tile-head">
-              <span className="progress-tile-icon">
-                <Icon name="target" size={16} />
-              </span>
-              <span className="progress-tile-label">Quiz dikerjakan</span>
-            </span>
-            <strong className="progress-tile-value">{quizzesDone}</strong>
+        </div>
+        <div className="rmp-progress-card">
+          <span className="rmp-progress-ico is-blue">
+            <Icon name="target" size={16} />
+          </span>
+          <div>
+            <span>Quiz dikerjakan</span>
+            <strong>{quizzesDone}</strong>
           </div>
-          <div className="progress-tile">
-            <span className="progress-tile-head">
-              <span className="progress-tile-icon">
-                <Icon name="practice" size={16} />
-              </span>
-              <span className="progress-tile-label">Kelas berikutnya</span>
-            </span>
-            <strong className="progress-tile-value is-text">
+        </div>
+        <div className="rmp-progress-card">
+          <span className="rmp-progress-ico is-purple">
+            <Icon name="practice" size={16} />
+          </span>
+          <div>
+            <span>Kelas berikutnya</span>
+            <strong className="is-text">
               {nextClass ? `Day ${nextClass.day}` : "Belum dijadwalkan"}
             </strong>
           </div>
-          <div className="progress-tile progress-tile-voucher">
-            <span className="progress-tile-head">
-              <span className="progress-tile-icon">
-                <Icon name="trophy" size={16} />
-              </span>
-              <span className="progress-tile-label">Voucher</span>
-            </span>
-            <span className="progress-voucher-row">
-              Mockup
-              <strong>{voucherLabel(mockupVoucher)}</strong>
-            </span>
-            <span className="progress-voucher-row">
-              Resmi
-              <strong>{voucherLabel(officialVoucher)}</strong>
-            </span>
+        </div>
+        <div className="rmp-progress-card is-voucher">
+          <span className="rmp-progress-ico is-gold">
+            <Icon name="trophy" size={16} />
+          </span>
+          <div>
+            <span>Voucher</span>
+            <div className="rmp-voucher-lines">
+              <small>
+                Mockup · <strong>{voucherLabel(mockupVoucher)}</strong>
+              </small>
+              <small>
+                Resmi · <strong>{voucherLabel(officialVoucher)}</strong>
+              </small>
+            </div>
           </div>
         </div>
       </section>
-      <ol className="roadmap-days">
+
+      <ol className="rmp-days">
         {data.days.map((d) => (
-          <li className={`roadmap-day ${d.status}`} key={d.day}>
-            <div className="roadmap-day-badge" aria-hidden="true">
+          <li className={`rmp-day is-${d.status}`} key={d.day}>
+            <div className="rmp-day-badge" aria-hidden="true">
               <span>DAY</span>
               <strong>{d.day}</strong>
             </div>
-            <div className="roadmap-day-body">
-              <div className="roadmap-day-head">
-                <span className={`roadmap-type ${d.type}`}>
-                  <Icon name={TYPE_META[d.type].icon} size={16} />
+            <div className="rmp-day-body">
+              <div className="rmp-day-head">
+                <span className={`rmp-type is-${d.type}`}>
+                  <Icon name={TYPE_META[d.type].icon} size={14} />
                   {TYPE_META[d.type].label}
                 </span>
-                <span className={`roadmap-status ${d.status}`}>
+                <span className={`rmp-status is-${d.status}`}>
                   {STATUS_LABEL[d.status]}
                 </span>
               </div>
               <h2>{d.title}</h2>
 
               {d.subjects && (
-                <ul className="roadmap-subjects">
+                <ul className="rmp-subject-chips">
                   {d.subjects.map((s) => (
                     <li key={s}>{s}</li>
                   ))}
@@ -282,12 +368,14 @@ export default function Roadmap({ navigate }) {
               )}
 
               {d.bank && bankTotal(d.bank) > 0 && (
-                <div className="roadmap-bank">
-                  <span className="roadmap-bank-label">
-                    <Icon name="book" size={16} /> Bank soal · rotasi #
+                <div className="rmp-bank">
+                  <span className="rmp-bank-label">
+                    <Icon name="book" size={14} /> Bank soal · rotasi #
                     {d.bank.rotationWeek}
                   </span>
-                  <span className="chip muted">{bankTotal(d.bank)} soal</span>
+                  <span className="rmp-chip muted">
+                    {bankTotal(d.bank)} soal
+                  </span>
                   <a className="btn secondary small" href="#/bank">
                     Buka bank
                   </a>
@@ -295,7 +383,7 @@ export default function Roadmap({ navigate }) {
               )}
 
               {d.subjects ? (
-                <div className="subject-groups">
+                <div className="rmp-subject-grid">
                   {SUBJECTS.map((s) => {
                     const subjectMaterials = d.materials.filter(
                       (m) => m.section === s.key,
@@ -304,109 +392,48 @@ export default function Roadmap({ navigate }) {
                       (q) => q.section === s.key,
                     );
                     return (
-                      <div className="subject-block" key={s.key}>
-                        <div className="subject-block-head">
-                          <span className="subject-block-name">{s.label}</span>
-                        </div>
-
-                        {subjectMaterials.length > 0 && (
-                          <div className="content-list">
-                            <span className="content-label">Materi</span>
-                            {subjectMaterials.map((m) => (
-                              <button
-                                key={m.id}
-                                className="content-row"
-                                onClick={() => setOpenMaterial(m.id)}
-                              >
-                                <Icon name="book" size={16} />
-                                <span>{m.title}</span>
-                                <span
-                                  className={`chip ${m.completed ? "ok" : "muted"}`}
-                                >
-                                  {m.completed
-                                    ? "Selesai"
-                                    : m.type.toUpperCase()}
-                                </span>
-                              </button>
-                            ))}
-                          </div>
-                        )}
-
-                        {subjectQuizzes.length > 0 && (
-                          <div className="content-list">
-                            <span className="content-label">Quiz</span>
-                            {subjectQuizzes.map((q) => (
-                              <button
-                                key={q.id}
-                                className="content-row"
-                                onClick={() => navigate(`quiz/${q.id}`)}
-                              >
-                                <Icon name="target" size={16} />
-                                <span>{q.title}</span>
-                                <span className="chip muted">
-                                  {q.bestScore
-                                    ? `Skor ${q.bestScore}`
-                                    : q.timeLimit
-                                      ? `${q.timeLimit}s`
-                                      : "Mulai"}
-                                </span>
-                              </button>
-                            ))}
-                          </div>
-                        )}
-
+                      <section className="rmp-subject" key={s.key}>
+                        <header className="rmp-subject-head">
+                          <span className={`rmp-subject-dot ${s.key}`} />
+                          <span>{s.label}</span>
+                        </header>
+                        {subjectMaterials.length > 0 &&
+                          renderMaterials(subjectMaterials)}
+                        {subjectQuizzes.length > 0 &&
+                          renderQuizzes(subjectQuizzes)}
                         {subjectMaterials.length === 0 &&
                           subjectQuizzes.length === 0 && (
-                            <span className="subject-empty">
+                            <span className="rmp-subject-empty">
                               Belum ada materi atau quiz.
                             </span>
                           )}
-                      </div>
+                      </section>
                     );
                   })}
                 </div>
               ) : (
                 <>
-                  {d.materials.length > 0 && (
-                    <div className="content-list">
-                      <span className="content-label">Materi</span>
-                      {d.materials.map((m) => (
-                        <button
-                          key={m.id}
-                          className="content-row"
-                          onClick={() => setOpenMaterial(m.id)}
-                        >
-                          <Icon name="book" size={16} />
-                          <span>{m.title}</span>
-                          <span
-                            className={`chip ${m.completed ? "ok" : "muted"}`}
-                          >
-                            {m.completed ? "Selesai" : m.type.toUpperCase()}
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  )}
+                  {d.materials?.length > 0 && renderMaterials(d.materials)}
 
                   {d.type === "post_test" ? (
-                    <div className="post-test">
-                      <div className="post-test-head">
-                        <span className="post-test-title">
-                          <Icon name="target" size={18} /> Post-Test
+                    <div className="rmp-posttest">
+                      <div className="rmp-posttest-head">
+                        <span className="rmp-posttest-title">
+                          <Icon name="target" size={16} /> Post-Test
                         </span>
-                        <span className="post-test-sub">
+                        <span className="rmp-posttest-sub">
                           Uji pemahamanmu di akhir cycle.
                         </span>
                       </div>
                       {d.quizzes.length > 0 ? (
-                        <div className="post-test-list">
+                        <div className="rmp-posttest-list">
                           {d.quizzes.map((q) => (
-                            <div className="post-test-item" key={q.id}>
-                              <span className="post-test-item-title">
+                            <div className="rmp-posttest-item" key={q.id}>
+                              <span className="rmp-posttest-item-title">
                                 {q.title}
                               </span>
                               {q.bestScore > 0 && (
-                                <span className="chip ok">
+                                <span className="rmp-chip ok">
                                   Skor {q.bestScore}
                                 </span>
                               )}
@@ -414,51 +441,30 @@ export default function Roadmap({ navigate }) {
                                 className="btn primary small"
                                 onClick={() => navigate(`quiz/${q.id}`)}
                               >
-                                <Icon name="target" size={16} /> Mulai Post-Test
+                                <Icon name="target" size={14} /> Mulai Post-Test
                               </button>
                             </div>
                           ))}
                         </div>
                       ) : (
-                        <p className="post-test-empty">
+                        <p className="rmp-posttest-empty">
                           Guru belum menetapkan post-test.
                         </p>
                       )}
                     </div>
                   ) : (
-                    d.quizzes.length > 0 && (
-                      <div className="content-list">
-                        <span className="content-label">Quiz</span>
-                        {d.quizzes.map((q) => (
-                          <button
-                            key={q.id}
-                            className="content-row"
-                            onClick={() => navigate(`quiz/${q.id}`)}
-                          >
-                            <Icon name="target" size={16} />
-                            <span>{q.title}</span>
-                            <span className="chip muted">
-                              {q.bestScore
-                                ? `Skor ${q.bestScore}`
-                                : q.timeLimit
-                                  ? `${q.timeLimit}s`
-                                  : "Mulai"}
-                            </span>
-                          </button>
-                        ))}
-                      </div>
-                    )
+                    d.quizzes.length > 0 && renderQuizzes(d.quizzes)
                   )}
                 </>
               )}
 
-              <div className="roadmap-actions">
+              <div className="rmp-actions">
                 {d.classSession && (
                   <button
                     className="btn primary small"
                     onClick={() => navigate(`class/${d.classSession.id}`)}
                   >
-                    <Icon name="practice" size={16} /> Masuk Kelas
+                    <Icon name="practice" size={14} /> Masuk Kelas
                   </button>
                 )}
                 {d.voucher && (
@@ -466,14 +472,14 @@ export default function Roadmap({ navigate }) {
                     className="btn secondary small"
                     onClick={() => navigate("vouchers")}
                   >
-                    <Icon name="trophy" size={16} /> Voucher{" "}
+                    <Icon name="trophy" size={14} /> Voucher{" "}
                     {d.voucher.type === "mockup" ? "Mockup" : "Resmi"} ·{" "}
                     {VOUCHER_LABEL[d.voucher.status] ?? d.voucher.status}
                   </button>
                 )}
                 {!d.classSession && d.hasClass && (
-                  <span className="roadmap-chip">
-                    <Icon name="practice" size={15} /> Kelas belum dijadwalkan
+                  <span className="rmp-wait-chip">
+                    <Icon name="practice" size={14} /> Kelas belum dijadwalkan
                   </span>
                 )}
               </div>
@@ -481,10 +487,12 @@ export default function Roadmap({ navigate }) {
           </li>
         ))}
       </ol>
-      <p className="muted-note">
+
+      <p className="rmp-footnote">
         Materi, quiz, dan kelas muncul sesuai jadwal hari. Tandai materi selesai
         agar guru bisa memantau progresmu.
       </p>
+
       {openMaterial && (
         <MaterialModal
           materialId={openMaterial}

@@ -289,17 +289,35 @@ export default function App() {
         onFinished={() => setData(null)}
       />
     );
-  if (route === "quiz-session")
+  if (route === "quiz-session" || route.startsWith("quiz-session/")) {
+    const parts = route.split("/");
+    let initialSubject = null;
+    let initialDay = null;
+    let initialSessionId = null;
+    if (parts[1] === "session" && parts[2]) initialSessionId = parts[2];
+    else if (parts[1] === "personalized") initialSubject = "personalized";
+    else if (parts[1]) initialSubject = parts[1];
+    const dayCandidate =
+      initialSubject === "personalized" ? parts[2] : parts[2];
+    if (initialSubject && dayCandidate) {
+      const parsedDay = Number(dayCandidate);
+      if (Number.isInteger(parsedDay)) initialDay = parsedDay;
+    }
     return (
       <QuizSession
         key={route}
         user={user}
+        initialSubject={initialSubject}
+        initialDay={initialDay}
+        initialSessionId={initialSessionId}
+        autoStart={Boolean(initialSubject)}
         onExit={() => {
           setData(null);
-          navigate("bank");
+          navigate("padepokan");
         }}
       />
     );
+  }
   if (route.startsWith("session/"))
     return (
       <Session

@@ -2,7 +2,11 @@ import React, { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { Brand, Icon } from "../components/UI";
 import AvatarPicker from "../components/AvatarPicker";
-import { DEFAULT_AVATAR_ID } from "../components/Avatar";
+import {
+  CharacterAvatar,
+  DEFAULT_AVATAR_ID,
+  getAvatarMeta,
+} from "../components/Avatar";
 import "../auth.css";
 
 function computeAuthScale() {
@@ -32,6 +36,7 @@ export default function Auth({ onAuthenticated }) {
     [goal, setGoal] = useState(20),
     [avatarId, setAvatarId] = useState(DEFAULT_AVATAR_ID);
   const isLogin = mode === "login";
+  const selectedAvatarMeta = getAvatarMeta(avatarId);
   const speechTips = isLogin
     ? [
         "Senang melihatmu lagi.",
@@ -116,7 +121,7 @@ export default function Auth({ onAuthenticated }) {
               >
                 <img
                   className={hop ? "au-mascot-art hop" : "au-mascot-art"}
-                  src="/sinau/mascot-auth.png"
+                  src="/sinau/mascot-auth.png?v=2"
                   alt=""
                   width="322"
                   height="261"
@@ -220,6 +225,22 @@ export default function Auth({ onAuthenticated }) {
                   </label>
                   <fieldset className="au-fieldset au-avatar-field">
                     <legend>PILIH KARAKTER AVATAR</legend>
+                    <div className="au-avatar-preview">
+                      <span className="au-avatar-preview-art">
+                        <CharacterAvatar
+                          avatarId={avatarId}
+                          size={48}
+                          label={`Avatar ${selectedAvatarMeta.name}`}
+                        />
+                      </span>
+                      <span className="au-avatar-preview-text">
+                        <strong>{selectedAvatarMeta.name}</strong>
+                        <span>{selectedAvatarMeta.tagline}</span>
+                      </span>
+                      <span className="au-avatar-preview-check">
+                        <Icon name="check" size={11} /> Dipilih
+                      </span>
+                    </div>
                     <AvatarPicker
                       compact
                       showHeader={false}

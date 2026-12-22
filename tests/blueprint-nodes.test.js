@@ -220,12 +220,30 @@ test("hari 2 nodes are locked without pre_test, then expose five nodes when unlo
       res.body.nodes.map((n) => n.key),
       ["listening", "structure", "written", "additional", "roblox"],
     );
-    const byKey = Object.fromEntries(res.body.nodes.map((n) => [n.key, n]));
+    let byKey = Object.fromEntries(res.body.nodes.map((n) => [n.key, n]));
     for (const node of res.body.nodes) {
-      assert.equal(node.durationMin, 45);
+      assert.equal(node.durationMin, node.key === "roblox" ? 30 : 45);
       assert.equal(node.completed, false);
-      assert.equal(node.status, "available");
+      assert.equal(
+        node.status,
+        node.key === "listening"
+          ? "in_progress"
+          : node.key === "roblox"
+            ? "available"
+            : "locked",
+      );
     }
+
+    for (const key of ["structure", "written", "additional"])
+      assert.deepEqual(byKey[key].parts, {});
+    for (const node of ["listening", "structure", "written", "additional"]) {
+      const completed = await student.agent
+        .post(`/api/blueprint/nodes/2/${node}/complete`)
+        .send({});
+      assert.equal(completed.status, 200);
+    }
+    const unlocked = await student.agent.get("/api/blueprint/days/2/nodes");
+    byKey = Object.fromEntries(unlocked.body.nodes.map((n) => [n.key, n]));
 
     const listening = byKey.listening;
     assert.equal(listening.title, "Listening");
@@ -256,7 +274,8 @@ test("hari 2 nodes are locked without pre_test, then expose five nodes when unlo
       type: "quiz",
       subject: "listening",
       questionCount: 5,
-      href: "#/quiz-session",
+      canStart: false,
+      href: "#/quiz-session/listening",
     });
 
     assert.equal(byKey.structure.title, "Structure");
@@ -324,10 +343,18 @@ test("completing nodes is idempotent, gated, and reflected in progress", async (
       .send({});
     assert.equal(again.status, 200);
 
-    const additional = await student.agent
+    const blockedAdditional = await student.agent
       .post("/api/blueprint/nodes/2/additional/complete")
       .send({});
-    assert.equal(additional.status, 200);
+    assert.equal(blockedAdditional.status, 403);
+    assert.equal(blockedAdditional.body.code, "NODE_LOCKED");
+
+    for (const node of ["structure", "written", "additional"]) {
+      const doneNext = await student.agent
+        .post(`/api/blueprint/nodes/2/${node}/complete`)
+        .send({});
+      assert.equal(doneNext.status, 200);
+    }
 
     const roblox = await student.agent
       .post("/api/blueprint/nodes/2/roblox/complete")
@@ -364,8 +391,8 @@ test("completing nodes is idempotent, gated, and reflected in progress", async (
     ]);
     assert.equal(progress.body.days["2"].listening, true);
     assert.equal(progress.body.days["2"].additional, true);
-    assert.equal(progress.body.days["2"].structure, false);
-    assert.equal(progress.body.days["2"].written, false);
+    assert.equal(progress.body.days["2"].structure, true);
+    assert.equal(progress.body.days["2"].written, true);
     assert.equal(progress.body.days["2"].roblox, false);
     assert.equal(progress.body.days["3"].listening, false);
 
@@ -374,7 +401,9 @@ test("completing nodes is idempotent, gated, and reflected in progress", async (
     const byKey = Object.fromEntries(nodes.body.nodes.map((n) => [n.key, n]));
     assert.equal(byKey.listening.completed, true);
     assert.equal(byKey.listening.status, "completed");
+    assert.equal(byKey.structure.status, "completed");
     assert.equal(byKey.roblox.completed, false);
+    assert.equal(byKey.roblox.status, "available");
   } finally {
     c.close();
   }
@@ -423,7 +452,7 @@ test("time drip policy unlocks Hari 2 at 00:00 WIB boundary", async () => {
     const additional = onTarget.body.nodes.find(
       (node) => node.key === "additional",
     );
-    assert.deepEqual(additional.parts.materials, []);
+    assert.deepEqual(additional.parts, {});
 
     const completed = await student.agent
       .post("/api/blueprint/nodes/2/listening/complete")

@@ -49,3 +49,37 @@ export async function api(
     signal?.removeEventListener("abort", abort);
   }
 }
+
+export async function apiUpload(
+  path,
+  formData,
+  { method = "POST", timeoutMs = 120000 } = {},
+) {
+  const control = new AbortController();
+  const timer = setTimeout(() => control.abort(), timeoutMs);
+  try {
+    const response = await fetch(`/api${path}`, {
+      method,
+      credentials: "same-origin",
+      body: formData,
+      signal: control.signal,
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const error = Object.assign(
+        new Error(data.error || "Upload belum berhasil."),
+        { status: response.status, code: data.code },
+      );
+      throw error;
+    }
+    return data;
+  } catch (error) {
+    if (error.name === "AbortError")
+      throw new Error("Upload terlalu lama. Coba lagi dengan file lebih kecil.");
+    if (error instanceof TypeError)
+      throw new Error("Koneksi terputus saat upload. Coba lagi.");
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}

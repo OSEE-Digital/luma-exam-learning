@@ -20,9 +20,37 @@ function sanitizeWhatsapp(raw) {
   return digits.startsWith("0") ? "62" + digits.slice(1) : digits;
 }
 
-function guruCanAccessStudent(db, guruId, studentId) {
+function guruOwnerSql(alias, withTeacherColumn = false) {
+  const ownTeacher = withTeacherColumn ? `${alias}.teacher_id, ` : "";
+  return `COALESCE(${ownTeacher}(SELECT e.teacher_id FROM enrollments e WHERE e.user_id=${alias}.user_id AND e.status='active' ORDER BY e.created_at DESC LIMIT 1), (SELECT u.teacher_id FROM users u WHERE u.id=${alias}.user_id), (SELECT m2.teacher_id FROM support_messages m2 WHERE m2.user_id=${alias}.user_id AND m2.recipient_role='guru' AND m2.teacher_id IS NOT NULL ORDER BY m2.created_at DESC, m2.rowid DESC LIMIT 1), (SELECT g.id FROM users g WHERE g.role='guru' ORDER BY g.created_at ASC LIMIT 1))`;
+}
+
+function effectiveTeacherId(db, studentId) {
   const assigned = assignedTeacherId(db, studentId);
-  if (assigned) return assigned === guruId;
+  if (assigned) return assigned;
+  const latest = db
+    .prepare(
+      "SELECT teacher_id FROM support_messages WHERE user_id=? AND recipient_role='guru' AND teacher_id IS NOT NULL ORDER BY created_at DESC, rowid DESC LIMIT 1",
+    )
+    .get(studentId);
+  if (latest?.teacher_id) return latest.teacher_id;
+  const legacy = db
+    .prepare(
+      "SELECT 1 FROM support_messages WHERE user_id=? AND recipient_role='guru' AND teacher_id IS NULL LIMIT 1",
+    )
+    .get(studentId);
+  if (!legacy) return null;
+  const firstGuru = db
+    .prepare(
+      "SELECT id FROM users WHERE role='guru' ORDER BY created_at ASC LIMIT 1",
+    )
+    .get();
+  return firstGuru?.id ?? null;
+}
+
+function guruCanAccessStudent(db, guruId, studentId) {
+  const owner = effectiveTeacherId(db, studentId);
+  if (owner) return owner === guruId;
   const directed = db
     .prepare(
       "SELECT 1 FROM support_messages WHERE user_id=? AND recipient_role='guru' AND teacher_id=? LIMIT 1",
@@ -170,7 +198,7 @@ export function installSupport({ app, db, now, requireUser }) {
 
   const notifyReplies = (inserted) => {
     for (const item of inserted) {
-      const teacherId = assignedTeacherId(db, item.userId);
+      const teacherId = effectiveTeacherId(db, item.userId);
       broadcast((user) => user.id === item.userId, {
         type: "support",
         kind: "reply",
@@ -469,7 +497,7 @@ export function installSupport({ app, db, now, requireUser }) {
     if (req.user.role === "guru") {
       const row = db
         .prepare(
-          "SELECT COUNT(*) AS n FROM support_messages WHERE recipient_role='guru' AND teacher_id=? AND created_at > ?",
+          `SELECT COUNT(*) AS n FROM support_messages m WHERE m.recipient_role='guru' AND ${guruOwnerSql("m", true)} = ? AND m.created_at > ?`,
         )
         .get(req.user.id, lastRead);
       return res.json({ unread: row?.n || 0 });
@@ -512,15 +540,15 @@ export function installSupport({ app, db, now, requireUser }) {
     const messageRows = isGuru
       ? db
           .prepare(
-            `SELECT m.user_id, m.body, m.created_at, 'out' AS direction, u.name AS student_name, u.avatar_id AS student_avatar_id
+            `SELECT m.user_id, m.body, m.created_at, 'out' AS direction, NULL AS thread_role, u.name AS student_name, u.avatar_id AS student_avatar_id
              FROM support_messages m JOIN users u ON u.id=m.user_id
-             WHERE m.recipient_role='guru' AND m.teacher_id=?
+             WHERE m.recipient_role='guru' AND ${guruOwnerSql("m", true)} = ?
              ORDER BY m.created_at DESC, m.rowid DESC LIMIT 200`,
           )
           .all(req.user.id)
       : db
           .prepare(
-            `SELECT m.user_id, m.body, m.created_at, 'out' AS direction, u.name AS student_name, u.avatar_id AS student_avatar_id
+            `SELECT m.user_id, m.body, m.created_at, 'out' AS direction, NULL AS thread_role, u.name AS student_name, u.avatar_id AS student_avatar_id
              FROM support_messages m JOIN users u ON u.id=m.user_id
              ORDER BY m.created_at DESC, m.rowid DESC LIMIT 200`,
           )
@@ -528,17 +556,16 @@ export function installSupport({ app, db, now, requireUser }) {
     const replyRows = isGuru
       ? db
           .prepare(
-            `SELECT r.user_id, r.body, r.created_at, 'in' AS direction, u.name AS student_name, u.avatar_id AS student_avatar_id
+            `SELECT r.user_id, r.body, r.created_at, 'in' AS direction, r.thread_role, u.name AS student_name, u.avatar_id AS student_avatar_id
              FROM support_replies r JOIN users u ON u.id=r.user_id
-             WHERE r.thread_role='guru'
-               AND EXISTS (SELECT 1 FROM support_messages m
-                           WHERE m.user_id=r.user_id AND m.recipient_role='guru' AND m.teacher_id=?)
+             WHERE ${guruOwnerSql("r")} = ?
+               AND (r.thread_role='admin' OR r.thread_role IS NULL OR (r.thread_role='guru' AND (r.sender_user_id=? OR r.sender_user_id IS NULL)))
              ORDER BY r.created_at DESC, r.rowid DESC LIMIT 200`,
           )
-          .all(req.user.id)
+          .all(req.user.id, req.user.id)
       : db
           .prepare(
-            `SELECT r.user_id, r.body, r.created_at, 'in' AS direction, u.name AS student_name, u.avatar_id AS student_avatar_id
+            `SELECT r.user_id, r.body, r.created_at, 'in' AS direction, r.thread_role, u.name AS student_name, u.avatar_id AS student_avatar_id
              FROM support_replies r JOIN users u ON u.id=r.user_id
              ORDER BY r.created_at DESC, r.rowid DESC LIMIT 200`,
           )
@@ -554,6 +581,12 @@ export function installSupport({ app, db, now, requireUser }) {
           lastMessage: row.body,
           lastAt: row.created_at,
           lastDirection: row.direction,
+          lastSenderRole:
+            row.direction === "in"
+              ? row.thread_role === "guru"
+                ? "guru"
+                : "admin"
+              : null,
         });
       }
     }
@@ -574,7 +607,7 @@ export function installSupport({ app, db, now, requireUser }) {
     const sent = isGuru
       ? db
           .prepare(
-            "SELECT * FROM support_messages WHERE user_id=? AND recipient_role='guru' AND teacher_id=? ORDER BY created_at ASC, rowid ASC LIMIT 100",
+            `SELECT m.* FROM support_messages m WHERE m.user_id=? AND m.recipient_role='guru' AND ${guruOwnerSql("m", true)} = ? ORDER BY m.created_at ASC, m.rowid ASC LIMIT 100`,
           )
           .all(student.id, req.user.id)
       : db
@@ -585,9 +618,9 @@ export function installSupport({ app, db, now, requireUser }) {
     const replies = isGuru
       ? db
           .prepare(
-            "SELECT * FROM support_replies WHERE user_id=? AND thread_role='guru' AND (sender_user_id=? OR sender_user_id IS NULL) ORDER BY created_at ASC, rowid ASC LIMIT 100",
+            `SELECT r.* FROM support_replies r WHERE r.user_id=? AND ${guruOwnerSql("r")} = ? AND (r.thread_role='admin' OR r.thread_role IS NULL OR (r.thread_role='guru' AND (r.sender_user_id=? OR r.sender_user_id IS NULL))) ORDER BY r.created_at ASC, r.rowid ASC LIMIT 100`,
           )
-          .all(student.id, req.user.id)
+          .all(student.id, req.user.id, req.user.id)
       : db
           .prepare(
             "SELECT * FROM support_replies WHERE user_id=? ORDER BY created_at ASC, rowid ASC LIMIT 100",
@@ -637,7 +670,7 @@ export function installSupport({ app, db, now, requireUser }) {
         fail(403, "Ini bukan murid yang ditugaskan kepada Anda.", "FORBIDDEN");
       const hasThread = db
         .prepare(
-          "SELECT id FROM support_messages WHERE user_id=? AND recipient_role='guru' AND teacher_id=? LIMIT 1",
+          `SELECT id FROM support_messages m WHERE m.user_id=? AND m.recipient_role='guru' AND ${guruOwnerSql("m", true)} = ? LIMIT 1`,
         )
         .get(student.id, req.user.id);
       if (!hasThread)
@@ -680,7 +713,7 @@ export function installSupport({ app, db, now, requireUser }) {
       reply: replyPayload,
     });
     const teacherId =
-      assignedTeacherId(db, student.id) || (isGuru ? req.user.id : null);
+      effectiveTeacherId(db, student.id) || (isGuru ? req.user.id : null);
     broadcast(
       (user) =>
         user.role === "admin" ||

@@ -1,6 +1,12 @@
 import { newId, tokenDigest } from "./auth.js";
 import { transact } from "./db.js";
 import { gradeAnswer, publicQuestion, answerLabel } from "./grading.js";
+import { feedbackForUser } from "./feedback.js";
+import { personalizedForUser } from "./personalized.js";
+import { mediaDirectory, parseMultipart, readRawBody } from "./media.js";
+import { parseTabularFile, rowsToObjects } from "./tabular.js";
+import { existsSync, unlinkSync } from "node:fs";
+import path from "node:path";
 
 const DAY = 86400000;
 const WIB = 7 * 3600000;
@@ -75,16 +81,44 @@ export function installProgram({ app, db, now, requireUser, requireRole }) {
     sectionLabel: SECTION_LABEL[m.section],
     body: m.body ?? null,
     url: m.url ?? null,
+    description: m.description ?? null,
+    curriculum: m.curriculum ?? null,
+    mediaId: m.media_id ?? null,
+    position: m.position ?? 0,
     completed: Boolean(done),
   });
-  app.get("/api/materials", requireUser, staff, (_req, res) =>
-    res.json({
-      materials: db
+  app.get("/api/materials", requireUser, staff, (req, res) => {
+    const type =
+      typeof req.query.type === "string" && req.query.type
+        ? req.query.type
+        : "";
+    const curriculum = Number(req.query.curriculum);
+    let rows;
+    if (type && [1, 2, 3, 4].includes(curriculum)) {
+      rows = db
+        .prepare(
+          "SELECT * FROM materials WHERE type=? AND curriculum=? ORDER BY position, created_at DESC",
+        )
+        .all(type, curriculum);
+    } else if (type) {
+      rows = db
+        .prepare(
+          "SELECT * FROM materials WHERE type=? ORDER BY position, created_at DESC",
+        )
+        .all(type);
+    } else if ([1, 2, 3, 4].includes(curriculum)) {
+      rows = db
+        .prepare(
+          "SELECT * FROM materials WHERE curriculum=? ORDER BY position, created_at DESC",
+        )
+        .all(curriculum);
+    } else {
+      rows = db
         .prepare("SELECT * FROM materials ORDER BY created_at DESC")
-        .all()
-        .map((m) => projectMaterial(m)),
-    }),
-  );
+        .all();
+    }
+    res.json({ materials: rows.map((m) => projectMaterial(m)) });
+  });
   app.get("/api/materials/:id", requireUser, (req, res) => {
     const m = db
       .prepare("SELECT * FROM materials WHERE id=?")
@@ -97,8 +131,14 @@ export function installProgram({ app, db, now, requireUser, requireRole }) {
       .get(req.user.id, m.id);
     res.json({ material: projectMaterial(m, done) });
   });
+  const parseCurriculum = (value) => {
+    if (value === undefined || value === null || value === "") return null;
+    const curriculum = Number(value);
+    if (![1, 2, 3, 4].includes(curriculum)) fail(400, "Kurikulum harus 1–4.");
+    return curriculum;
+  };
   const validateMaterial = (body) => {
-    const { type, title, section, body: text, url } = body ?? {};
+    const { type, title, section, body: text, url, description } = body ?? {};
     if (!["text", "video", "audio"].includes(type))
       fail(400, "Tipe materi tidak valid.");
     if (
@@ -112,22 +152,32 @@ export function installProgram({ app, db, now, requireUser, requireRole }) {
       fail(400, "Materi teks butuh isi.");
     if (
       type !== "text" &&
-      (typeof url !== "string" || !/^https?:\/\//.test(url))
+      (typeof url !== "string" || !/^(https?:\/\/|\/api\/media\/)/.test(url))
     )
       fail(400, "Materi video/audio butuh URL http(s) yang valid.");
+    const curriculum = parseCurriculum(body?.curriculum);
+    if (
+      description !== undefined &&
+      description !== null &&
+      (typeof description !== "string" || description.length > 2000)
+    )
+      fail(400, "Deskripsi maksimal 2000 karakter.");
     return {
       type,
       title: title.trim(),
       section,
       body: type === "text" ? text : null,
       url: type === "text" ? null : url,
+      description:
+        typeof description === "string" ? description.trim() || null : null,
+      curriculum,
     };
   };
   app.post("/api/materials", requireUser, staff, (req, res) => {
     const data = validateMaterial(req.body);
     const id = newId();
     db.prepare(
-      "INSERT INTO materials(id,type,title,section,body,url,created_by,created_at) VALUES(?,?,?,?,?,?,?,?)",
+      "INSERT INTO materials(id,type,title,section,body,url,created_by,created_at,curriculum,description,position) VALUES(?,?,?,?,?,?,?,?,?,?,0)",
     ).run(
       id,
       data.type,
@@ -137,6 +187,8 @@ export function installProgram({ app, db, now, requireUser, requireRole }) {
       data.url,
       req.user.id,
       now(),
+      data.curriculum,
+      data.description,
     );
     res.status(201).json({
       material: projectMaterial(
@@ -144,11 +196,233 @@ export function installProgram({ app, db, now, requireUser, requireRole }) {
       ),
     });
   });
+  app.patch("/api/materials/:id", requireUser, staff, (req, res) => {
+    const m = db
+      .prepare("SELECT * FROM materials WHERE id=?")
+      .get(req.params.id);
+    if (!m) fail(404, "Materi tidak ditemukan.");
+    const payload = req.body ?? {};
+    const merged = {
+      type: payload.type ?? m.type,
+      title: payload.title ?? m.title,
+      section: payload.section ?? m.section,
+      body: payload.body ?? m.body,
+      url: payload.url ?? m.url,
+      description:
+        payload.description !== undefined
+          ? payload.description
+          : (m.description ?? null),
+      curriculum:
+        payload.curriculum !== undefined
+          ? payload.curriculum
+          : (m.curriculum ?? null),
+    };
+    const data = validateMaterial(merged);
+    db.prepare(
+      "UPDATE materials SET type=?,title=?,section=?,body=?,url=?,description=?,curriculum=? WHERE id=?",
+    ).run(
+      data.type,
+      data.title,
+      data.section,
+      data.body,
+      data.url,
+      data.description,
+      data.curriculum,
+      m.id,
+    );
+    res.json({
+      material: projectMaterial(
+        db.prepare("SELECT * FROM materials WHERE id=?").get(m.id),
+      ),
+    });
+  });
   app.delete("/api/materials/:id", requireUser, staff, (req, res) => {
-    const r = db.prepare("DELETE FROM materials WHERE id=?").run(req.params.id);
-    if (!r.changes) fail(404, "Materi tidak ditemukan.");
+    const m = db
+      .prepare("SELECT * FROM materials WHERE id=?")
+      .get(req.params.id);
+    if (!m) fail(404, "Materi tidak ditemukan.");
+    const media = m.media_id
+      ? db.prepare("SELECT * FROM media_assets WHERE id=?").get(m.media_id)
+      : null;
+    db.prepare("DELETE FROM materials WHERE id=?").run(m.id);
+    if (m.media_id) {
+      db.prepare("DELETE FROM media_assets WHERE id=?").run(m.media_id);
+      if (media) {
+        try {
+          const abs = path.join(mediaDirectory(), media.filename);
+          if (existsSync(abs)) unlinkSync(abs);
+        } catch {
+          // File may already be missing; database cleanup still applies.
+        }
+      }
+    }
     res.json({ ok: true });
   });
+
+  app.post(
+    "/api/materials/bulk",
+    requireUser,
+    staff,
+    async (req, res, next) => {
+      try {
+        let rowsRaw;
+        let filename = req.body?.filename ?? "";
+        if (
+          String(req.headers["content-type"] || "")
+            .toLowerCase()
+            .startsWith("multipart/form-data")
+        ) {
+          const boundaryMatch = /boundary=(?:"([^"]+)"|([^;]+))/i.exec(
+            req.headers["content-type"],
+          );
+          if (!boundaryMatch) fail(400, "Boundary upload tidak valid.");
+          const buffer = await readRawBody(req, 8 * 1024 * 1024);
+          const { fields, files } = parseMultipart(
+            buffer,
+            boundaryMatch[1] || boundaryMatch[2],
+          );
+          const file = files.file;
+          if (!file || !file.data?.length)
+            fail(400, "File impor wajib dipilih.");
+          filename = file.filename || filename || "import.csv";
+          rowsRaw = parseTabularFile({ filename, content: file.data });
+          if (
+            fields.format === "csv" &&
+            !filename.toLowerCase().endsWith(".csv")
+          )
+            rowsRaw = parseTabularFile({
+              filename: "import.csv",
+              content: file.data,
+            });
+        } else {
+          if (typeof req.body?.csv === "string" && req.body.csv.trim()) {
+            rowsRaw = parseTabularFile({
+              filename: filename || "import.csv",
+              content: req.body.csv,
+            });
+          } else if (typeof req.body?.base64 === "string" && req.body.base64) {
+            rowsRaw = parseTabularFile({
+              filename: filename || "import.xlsx",
+              content: Buffer.from(req.body.base64, "base64"),
+            });
+          } else fail(400, "Kirim csv atau file CSV/XLSX.");
+        }
+        const rows = rowsToObjects(rowsRaw);
+        const existing = new Set(
+          db
+            .prepare("SELECT title,type,section FROM materials")
+            .all()
+            .map(
+              (row) =>
+                `${row.title.trim().toLowerCase()}|${row.type}|${row.section}`,
+            ),
+        );
+        const seen = new Set();
+        const report = [];
+        let created = 0;
+        let skipped = 0;
+        let failed = 0;
+        const insert = db.prepare(
+          "INSERT INTO materials(id,type,title,section,body,url,created_by,created_at,curriculum,description,position) VALUES(?,?,?,?,?,?,?,?,?,?,0)",
+        );
+        transact(db, () => {
+          rows.forEach((row, index) => {
+            const line = index + 2;
+            const rawTitle =
+              row.title ?? row.judul ?? row.nama ?? row.name ?? "";
+            const title = String(rawTitle).trim();
+            const rawType = String(row.type ?? row.tipe ?? "text")
+              .trim()
+              .toLowerCase();
+            const typeMap = {
+              teks: "text",
+              video: "video",
+              audio: "audio",
+              text: "text",
+            };
+            const type = typeMap[rawType] ?? rawType;
+            const section = String(
+              row.section ?? row.mapel ?? row.subject ?? "",
+            )
+              .trim()
+              .toLowerCase();
+            const body = String(
+              row.body ?? row.isi ?? row.content ?? row.materi ?? "",
+            ).trim();
+            const url = String(row.url ?? row.link ?? "").trim();
+            const description = String(
+              row.description ?? row.deskripsi ?? row.ringkasan ?? "",
+            ).trim();
+            if (description.length > 2000)
+              throw new Error("Deskripsi maksimal 2000 karakter.");
+            const rawCurriculum =
+              row.curriculum ?? row.kurikulum ?? row.curriculum_no ?? "";
+            try {
+              if (title.length < 2 || title.length > 120)
+                throw Object.assign(new Error("Judul harus 2–120 karakter."), {
+                  line,
+                });
+              if (!["text", "video", "audio"].includes(type))
+                throw new Error("Tipe harus text/video/audio.");
+              if (!SECTIONS.includes(section))
+                throw new Error(
+                  "Mapel harus listening/structure/written/reading.",
+                );
+              if (type === "text" && !body)
+                throw new Error("Materi teks butuh isi (body).");
+              if (type !== "text" && !/^(https?:\/\/|\/api\/media\/)/.test(url))
+                throw new Error("Materi video/audio butuh URL valid.");
+              const curriculum = parseCurriculum(rawCurriculum);
+              const key = `${title.toLowerCase()}|${type}|${section}`;
+              if (existing.has(key) || seen.has(key)) {
+                skipped += 1;
+                report.push({
+                  line,
+                  title,
+                  status: "duplicate",
+                  message: "Duplikat, dilewati.",
+                });
+                return;
+              }
+              seen.add(key);
+              insert.run(
+                newId(),
+                type,
+                title,
+                section,
+                type === "text" ? body : null,
+                type === "text" ? null : url,
+                req.user.id,
+                now(),
+                curriculum,
+                description || null,
+              );
+              created += 1;
+              report.push({
+                line,
+                title,
+                status: "created",
+                message: "Berhasil.",
+              });
+            } catch (error) {
+              failed += 1;
+              report.push({
+                line,
+                title: title || "(tanpa judul)",
+                status: "failed",
+                message: error.message,
+              });
+            }
+          });
+        });
+        res
+          .status(201)
+          .json({ created, skipped, failed, total: rows.length, report });
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
   app.post("/api/materials/:id/complete", requireUser, (req, res) => {
     if (!isStudent(req)) fail(403, "Hanya murid yang menandai materi.");
     const m = db
@@ -440,22 +714,307 @@ export function installProgram({ app, db, now, requireUser, requireRole }) {
     res.json(reply);
   });
 
-  // ---------- assignments ----------
-  app.get("/api/cycles", requireUser, staff, (_req, res) =>
+  // ---------- assignments & cycles ----------
+  const validDate = (value) =>
+    typeof value === "string" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    !Number.isNaN(Date.parse(`${value}T00:00:00.000Z`));
+  const parseDate = (value, label) => {
+    if (!validDate(value))
+      fail(400, `${label} tidak valid (format YYYY-MM-DD).`);
+    return value;
+  };
+  const nextMonday = (day) => {
+    const date = new Date(`${day}T00:00:00.000Z`);
+    const weekday = date.getUTCDay();
+    date.setUTCDate(date.getUTCDate() + (weekday === 0 ? 1 : 8 - weekday));
+    return date.toISOString().slice(0, 10);
+  };
+  const projectCycle = (row) => {
+    const today = wibDay(now());
+    const periodEnd =
+      row.end_date ||
+      (row.day1_date
+        ? new Date(
+            Date.parse(`${row.day1_date}T00:00:00.000Z`) + 6 * DAY,
+          )
+            .toISOString()
+            .slice(0, 10)
+        : null);
+    const effectiveStatus =
+      row.status === "closed"
+        ? "closed"
+        : row.day1_date && today < row.day1_date
+          ? "upcoming"
+          : periodEnd && today > periodEnd
+            ? "expired"
+            : "active";
+    return {
+      ...row,
+      name: row.label ?? `Cycle ${row.day1_date}`,
+      endDate: row.end_date ?? null,
+      periodEndDate: periodEnd,
+      effectiveStatus,
+      ownerId: row.owner_id ?? null,
+    };
+  };
+  const canManageCycle = (req, cycle) => {
+    const role = req.user.role ?? "murid";
+    if (role === "admin") return true;
+    if (role !== "guru") return false;
+    if (cycle.owner_id && cycle.owner_id !== req.user.id) return false;
+    return true;
+  };
+  const cycleEndDate = (cycle) => {
+    if (!cycle) return null;
+    if (cycle.end_date) return cycle.end_date;
+    if (!cycle.day1_date) return null;
+    const start = Date.parse(`${cycle.day1_date}T00:00:00.000Z`);
+    if (Number.isNaN(start)) return null;
+    return new Date(start + 6 * DAY).toISOString().slice(0, 10);
+  };
+  const isCycleFinished = (cycle, today) =>
+    cycle?.status === "closed" ||
+    Boolean(cycleEndDate(cycle) && today > cycleEndDate(cycle));
+  const enrollStudent = ({ cycle, userId, teacherId, actor }) => {
+    if (cycle.status && cycle.status !== "active")
+      fail(409, "Cycle sudah ditutup untuk enrollment baru.", "CYCLE_CLOSED");
+    if (isCycleFinished(cycle, wibDay(now())))
+      fail(
+        409,
+        "Periode cycle sudah berakhir. Pilih atau buat cycle baru untuk mendaftarkan murid.",
+        "CYCLE_FINISHED",
+      );
+    const user = db.prepare("SELECT * FROM users WHERE id=?").get(userId);
+    if (!user) fail(404, "Murid tidak ditemukan.");
+    if ((user.role ?? "murid") !== "murid")
+      fail(400, "Hanya akun murid yang dapat didaftarkan ke cycle.");
+    const existing = activeEnrollment(userId);
+    if (existing) {
+      const oldCycle = db
+        .prepare("SELECT * FROM cycles WHERE id=?")
+        .get(existing.cycle_id);
+      const finished = isCycleFinished(oldCycle, wibDay(now()));
+      if (!finished)
+        fail(
+          409,
+          "Murid sudah terdaftar di cycle aktif. Selesaikan/tutup cycle lamanya terlebih dahulu.",
+          "ALREADY_ENROLLED",
+        );
+      db.prepare("UPDATE enrollments SET status='completed' WHERE id=?").run(
+        existing.id,
+      );
+    }
+    let teacher = teacherId ?? null;
+    if ((actor.role ?? "murid") === "guru") {
+      teacher = actor.id;
+    } else if (teacher !== null) {
+      const teacherRow = db
+        .prepare("SELECT * FROM users WHERE id=?")
+        .get(teacher);
+      if (!teacherRow || (teacherRow.role ?? "murid") !== "guru")
+        fail(400, "Guru tidak ditemukan.");
+    }
+    const id = newId();
+    db.prepare(
+      "INSERT INTO enrollments(id,user_id,cycle_id,teacher_id,day1_date,status,created_at) VALUES(?,?,?,?,?, 'active', ?)",
+    ).run(id, userId, cycle.id, teacher, cycle.day1_date, now());
+    return db.prepare("SELECT * FROM enrollments WHERE id=?").get(id);
+  };
+
+  app.get("/api/cycles", requireUser, staff, (req, res) => {
+    const role = req.user.role ?? "murid";
+    const rows =
+      role === "guru"
+        ? db
+            .prepare(
+              "SELECT c.*, (SELECT COUNT(*) FROM enrollments e WHERE e.cycle_id=c.id AND e.status='active') AS students FROM cycles c WHERE c.owner_id=? OR c.owner_id IS NULL OR EXISTS(SELECT 1 FROM enrollments e2 WHERE e2.cycle_id=c.id AND e2.teacher_id=?) ORDER BY c.day1_date DESC",
+            )
+            .all(req.user.id, req.user.id)
+        : db
+            .prepare(
+              "SELECT c.*, (SELECT COUNT(*) FROM enrollments e WHERE e.cycle_id=c.id AND e.status='active') AS students FROM cycles c ORDER BY c.day1_date DESC",
+            )
+            .all();
+    res.json({ cycles: rows.map(projectCycle) });
+  });
+
+  app.post("/api/cycles", requireUser, staff, (req, res) => {
+    const body = req.body ?? {};
+    const name =
+      typeof body.name === "string" && body.name.trim()
+        ? body.name.trim().slice(0, 120)
+        : null;
+    const day1 = parseDate(
+      body.day1Date || body.startDate || nextMonday(wibDay(now())),
+      "Tanggal mulai",
+    );
+    const endDate =
+      body.endDate !== undefined && body.endDate !== null && body.endDate !== ""
+        ? parseDate(body.endDate, "Tanggal selesai")
+        : new Date(Date.parse(`${day1}T00:00:00.000Z`) + 6 * DAY)
+            .toISOString()
+            .slice(0, 10);
+    if (endDate < day1) fail(400, "Tanggal selesai harus setelah mulai.");
+    let cycle;
+    transact(db, () => {
+      const existing = db
+        .prepare("SELECT * FROM cycles WHERE day1_date=?")
+        .get(day1);
+      if (existing) {
+        if (!canManageCycle(req, existing))
+          fail(403, "Cycle ini bukan milikmu.", "FORBIDDEN");
+        db.prepare(
+          "UPDATE cycles SET label=?, end_date=?, owner_id=COALESCE(owner_id, ?) WHERE id=?",
+        ).run(
+          name ?? existing.label,
+          endDate,
+          req.user.role === "guru" ? req.user.id : null,
+          existing.id,
+        );
+        cycle = db.prepare("SELECT * FROM cycles WHERE id=?").get(existing.id);
+      } else {
+        const id = newId();
+        db.prepare(
+          "INSERT INTO cycles(id,day1_date,label,status,created_at,end_date,owner_id) VALUES(?,?,?,'active',?,?,?)",
+        ).run(
+          id,
+          day1,
+          name ?? `Cycle ${day1}`,
+          now(),
+          endDate,
+          req.user.role === "guru" ? req.user.id : null,
+        );
+        cycle = db.prepare("SELECT * FROM cycles WHERE id=?").get(id);
+      }
+    });
+    const enrolled = [];
+    const skipped = [];
+    if (Array.isArray(body.studentIds)) {
+      for (const rawId of body.studentIds) {
+        if (typeof rawId !== "string" || !rawId) continue;
+        try {
+          const enrollment = transact(db, () =>
+            enrollStudent({
+              cycle,
+              userId: rawId,
+              teacherId: body.teacherId ?? null,
+              actor: req.user,
+            }),
+          );
+          enrolled.push(enrollment.user_id);
+        } catch (error) {
+          skipped.push({ userId: rawId, reason: error.message });
+        }
+      }
+    }
+    res.status(201).json({
+      cycle: projectCycle(cycle),
+      enrolledCount: enrolled.length,
+      skipped,
+    });
+  });
+
+  app.patch("/api/cycles/:id", requireUser, staff, (req, res) => {
+    const cycle = db
+      .prepare("SELECT * FROM cycles WHERE id=?")
+      .get(req.params.id);
+    if (!cycle) fail(404, "Cycle tidak ditemukan.");
+    if (!canManageCycle(req, cycle))
+      fail(403, "Cycle ini bukan milikmu.", "FORBIDDEN");
+    const body = req.body ?? {};
+    const name =
+      body.name !== undefined
+        ? String(body.name).trim().slice(0, 120) || cycle.label
+        : cycle.label;
+    const endDate =
+      body.endDate !== undefined && body.endDate !== null && body.endDate !== ""
+        ? parseDate(body.endDate, "Tanggal selesai")
+        : cycle.end_date;
+    if (endDate && endDate < cycle.day1_date)
+      fail(400, "Tanggal selesai harus setelah mulai.");
+    const status =
+      body.status !== undefined ? body.status : (cycle.status ?? "active");
+    if (!["active", "closed"].includes(status))
+      fail(400, "Status cycle tidak valid.");
+    db.prepare(
+      "UPDATE cycles SET label=?, end_date=?, status=? WHERE id=?",
+    ).run(name, endDate, status, cycle.id);
     res.json({
-      cycles: db.prepare("SELECT * FROM cycles ORDER BY day1_date DESC").all(),
-    }),
-  );
+      cycle: projectCycle(
+        db.prepare("SELECT * FROM cycles WHERE id=?").get(cycle.id),
+      ),
+    });
+  });
+
+  app.post("/api/cycles/:id/enroll", requireUser, staff, (req, res) => {
+    const cycle = db
+      .prepare("SELECT * FROM cycles WHERE id=?")
+      .get(req.params.id);
+    if (!cycle) fail(404, "Cycle tidak ditemukan.");
+    if (!canManageCycle(req, cycle))
+      fail(403, "Cycle ini bukan milikmu.", "FORBIDDEN");
+    const { userId, teacherId } = req.body ?? {};
+    if (typeof userId !== "string" || !userId)
+      fail(400, "Murid wajib dipilih.");
+    const enrollment = transact(db, () =>
+      enrollStudent({
+        cycle,
+        userId,
+        teacherId: teacherId ?? null,
+        actor: req.user,
+      }),
+    );
+    res.status(201).json({ enrollment });
+  });
+
+  app.get("/api/cycles/:id/students", requireUser, staff, (req, res) => {
+    const cycle = db
+      .prepare("SELECT * FROM cycles WHERE id=?")
+      .get(req.params.id);
+    if (!cycle) fail(404, "Cycle tidak ditemukan.");
+    if (!canManageCycle(req, cycle))
+      fail(403, "Cycle ini bukan milikmu.", "FORBIDDEN");
+    const rows = db
+      .prepare(
+        "SELECT e.*, u.name, u.email, u.avatar_id FROM enrollments e JOIN users u ON u.id=e.user_id WHERE e.cycle_id=? AND e.status='active' ORDER BY e.created_at",
+      )
+      .all(cycle.id);
+    res.json({
+      cycle: projectCycle(cycle),
+      students: rows.map((row) => {
+        const done = db
+          .prepare(
+            "SELECT COUNT(*) AS n FROM blueprint_node_progress WHERE user_id=? AND cycle_id=? AND node<>'roblox'",
+          )
+          .get(row.user_id, cycle.id).n;
+        return {
+          enrollmentId: row.id,
+          userId: row.user_id,
+          name: row.name,
+          email: row.email,
+          avatarId: row.avatar_id ?? null,
+          teacherId: row.teacher_id ?? null,
+          day1Date: row.day1_date,
+          completedCurricula: done,
+        };
+      }),
+    });
+  });
+
   app.get("/api/assignments", requireUser, staff, (req, res) => {
     const rows = req.query.cycleId
       ? db
-          .prepare("SELECT * FROM assignments WHERE cycle_id=? ORDER BY day")
+          .prepare(
+            "SELECT * FROM assignments WHERE cycle_id=? ORDER BY day, curriculum, position, created_at",
+          )
           .all(req.query.cycleId)
       : db.prepare("SELECT * FROM assignments ORDER BY created_at DESC").all();
     res.json({ assignments: rows });
   });
   app.post("/api/assignments", requireUser, staff, (req, res) => {
-    const { cycleId, day, kind, refId, userId } = req.body ?? {};
+    const { cycleId, day, kind, refId, userId, curriculum, position } =
+      req.body ?? {};
     if (!db.prepare("SELECT 1 FROM cycles WHERE id=?").get(cycleId))
       fail(404, "Cycle tidak ditemukan.");
     if (!Number.isSafeInteger(day) || day < 1 || day > 7)
@@ -467,10 +1026,28 @@ export function installProgram({ app, db, now, requireUser, requireRole }) {
       fail(404, "Konten tidak ditemukan.");
     if (userId && !db.prepare("SELECT 1 FROM users WHERE id=?").get(userId))
       fail(404, "Murid tidak ditemukan.");
+    let curriculumValue = null;
+    if (curriculum !== undefined && curriculum !== null && curriculum !== "") {
+      curriculumValue = Number(curriculum);
+      if (![1, 2, 3, 4].includes(curriculumValue))
+        fail(400, "Kurikulum harus 1–4.");
+    }
+    const pos = Number.isSafeInteger(position) ? position : 0;
     const id = newId();
     db.prepare(
-      "INSERT INTO assignments(id,cycle_id,day,kind,ref_id,user_id,created_by,created_at) VALUES(?,?,?,?,?,?,?,?)",
-    ).run(id, cycleId, day, kind, refId, userId ?? null, req.user.id, now());
+      "INSERT INTO assignments(id,cycle_id,day,kind,ref_id,user_id,created_by,created_at,curriculum,position) VALUES(?,?,?,?,?,?,?,?,?,?)",
+    ).run(
+      id,
+      cycleId,
+      day,
+      kind,
+      refId,
+      userId ?? null,
+      req.user.id,
+      now(),
+      curriculumValue,
+      pos,
+    );
     res.status(201).json({
       assignment: db.prepare("SELECT * FROM assignments WHERE id=?").get(id),
     });
@@ -722,6 +1299,30 @@ export function installProgram({ app, db, now, requireUser, requireRole }) {
       )
       .all(req.user.id);
   };
+  app.get("/api/students", requireUser, staff, (req, res) => {
+    const rows = db
+      .prepare(
+        "SELECT id, name, email, avatar_id FROM users WHERE role='murid' ORDER BY name COLLATE NOCASE",
+      )
+      .all();
+    const active = db
+      .prepare(
+        "SELECT user_id, cycle_id, teacher_id FROM enrollments WHERE status='active'",
+      )
+      .all();
+    const byUser = new Map(active.map((e) => [e.user_id, e]));
+    res.json({
+      students: rows.map((row) => ({
+        userId: row.id,
+        name: row.name,
+        email: row.email,
+        avatarId: row.avatar_id ?? null,
+        cycleId: byUser.get(row.id)?.cycle_id ?? null,
+        teacherId: byUser.get(row.id)?.teacher_id ?? null,
+      })),
+    });
+  });
+
   app.get("/api/teacher/students", requireUser, staff, (req, res) => {
     const today = wibDay(now());
     const list = scopeEnrollments(req).map((e) => {
@@ -854,6 +1455,16 @@ export function installProgram({ app, db, now, requireUser, requireRole }) {
           voucherStatus: voucherState,
         };
       });
+      const nodeRows = db
+        .prepare(
+          "SELECT day, node FROM blueprint_node_progress WHERE user_id=? AND cycle_id=? ORDER BY day, node",
+        )
+        .all(e.user_id, e.cycle_id);
+      const nodeProgress = {};
+      for (const row of nodeRows) {
+        nodeProgress[row.day] = nodeProgress[row.day] || {};
+        nodeProgress[row.day][row.node] = true;
+      }
       res.json({
         student: {
           id: student.id,
@@ -866,6 +1477,9 @@ export function installProgram({ app, db, now, requireUser, requireRole }) {
         day1Date: e.day1_date,
         currentDay: Math.min(Math.max(currentDay, 1), 7),
         days,
+        feedback: feedbackForUser(db, e.user_id),
+        personalized: personalizedForUser(db, e.user_id, e.cycle_id),
+        nodeProgress,
       });
     },
   );

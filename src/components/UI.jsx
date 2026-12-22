@@ -23,6 +23,14 @@ const paths = {
   refresh: "M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5",
   target: "M21 12a9 9 0 1 1-9-9m0 5a4 4 0 1 0 4 4m-4 0 9-9",
   guide: "M4 3h12l4 4v14H4z M14 3v5h6M8 12h8m-8 4h5",
+  plus: "M12 5v14M5 12h14",
+  search: "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M21 21l-4.3-4.3",
+  trash:
+    "M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v6m4-6v6",
+  grip: "M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01",
+  up: "m18 15-6-6-6 6",
+  down: "m6 9 6 6 6-6",
+  layers: "m12 3 9 5-9 5-9-5 9-5zm-9 10 9 5 9-5M3 17l9 5 9-5",
 };
 export function Icon({ name, size = 24, filled = false, ...props }) {
   return (
@@ -48,12 +56,31 @@ const MASCOT_TIPS = [
   "Salah itu bagian dari belajar.",
   "Aku temani, pelan-pelan ya!",
 ];
+const MASCOT_VARIANTS = [
+  "aha",
+  "belajar",
+  "catat",
+  "juara",
+  "listening",
+  "menghibur",
+  "menyapa",
+  "mikir",
+  "santai",
+  "semangat",
+];
+
+export function mascotSrc(variant = "menyapa") {
+  const safe = MASCOT_VARIANTS.includes(variant) ? variant : "menyapa";
+  return `/sinau/mascot/kura-${safe}.png`;
+}
+
 export function Mascot({
   size = 140,
   celebrate = false,
   speech,
   tips,
   className = "",
+  variant,
 }) {
   const tipList = tips?.length ? tips : MASCOT_TIPS;
   const [step, setStep] = useState(-1);
@@ -66,6 +93,11 @@ export function Mascot({
       ? speech
       : tipList[step % tipList.length]
     : null;
+  const resolvedVariant = MASCOT_VARIANTS.includes(variant)
+    ? variant
+    : celebrate
+      ? "juara"
+      : "menyapa";
   function interact() {
     setStep((current) => current + 1);
     setShowTip(true);
@@ -87,60 +119,19 @@ export function Mascot({
         aria-label="Kura-kura Sinau — klik untuk pesan semangat"
         title="Klik aku untuk pesan semangat!"
       >
-        <svg
+        <img
           className={
             (celebrate ? "mascot celebrate" : "mascot") +
             (hopping ? " hop" : "")
           }
+          src={mascotSrc(resolvedVariant)}
           width={size}
           height={size}
-          viewBox="0 0 180 180"
+          alt=""
           aria-hidden="true"
-        >
-          <ellipse cx="91" cy="159" rx="58" ry="8" fill="#eadbcc" />
-          <path
-            d="M48 105C20 101 20 129 45 135M132 105c28-4 28 24 3 30"
-            fill="#a4bc5e"
-          />
-          <path
-            d="M57 142v13c0 12 25 12 25 0v-9m20-2v11c0 12 25 12 25 0v-15"
-            fill="#acc965"
-          />
-          <ellipse cx="90" cy="119" rx="57" ry="38" fill="#809a38" />
-          <ellipse cx="90" cy="116" rx="43" ry="32" fill="#f2d999" />
-          <path d="m90 87-21 16v24l21 17 21-17v-24z" fill="#c6d485" />
-          <path d="M44 65c0-34 91-34 91 0v23c0 49-91 49-91 0z" fill="#acc965" />
-          <path
-            d="M53 66c2-19 18-28 31-30-30 0-40 13-40 32v19c0 19 12 31 24 35-13-14-15-35-15-56"
-            fill="#96b54e"
-          />
-          <ellipse cx="69" cy="77" rx="15" ry="21" fill="#fff" />
-          <ellipse cx="112" cy="77" rx="15" ry="21" fill="#fff" />
-          <ellipse cx="74" cy="79" rx="6" ry="9" fill="#3f2a1c" />
-          <ellipse cx="107" cy="79" rx="6" ry="9" fill="#3f2a1c" />
-          <circle cx="76" cy="75" r="2" fill="#fff" />
-          <circle cx="109" cy="75" r="2" fill="#fff" />
-          <path
-            d="M79 103q12 12 24-1"
-            fill="none"
-            stroke="#4d5c2f"
-            strokeWidth="4"
-            strokeLinecap="round"
-          />
-          <ellipse cx="55" cy="98" rx="9" ry="5" fill="#f0c882" />
-          <ellipse cx="126" cy="98" rx="9" ry="5" fill="#f0c882" />
-          {celebrate && (
-            <>
-              <path
-                d="m24 43 4-12 6 9m111 1 8-9 2 12"
-                fill="none"
-                stroke="#ff7a1a"
-                strokeWidth="5"
-              />
-              <circle cx="144" cy="67" r="4" fill="#e7b25a" />
-            </>
-          )}
-        </svg>
+          draggable={false}
+          decoding="async"
+        />
       </button>
     </span>
   );

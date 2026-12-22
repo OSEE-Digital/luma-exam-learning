@@ -107,7 +107,7 @@ export function getAvatarMeta(avatarId) {
 }
 
 export function avatarSrc(avatarId) {
-  return `/sinau/avatars/${getAvatarMeta(avatarId).id}.png`;
+  return `/sinau/avatars/${getAvatarMeta(avatarId).id}.png?v=2`;
 }
 
 export function CharacterAvatar({

@@ -140,6 +140,7 @@ export default function Session({
         <div className="completion-art">
           <Mascot
             size={230}
+            variant="juara"
             celebrate
             speech="Kamu berhasil! Aku bangga."
             tips={[
@@ -414,6 +415,7 @@ export default function Session({
         <main className="no-hearts">
           <Mascot
             size={184}
+            variant="santai"
             speech="Istirahat dulu, aku tunggu di sini."
             tips={[
               "Istirahat dulu, aku tunggu di sini.",
@@ -697,6 +699,15 @@ export default function Session({
             <div className="session-mascot">
               <Mascot
                 size={88}
+                variant={
+                  feedback
+                    ? feedback.correct
+                      ? "aha"
+                      : "menghibur"
+                    : q.audio
+                      ? "listening"
+                      : "mikir"
+                }
                 speech={mascotSpeech}
                 tips={[
                   "Pelan-pelan, cek subjek terdekatnya!",

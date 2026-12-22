@@ -10263,3 +10263,145 @@ textarea:focus-visible {
     font-size: 9.5px;
   }
 }
+
+/* Create-user input fields */
+.adm-create .adm-field-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  color: #8d715c;
+}
+
+.adm-create .adm-input-wrap {
+  position: relative;
+  display: block;
+}
+
+.adm-create .adm-input-wrap > svg {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  z-index: 1;
+  width: 16px;
+  height: 16px;
+  color: #a28a76;
+  transform: translateY(-50%);
+  pointer-events: none;
+  transition: color 0.15s var(--ease);
+}
+
+.adm-create .adm-input-wrap input,
+.adm-create .adm-input-wrap select {
+  width: 100%;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 12px 0 36px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background-color: #ffffff;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: none;
+  transition:
+    border-color 0.15s var(--ease),
+    box-shadow 0.15s var(--ease);
+}
+
+.adm-create .adm-input-wrap select {
+  padding-right: 34px;
+}
+
+.adm-create .adm-input-wrap input::placeholder {
+  color: #a99a8d;
+  font-weight: 400;
+}
+
+.adm-create .adm-input-wrap:hover input,
+.adm-create .adm-input-wrap:hover select {
+  border-color: #d9c6b3;
+}
+
+.adm-create .adm-input-wrap:focus-within > svg {
+  color: var(--accent);
+}
+
+.adm-create .adm-input-wrap input:focus,
+.adm-create .adm-input-wrap select:focus {
+  border-color: #eb9a5c;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(242, 106, 12, 0.12);
+  outline: none;
+}
+
+/* Align field wrappers, icons and controls precisely */
+.adm-create .adm-form-row {
+  align-items: start;
+}
+
+.adm-create label {
+  min-width: 0;
+  align-items: stretch;
+}
+
+.adm-create .adm-field-label {
+  display: block;
+}
+
+.adm-create .adm-input-wrap {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+}
+
+.adm-create .adm-input-wrap > svg {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.adm-create .adm-input-wrap input,
+.adm-create .adm-input-wrap select {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  min-height: 40px;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.adm-user-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.adm-you {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border: 1px solid #f2d6bc;
+  border-radius: 999px;
+  background: #fff5ea;
+  color: #8a3d0c;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.staff-main .studio-card .adm-user .adm-role-select:disabled {
+  border-color: #eee5dc;
+  background-color: #f8f4ef;
+  color: #9a8b7d;
+  cursor: not-allowed;
+  opacity: 1;
+  box-shadow: none;
+}

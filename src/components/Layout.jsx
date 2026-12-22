@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Brand, Icon, Mascot, Modal } from "./UI";
 import { CharacterAvatar } from "./Avatar";
+import { formatDate } from "../format";
 
 const ROLE_LABEL = { murid: "Murid", guru: "Guru", admin: "Admin" };
 
@@ -12,7 +13,7 @@ export default function Layout({ page, data, navigate, children }) {
     ["padepokan", "star", "Padepokan"],
     ["vouchers", "trophy", "Voucher"],
     ["payment", "flag", "Pembayaran"],
-    ["bank", "target", "Bank"],
+    ["bank", "target", "Bank Soal"],
     ["quiz-session", "star", "Kuis"],
     ["courses", "book", "Jalur"],
     ["learn", "home", "Belajar"],
@@ -195,7 +196,7 @@ export default function Layout({ page, data, navigate, children }) {
                     </span>
                     <i
                       className={d.active ? "day active" : "day"}
-                      title={d.day}
+                      title={formatDate(d.day)}
                     >
                       {d.active ? <Icon name="check" size={17} /> : <span />}
                     </i>
@@ -207,6 +208,7 @@ export default function Layout({ page, data, navigate, children }) {
             <section className="buddy-card">
               <Mascot
                 size={148}
+                variant="menyapa"
                 speech="Satu langkah kecil tetap berarti!"
                 tips={[
                   "Tak perlu sempurna. Salah hari ini, lebih paham besok.",

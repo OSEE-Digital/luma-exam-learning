@@ -1,14 +1,10 @@
 import React from "react";
 import { Icon, Mascot } from "../components/UI";
 import "../practice.css";
+import "../osee.css";
+import { formatDate } from "../format";
 
-const reviewDate = (day) =>
-  new Intl.DateTimeFormat("id-ID", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(day + "T00:00:00Z"));
+const reviewDate = (day) => formatDate(day);
 
 const statusLabel = (status) =>
   status === "reinforce"
@@ -30,7 +26,7 @@ export default function Practice({ data, onStart, busy }) {
     .flatMap((u) => u.lessons)
     .filter((l) => l.status !== "locked");
   return (
-    <div className="prac">
+    <div className="prac prac-modern">
       <section className="prac-hero">
         <div className="prac-hero-main">
           <span className="eyebrow">TAK ADA LANGKAH YANG SIA-SIA</span>
@@ -51,6 +47,7 @@ export default function Practice({ data, onStart, busy }) {
         <div className="prac-hero-mascot">
           <Mascot
             size={154}
+            variant="menghibur"
             speech="Ruang aman untuk salah!"
             tips={[
               "Ruang aman untuk salah!",

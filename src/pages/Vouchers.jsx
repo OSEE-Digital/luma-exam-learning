@@ -2,10 +2,10 @@ import React, { useCallback, useEffect, useState } from "react";
 import { api } from "../api";
 import { Icon, Spinner, ErrorBox } from "../components/UI";
 import { formatDate } from "../format";
-import EmptyState from "../components/EmptyState";
 import { CharacterAvatar, DEFAULT_AVATAR_ID } from "../components/Avatar";
 import "../program.css";
 import "../vouchers.css";
+import "../osee.css";
 
 const STATUS = {
   active: "Aktif",
@@ -33,6 +33,13 @@ const ORDER_STATUS = {
   refunded: "Refund",
 };
 
+const ORDER_SHORT = {
+  pending: "Menunggu",
+  paid: "Lunas",
+  failed: "Gagal",
+  refunded: "Refund",
+};
+
 const NAV = [
   ["Beranda", "#/learn", "beranda"],
   ["Kurikulum", "#/roadmap", "kurikulum"],
@@ -51,14 +58,14 @@ const formatRp = (value) =>
 
 function PageTabs({ active, role }) {
   return (
-    <nav className="vch-tabs" aria-label="Navigasi Voucher & Akun">
+    <nav className="vp-tabs" aria-label="Navigasi Voucher & Akun">
       {NAV.map(([label, href, id]) => {
         const target = id === "panel" && role === "admin" ? "#/admin" : href;
         return (
           <a
             key={id}
             href={target}
-            className={active === id ? "vch-tab active" : "vch-tab"}
+            className={active === id ? "vp-tab is-active" : "vp-tab"}
             aria-current={active === id ? "page" : undefined}
           >
             {label}
@@ -69,20 +76,35 @@ function PageTabs({ active, role }) {
   );
 }
 
-function PageTopbar({ active, role }) {
+function PageTopbar({ active, role, stats }) {
   return (
-    <header className="vch-topbar">
-      <div className="vch-topbar-top">
-        <div>
-          <span className="eyebrow">VOUCHER OSEE</span>
-          <div className="vch-title-row">
-            <h1>Voucher &amp; Akun</h1>
-            <span className="vch-padepokan">Padepokan</span>
+    <>
+      <header className="vp-hero">
+        <div className="c4-hero-copy">
+          <span className="c4-eyebrow">
+            <Icon name="trophy" size={13} /> VOUCHER OSEE
+          </span>
+          <h2>Voucher &amp; Akun</h2>
+          <p>
+            Kelola voucher ujian OSEE, pantau pembayaran, dan atur profil
+            belajarmu dalam satu tempat.
+          </p>
+        </div>
+        <div className="vp-hero-stats" aria-label="Ringkasan voucher">
+          <div className="vp-stat">
+            <span>Voucher aktif</span>
+            <strong>{stats?.activeCount ?? 0}</strong>
+            <small>dari {stats?.totalVouchers ?? 0} voucher</small>
+          </div>
+          <div className="vp-stat is-payment">
+            <span>Pembayaran</span>
+            <strong>{stats?.paymentShort ?? "—"}</strong>
+            <small>{stats?.paymentNote ?? "status tagihan"}</small>
           </div>
         </div>
-      </div>
+      </header>
       <PageTabs active={active} role={role} />
-    </header>
+    </>
   );
 }
 
@@ -101,63 +123,70 @@ function VoucherItem({ voucher, kind }) {
 
   if (!voucher) {
     return (
-      <article className="vch-item empty">
-        <div className="vch-item-head">
-          <div className="vch-item-title">
-            <span className="vch-kicker">{meta.kicker}</span>
+      <article className="vp-voucher is-empty">
+        <header className="vp-voucher-head">
+          <div>
+            <span className="vp-kicker">{meta.kicker}</span>
             <h3>{meta.title}</h3>
           </div>
+          <span className="vp-status is-empty">Belum tersedia</span>
+        </header>
+        <div className="vp-voucher-empty">
+          <span className="c4-empty-icon">
+            <Icon name="trophy" size={20} />
+          </span>
+          <strong>Belum diberikan</strong>
+          <p>Admin belum menetapkan voucher ini untukmu.</p>
         </div>
-        <EmptyState
-          compact
-          title="Belum diberikan"
-          hint="Admin belum menetapkan voucher ini."
-        />
       </article>
     );
   }
 
   return (
-    <article className={`vch-item ${voucher.status}`}>
-      <div className="vch-item-head">
-        <div className="vch-item-title">
-          <span className="vch-kicker">{meta.kicker}</span>
+    <article className={`vp-voucher is-${voucher.status}`}>
+      <header className="vp-voucher-head">
+        <div>
+          <span className="vp-kicker">{meta.kicker}</span>
           <h3>{meta.title}</h3>
           {voucher.expiresAt && (
-            <span className="vch-expiry">
-              <Icon name="flag" size={13} /> Berlaku sampai{" "}
+            <span className="vp-expiry">
+              <Icon name="flag" size={12} /> Berlaku sampai{" "}
               {formatDate(voucher.expiresAt)}
             </span>
           )}
         </div>
-        <span className={`vch-status ${voucher.status}`}>
+        <span className={`vp-status is-${voucher.status}`}>
           {STATUS[voucher.status]}
         </span>
-      </div>
-      <div className="vch-code-row">
-        <code className="vch-code">{voucher.code}</code>
+      </header>
+
+      <div className="vp-code-row">
+        <code className="vp-code">{voucher.code}</code>
         <button
           type="button"
-          className="vch-copy"
+          className={`vp-copy${copied ? " is-copied" : ""}`}
           onClick={copy}
           disabled={voucher.status !== "active"}
         >
-          <Icon name="check" size={15} /> {copied ? "Tersalin" : "Salin kode"}
+          <Icon name={copied ? "check" : "book"} size={14} />{" "}
+          {copied ? "Tersalin" : "Salin kode"}
         </button>
       </div>
-      <div className="vch-item-foot">
+
+      <div className="vp-voucher-foot">
         <a
-          className="vch-open"
+          className="vp-open"
           href={voucher.oseeUrl}
           target="_blank"
           rel="noreferrer"
         >
-          Buka osee.co.id <Icon name="arrow" size={14} />
+          Buka osee.co.id <Icon name="arrow" size={13} />
         </a>
       </div>
+
       {voucher.oseeGuide && (
-        <p className="vch-guide">
-          <Icon name="guide" size={15} />
+        <p className="vp-guide">
+          <Icon name="guide" size={14} />
           <span>{voucher.oseeGuide}</span>
         </p>
       )}
@@ -171,31 +200,31 @@ function VoucherListCard({ data }) {
     (voucher) => voucher.status === "active",
   ).length;
   return (
-    <section className="vch-card vch-vouchers" aria-label="Voucher Ujian OSEE">
-      <header className="vch-card-head">
-        <span className="vch-icon" aria-hidden="true">
-          <Icon name="trophy" size={19} />
+    <section className="vp-panel" aria-label="Voucher Ujian OSEE">
+      <header className="vp-panel-head">
+        <span className="vp-icon" aria-hidden="true">
+          <Icon name="trophy" size={18} />
         </span>
-        <div className="vch-card-title">
+        <div className="vp-panel-title">
           <h2>Voucher Ujian OSEE</h2>
-          <p className="vch-card-sub">
+          <p>
             Kamu punya dua voucher: <strong>Mockup</strong> untuk pre-test (Day
             1) dan <strong>Tes Resmi</strong> (Day 7). Voucher resmi berlaku
             maksimal 30 hari sejak Day 1.
           </p>
         </div>
-        <div className="vch-card-badges">
-          <span className="vch-badge-soft">
+        <div className="vp-badges">
+          <span className="vp-badge">
             <Icon name="star" size={12} /> {available.length} voucher
           </span>
           {activeCount > 0 && (
-            <span className="vch-badge-soft ok">
+            <span className="vp-badge is-ok">
               <Icon name="check" size={12} /> {activeCount} aktif
             </span>
           )}
         </div>
       </header>
-      <div className="vch-items">
+      <div className="vp-voucher-grid">
         <VoucherItem kind="mockup" voucher={data.mockup} />
         <VoucherItem kind="official" voucher={data.official} />
       </div>
@@ -209,44 +238,49 @@ function ProfileCard({ profile }) {
   const goal = profile.dailyGoal || 20;
   const goals = [10, 20, 30];
   return (
-    <section className="vch-card vch-profile" aria-label="Profil & Avatar">
-      <header className="vch-card-head">
-        <span className="vch-icon" aria-hidden="true">
-          <Icon name="user" size={19} />
+    <section className="vp-panel" aria-label="Profil & Avatar">
+      <header className="vp-panel-head">
+        <span className="vp-icon" aria-hidden="true">
+          <Icon name="user" size={18} />
         </span>
-        <div className="vch-card-title">
+        <div className="vp-panel-title">
           <h2>Profil &amp; Avatar</h2>
+          <p>Identitas belajarmu saat ini</p>
         </div>
       </header>
-      <div className="vch-profile-main">
-        <CharacterAvatar
-          avatarId={profile.avatarId || DEFAULT_AVATAR_ID}
-          size={58}
-          label={`Avatar ${name}`}
-        />
-        <div className="vch-profile-info">
+      <div className="vp-profile-main">
+        <span className="vp-profile-avatar">
+          <CharacterAvatar
+            avatarId={profile.avatarId || DEFAULT_AVATAR_ID}
+            size={54}
+            label={`Avatar ${name}`}
+          />
+        </span>
+        <div className="vp-profile-info">
           <strong>{name}</strong>
-          <span className="vch-role">
+          <span className="vp-role">
             {ROLE_LABEL[profile.role] ?? "Siswa"}
           </span>
-          <a className="vch-avatar-btn" href="#/avatar">
-            <Icon name="user" size={14} /> Ganti Avatar
-          </a>
         </div>
+        <a className="vp-avatar-btn" href="#/avatar">
+          <Icon name="user" size={13} /> Ganti Avatar
+        </a>
       </div>
-      <div className="vch-goal">
-        <p className="vch-goal-title">
-          Target Harian: <strong>{goal} XP</strong> <span>Konsisten</span>
-        </p>
-        <div className="vch-goal-options" aria-label="Pilihan target harian">
+      <div className="vp-goal">
+        <span className="vp-goal-label">
+          Target harian · <strong>{goal} XP</strong>
+        </span>
+        <div className="vp-goal-options">
           {goals.map((n) => (
             <a
               key={n}
               href="#/profile"
-              className={n === goal ? "vch-goal-chip active" : "vch-goal-chip"}
+              className={
+                n === goal ? "vp-goal-chip is-active" : "vp-goal-chip"
+              }
               aria-current={n === goal ? "true" : undefined}
             >
-              {n} XP{n === goal ? " Konsisten" : ""}
+              {n} XP
             </a>
           ))}
         </div>
@@ -267,54 +301,55 @@ function PaymentSummaryCard({ payment }) {
   const paidDate = order?.paidAt ? formatDate(order.paidAt) : "";
 
   return (
-    <section className="vch-card vch-pay" aria-label="Pembayaran & Paket">
-      <header className="vch-card-head">
-        <span className="vch-icon" aria-hidden="true">
-          <Icon name="flag" size={19} />
+    <section className="vp-panel" aria-label="Pembayaran & Paket">
+      <header className="vp-panel-head">
+        <span className="vp-icon is-green" aria-hidden="true">
+          <Icon name="flag" size={18} />
         </span>
-        <div className="vch-card-title">
+        <div className="vp-panel-title">
           <h2>Pembayaran &amp; Paket</h2>
+          <p>Status tagihan dan riwayat transaksi</p>
         </div>
       </header>
-      <div className="vch-pay-status">
-        <span className={`vch-dot ${tone}`} aria-hidden="true" />
+
+      <div className="vp-pay-status">
+        <span className={`vp-dot is-${tone}`} aria-hidden="true" />
         <span>
           <strong>{label}</strong> · {productName}
         </span>
       </div>
+
       {amount !== null && (
-        <div className="vch-pay-total">
-          <span className="vch-pay-label">Total Paket Padepokan</span>
+        <div className="vp-pay-total">
+          <span>Total Paket Padepokan</span>
           <strong>{formatRp(amount)}</strong>
         </div>
       )}
-      <div className="vch-pay-history">
+
+      <div className="vp-pay-history">
         <h3>Riwayat Transaksi</h3>
         {order ? (
-          <ul className="vch-pay-list">
-            <li>
-              <span className="vch-pay-line">
-                {paidDate || "Tagihan terbaru"}
-                {" - "}
-                {method}
-                {amount !== null && (
-                  <>
-                    {" - "}
-                    <strong>{formatRp(amount)}</strong>
-                  </>
-                )}
-              </span>
-              <span className={`vch-pay-state ${tone}`}>{label}</span>
-            </li>
-          </ul>
+          <div className="vp-pay-row">
+            <span>
+              {paidDate || "Tagihan terbaru"} · {method}
+              {amount !== null && (
+                <>
+                  {" · "}
+                  <strong>{formatRp(amount)}</strong>
+                </>
+              )}
+            </span>
+            <span className={`vp-pay-state is-${tone}`}>{label}</span>
+          </div>
         ) : (
-          <p className="vch-pay-empty">
+          <p className="vp-pay-empty">
             Belum ada transaksi. Buat tagihan di halaman Pembayaran.
           </p>
         )}
       </div>
-      <a className="vch-pay-link" href="#/payment">
-        Buka halaman Pembayaran <Icon name="arrow" size={14} />
+
+      <a className="vp-paid-link" href="#/payment">
+        Buka halaman Pembayaran <Icon name="arrow" size={13} />
       </a>
     </section>
   );
@@ -323,38 +358,34 @@ function PaymentSummaryCard({ payment }) {
 function StaffPanelCard({ profile }) {
   const href = profile?.role === "admin" ? "#/admin" : "#/teacher";
   return (
-    <section className="vch-card vch-panel" aria-label="Panel Guru & Admin">
-      <header className="vch-panel-head">
-        <span className="vch-icon vch-panel-icon" aria-hidden="true">
-          <Icon name="user" size={19} />
+    <section className="vp-panel" aria-label="Panel Guru & Admin">
+      <header className="vp-panel-head">
+        <span className="vp-icon is-purple" aria-hidden="true">
+          <Icon name="user" size={18} />
         </span>
-        <div className="vch-panel-title">
+        <div className="vp-panel-title">
           <h2>Panel Guru &amp; Admin</h2>
-          <p>Pantauan Siklus &amp; Kelola Soal</p>
+          <p>Pantauan siklus &amp; kelola soal</p>
         </div>
-        <span className="vch-panel-badge">Admin</span>
+        <span className="vp-badge is-purple">Guru / Admin</span>
       </header>
-      <div className="vch-panel-body">
-        <div className="vch-panel-preview">
-          <div className="vch-table-head" aria-hidden="true">
-            <span>Nama</span>
-            <span>Progres</span>
-            <span>Kehadiran</span>
-            <span>Kuis</span>
-          </div>
-          <div className="vch-panel-lock">
-            <span className="vch-panel-lock-icon" aria-hidden="true">
-              <Icon name="lock" size={17} />
-            </span>
-            <p className="vch-panel-empty">
-              Data murid hanya tampil untuk akun Guru atau Admin.
-            </p>
-          </div>
+      <div className="vp-lock-preview">
+        <div className="vp-lock-table" aria-hidden="true">
+          <span>Nama</span>
+          <span>Progres</span>
+          <span>Kehadiran</span>
+          <span>Kuis</span>
         </div>
-        <a className="vch-panel-cta" href={href}>
-          Buka Panel Guru/Admin <Icon name="arrow" size={14} />
-        </a>
+        <div className="vp-lock-body">
+          <span className="vp-lock-icon">
+            <Icon name="lock" size={17} />
+          </span>
+          <p>Data murid hanya tampil untuk akun Guru atau Admin.</p>
+        </div>
       </div>
+      <a className="vp-panel-cta" href={href}>
+        Buka Panel Guru/Admin <Icon name="arrow" size={13} />
+      </a>
     </section>
   );
 }
@@ -395,38 +426,62 @@ export default function Vouchers() {
 
   if (state === "loading")
     return (
-      <div className="vch">
+      <div className="vp-shell">
         <Spinner label="Memuat voucher…" />
       </div>
     );
   if (state === "error")
     return (
-      <div className="vch">
+      <div className="vp-shell">
         <ErrorBox error={error} retry={load} />
       </div>
     );
   if (state === "not-enrolled")
     return (
-      <div className="vch">
-        <PageTopbar active="vouchers" role={profile?.role} />
-        <article className="vch-card empty vch-empty">
-          <EmptyState
-            title="Voucher belum tersedia"
-            hint="Voucher tersedia setelah kamu terdaftar di cycle."
-          />
+      <div className="vp-shell">
+        <PageTopbar active="vouchers" role={profile?.role} stats={null} />
+        <article className="vp-panel vp-empty">
+          <span className="c4-empty-icon">
+            <Icon name="trophy" size={22} />
+          </span>
+          <strong>Voucher belum tersedia</strong>
+          <p>Voucher tersedia setelah kamu terdaftar di cycle.</p>
         </article>
       </div>
     );
 
+  const available = [data.mockup, data.official].filter(Boolean);
+  const activeCount = available.filter((v) => v.status === "active").length;
+  const order = payment?.order;
+  const paymentShort = order
+    ? (ORDER_SHORT[order.status] ?? order.status)
+    : "—";
+  const paymentNote = order
+    ? order.status === "pending"
+      ? "menunggu pembayaran"
+      : order.status === "paid"
+        ? "sudah lunas"
+        : "perlu tindak lanjut"
+    : "belum ada tagihan";
+
   return (
-    <div className="vch">
-      <PageTopbar active="vouchers" role={profile?.role} />
-      <div className="vch-layout">
-        <div className="vch-col">
+    <div className="vp-shell">
+      <PageTopbar
+        active="vouchers"
+        role={profile?.role}
+        stats={{
+          activeCount,
+          totalVouchers: available.length,
+          paymentShort,
+          paymentNote,
+        }}
+      />
+      <div className="vp-layout">
+        <div className="vp-col">
           <VoucherListCard data={data} />
           <ProfileCard profile={profile} />
         </div>
-        <div className="vch-col">
+        <div className="vp-col">
           <PaymentSummaryCard payment={payment} />
           <StaffPanelCard profile={profile} />
         </div>

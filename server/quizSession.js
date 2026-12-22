@@ -1,12 +1,57 @@
 import { newId, tokenDigest } from "./auth.js";
 import { transact } from "./db.js";
 import { gradeAnswer, publicQuestion, answerLabel } from "./grading.js";
+import {
+  activeEnrollment,
+  currentHari,
+  getBlueprintConfig,
+  isDayUnlocked,
+  wibDay,
+} from "./blueprint.js";
+import {
+  completeNodeIfUnlocked,
+  curriculumStatus,
+} from "./blueprintNodes.js";
 
 const VALID_SUBJECTS = ["listening", "structure", "written", "reading"];
 const fail = (status, message, code) => {
   throw Object.assign(new Error(message), { status, code });
 };
 const isStudent = (req) => (req.user.role ?? "murid") === "murid";
+
+function markBlueprintProgress(db, userId, subject, nowMs, explicitDay) {
+  const enrollment = activeEnrollment(db, userId);
+  if (!enrollment) return;
+  const config = getBlueprintConfig(db, enrollment.cycle_id);
+  if (!config.enabled) return;
+  const day =
+    Number.isInteger(explicitDay) && explicitDay >= 2 && explicitDay <= 6
+      ? explicitDay
+      : currentHari(enrollment, wibDay(nowMs));
+  if (day < 2 || day > 6) return;
+  const unlock = isDayUnlocked(db, {
+    userId,
+    cycleId: enrollment.cycle_id,
+    enrollment,
+    day,
+    nowMs,
+  });
+  if (!unlock.unlocked) return;
+  const node =
+    subject === "personalized"
+      ? "additional"
+      : subject === "reading"
+        ? null
+        : subject;
+  if (!node) return;
+  completeNodeIfUnlocked(db, {
+    userId,
+    cycleId: enrollment.cycle_id,
+    day,
+    node,
+    nowMs,
+  });
+}
 
 function projectQuestion(q, eliminatedOptions = []) {
   if (!q) return null;
@@ -32,6 +77,7 @@ export function installQuizSession({ app, db, now, requireUser }) {
     return {
       id: row.id,
       subject: s.subject || "all",
+      day: s.day ?? null,
       total: s.questions.length,
       step: s.cursor,
       solved: s.solved.length,
@@ -59,7 +105,9 @@ export function installQuizSession({ app, db, now, requireUser }) {
     };
     let totalQuestions = 0;
     for (const row of db
-      .prepare("SELECT subject, COUNT(*) AS n FROM question_bank GROUP BY subject")
+      .prepare(
+        "SELECT subject, COUNT(*) AS n FROM question_bank GROUP BY subject",
+      )
       .all()) {
       if (row.subject in bySubject) bySubject[row.subject] = row.n;
       totalQuestions += row.n;
@@ -69,6 +117,14 @@ export function installQuizSession({ app, db, now, requireUser }) {
         "SELECT * FROM quiz_sessions WHERE user_id=? AND status='active' ORDER BY created_at DESC LIMIT 1",
       )
       .get(req.user.id);
+    const enrollment = activeEnrollment(db, req.user.id);
+    const personalizedCount = enrollment
+      ? db
+          .prepare(
+            "SELECT COUNT(*) AS n FROM personalized_items WHERE user_id=? AND cycle_id=?",
+          )
+          .get(req.user.id, enrollment.cycle_id).n
+      : 0;
     let activeSession = null;
     if (activeRow) {
       const s = JSON.parse(activeRow.state);
@@ -83,43 +139,127 @@ export function installQuizSession({ app, db, now, requireUser }) {
         createdAt: activeRow.created_at,
       };
     }
-    res.json({ totalQuestions, bySubject, activeSession });
+    res.json({
+      totalQuestions,
+      bySubject,
+      personalizedCount,
+      activeSession,
+    });
   });
 
   app.post("/api/quiz-sessions", requireUser, (req, res) => {
     if (!isStudent(req)) fail(403, "Hanya murid yang mengerjakan quiz.");
-    const rawSubject =
-      typeof req.body?.subject === "string" ? req.body.subject.trim() : "";
-    const subjectFilter = VALID_SUBJECTS.includes(rawSubject) ? rawSubject : "";
-    const rows = subjectFilter
-      ? db
-          .prepare("SELECT id, subject, payload FROM question_bank WHERE subject=?")
-          .all(subjectFilter)
-      : db.prepare("SELECT id, subject, payload FROM question_bank").all();
-    if (rows.length < 10)
-      fail(
-        409,
-        "Bank soal belum cukup untuk memulai sesi.",
-        "BANK_INSUFFICIENT",
-      );
-    for (let i = rows.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [rows[i], rows[j]] = [rows[j], rows[i]];
+    const requestedDay = Number(req.body?.day);
+    const day =
+      Number.isInteger(requestedDay) && requestedDay >= 2 && requestedDay <= 6
+        ? requestedDay
+        : null;
+    const personalized = req.body?.personalized === true;
+    const enrollmentForLock = activeEnrollment(db, req.user.id);
+    const currentHariValue = enrollmentForLock
+      ? currentHari(enrollmentForLock, wibDay(now()))
+      : null;
+    const lockDay =
+      day ??
+      (personalized &&
+      currentHariValue !== null &&
+      currentHariValue >= 2 &&
+      currentHariValue <= 6
+        ? currentHariValue
+        : null);
+    if (personalized && !lockDay)
+      fail(400, "Hari Kurikulum 4 tidak valid.", "DAY_REQUIRED");
+    if (lockDay) {
+      if (!enrollmentForLock)
+        fail(403, "Kamu belum terdaftar di cycle belajar.", "NOT_ENROLLED");
+      const unlock = isDayUnlocked(db, {
+        userId: req.user.id,
+        cycleId: enrollmentForLock.cycle_id,
+        enrollment: enrollmentForLock,
+        day: lockDay,
+        nowMs: now(),
+      });
+      if (!unlock.unlocked)
+        fail(403, "Hari ini belum terbuka.", "LOCKED");
+      const rawSubject =
+        typeof req.body?.subject === "string" ? req.body.subject.trim() : "";
+      const candidate = personalized
+        ? "additional"
+        : VALID_SUBJECTS.includes(rawSubject) && rawSubject !== "reading"
+          ? rawSubject
+          : null;
+      if (candidate) {
+        const done = new Set(
+          db
+            .prepare(
+              "SELECT node FROM blueprint_node_progress WHERE user_id=? AND cycle_id=? AND day=?",
+            )
+            .all(req.user.id, enrollmentForLock.cycle_id, lockDay)
+            .map((row) => row.node),
+        );
+        if (curriculumStatus(done, candidate) === "locked")
+          fail(
+            403,
+            "Selesaikan kurikulum sebelumnya terlebih dahulu.",
+            "NODE_LOCKED",
+          );
+      }
+    }
+    let subjectFilter = "";
+    let rows;
+    if (personalized) {
+      const enrollment = activeEnrollment(db, req.user.id);
+      if (!enrollment)
+        fail(403, "Kamu belum terdaftar di cycle belajar.", "NOT_ENROLLED");
+      rows = db
+        .prepare(
+          "SELECT q.id, q.subject, q.payload FROM personalized_items p JOIN question_bank q ON q.id=p.question_id WHERE p.user_id=? AND p.cycle_id=? ORDER BY p.position, p.created_at, p.id",
+        )
+        .all(req.user.id, enrollment.cycle_id);
+      if (!rows.length)
+        fail(
+          409,
+          "Belum ada soal personalized untukmu. Hubungi guru.",
+          "PERSONALIZED_EMPTY",
+        );
+    } else {
+      const rawSubject =
+        typeof req.body?.subject === "string" ? req.body.subject.trim() : "";
+      subjectFilter = VALID_SUBJECTS.includes(rawSubject) ? rawSubject : "";
+      rows = subjectFilter
+        ? db
+            .prepare(
+              "SELECT id, subject, payload FROM question_bank WHERE subject=?",
+            )
+            .all(subjectFilter)
+        : db.prepare("SELECT id, subject, payload FROM question_bank").all();
+      if (rows.length < 10)
+        fail(
+          409,
+          "Bank soal belum cukup untuk memulai sesi.",
+          "BANK_INSUFFICIENT",
+        );
+      for (let i = rows.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [rows[i], rows[j]] = [rows[j], rows[i]];
+      }
     }
     const max = Math.min(20, rows.length);
     const requestedCount = Number(req.body?.count);
-    const total =
-      Number.isInteger(requestedCount) && requestedCount >= 10
+    const total = personalized
+      ? max
+      : Number.isInteger(requestedCount) && requestedCount >= 10
         ? Math.min(max, requestedCount)
         : 10 + Math.floor(Math.random() * (max - 10 + 1));
     const questions = rows.slice(0, total).map((row) => ({
-        ...JSON.parse(row.payload),
-        id: row.id,
-        subject: row.subject,
-      })),
-      id = newId();
+      ...JSON.parse(row.payload),
+      id: row.id,
+      subject: row.subject,
+    }));
+    const id = newId();
     const state = {
-      subject: subjectFilter || "all",
+      subject: personalized ? "personalized" : subjectFilter || "all",
+      ...(day ? { day } : {}),
       queue: questions.map((_, i) => i),
       cursor: 0,
       solved: [],
@@ -188,7 +328,8 @@ export function installQuizSession({ app, db, now, requireUser }) {
           [wrongs[i], wrongs[j]] = [wrongs[j], wrongs[i]];
         }
         const removeCount = Math.min(2, Math.max(1, wrongs.length - 1));
-        const eliminated = wrongs.length >= 2 ? wrongs.slice(0, removeCount) : [];
+        const eliminated =
+          wrongs.length >= 2 ? wrongs.slice(0, removeCount) : [];
         s.eliminatedStep = s.cursor;
         s.eliminatedOptions = eliminated;
         out.eliminatedOptions = eliminated;
@@ -284,6 +425,7 @@ export function installQuizSession({ app, db, now, requireUser }) {
         done ? "completed" : "active",
         a.id,
       );
+      if (done) markBlueprintProgress(db, req.user.id, s.subject, now(), s.day);
       const response = {
         correct,
         correctAnswer: answerLabel(q),

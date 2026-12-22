@@ -1,10 +1,12 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api";
-import { Icon, Spinner, ErrorBox } from "../components/UI";
+import { Icon, Spinner, ErrorBox, Mascot } from "../components/UI";
 import EmptyState from "../components/EmptyState";
-import { formatDate } from "../format";
+import { formatDate, formatDateTime } from "../format";
 import "../program.css";
 import "../padepokan.css";
+import "../osee.css";
+import { SafeAudio, SafeVideo } from "../components/SafeMedia";
 
 const FALLBACK_TITLES = {
   0: "Pre-Test",
@@ -128,14 +130,7 @@ function weakLabel(item) {
 }
 
 function formatWhen(value) {
-  if (!value) return "";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return formatDate(value);
-  const time = date.toLocaleTimeString("id-ID", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-  return `${formatDate(value)} · ${time}`;
+  return formatDateTime(value);
 }
 
 function formatDelta(value) {
@@ -716,18 +711,7 @@ function VideoPart({ video }) {
           <span>{video.title || "Materi video"}</span>
         </div>
       </div>
-      {url ? (
-        <a
-          className="pd-btn-outline pd-btn-sm pd-btn-fit"
-          href={url}
-          target="_blank"
-          rel="noreferrer"
-        >
-          Tonton video <Icon name="arrow" size={13} />
-        </a>
-      ) : (
-        <p className="pd-muted">Tautan video belum tersedia.</p>
-      )}
+      <SafeVideo src={url} title={video.title} />
     </div>
   );
 }
@@ -783,18 +767,11 @@ function AudioPart({ audio }) {
           <span>{audio.title || "Materi listening"}</span>
         </div>
       </div>
-      {audio.audioUrl ? (
-        <audio
-          className="pd-audio"
-          controls
-          src={audio.audioUrl}
-          preload="none"
-        >
-          Browser tidak mendukung pemutar audio.
-        </audio>
-      ) : (
-        <p className="pd-muted">Audio belum tersedia.</p>
-      )}
+      <SafeAudio
+        src={audio.audioUrl}
+        title={audio.title}
+        className="pd-audio"
+      />
       {audio.transcript && audio.transcriptToggle !== false && (
         <>
           <button
@@ -814,23 +791,225 @@ function AudioPart({ audio }) {
 function QuizRow({ hari, node }) {
   const quiz = node.parts?.quiz;
   if (!quiz) return null;
-  const label = node.title || quiz.subject || "Harian";
+  const label = node.displayTitle || node.title || quiz.subject || "Harian";
+  const locked = node.status === "locked";
+  const subject = quiz.subject || "all";
+  const href = `#/quiz-session/${subject}/${hari}`;
   return (
-    <div className="pd-row pd-quiz-row">
+    <div className={`pd-row pd-quiz-row ${locked ? "is-locked" : ""}`}>
       <div className="pd-row-main">
         <strong className="pd-row-title">
           Kuis {label} Hari {hari}
         </strong>
         <span className="pd-row-meta">
           {quiz.questionCount ?? 0} soal · Mini-quiz
+          {locked ? " · selesaikan kurikulum sebelumnya" : ""}
         </span>
       </div>
       <div className="pd-row-action">
-        <a className="pd-btn-orange pd-btn-sm" href={quizHref(quiz.href)}>
-          Mulai Kuis
-        </a>
+        {locked ? (
+          <span className="pd-chip muted">
+            <Icon name="lock" size={11} /> Terkunci
+          </span>
+        ) : quiz.canStart === false ? (
+          <span className="pd-chip muted">Bank belum cukup</span>
+        ) : (
+          <a className="pd-btn-orange pd-btn-sm" href={href}>
+            Mulai Kuis
+          </a>
+        )}
       </div>
     </div>
+  );
+}
+
+function PersonalizedPart({ items, hari }) {
+  const list = Array.isArray(items) ? items : [];
+  return (
+    <div className="pd-part pd-personalized">
+      <div className="pd-part-head">
+        <span className="pd-part-icon" aria-hidden="true">
+          <Icon name="target" size={15} />
+        </span>
+        <div className="pd-part-title">
+          <span className="pd-part-type">Kurikulum 4</span>
+          <span className="pd-part-dot" aria-hidden="true">
+            ·
+          </span>
+          <span>Soal personalized untukmu</span>
+        </div>
+      </div>
+      {list.length === 0 ? (
+        <p className="pd-muted">
+          Guru belum menambahkan soal personalized untukmu.
+        </p>
+      ) : (
+        <>
+          <ol className="pd-personalized-list">
+            {list.map((item, index) => (
+              <li key={item.id ?? item.questionId ?? index}>
+                <span className="pd-personalized-num">{index + 1}</span>
+                <div>
+                  <strong>{item.prompt || "Soal latihan"}</strong>
+                  <span className="pd-muted">
+                    {item.subject ? `${item.subject} · ` : ""}
+                    {Array.isArray(item.options)
+                      ? `${item.options.length} pilihan`
+                      : "Soal"}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <a
+            className="pd-btn-orange pd-btn-sm"
+            href={`#/quiz-session/personalized/${hari}`}
+          >
+            Kerjakan Kurikulum 4 <Icon name="arrow" size={13} />
+          </a>
+        </>
+      )}
+    </div>
+  );
+}
+
+function DailyProgressCard({ daily, loading }) {
+  if (!daily)
+    return (
+      <section className="osee-daily">
+        <div className="osee-daily-head">
+          <h2>Daily Learning Progress</h2>
+          <span className="osee-daily-badge">Target 180 menit</span>
+        </div>
+        <p className="pd-muted">
+          {loading ? "Menghitung progres hari ini…" : "Progres belum tersedia."}
+        </p>
+      </section>
+    );
+  const percent = Math.min(
+    100,
+    Math.round((daily.minutes / daily.targetMinutes) * 100),
+  );
+  const statusText = {
+    completed: "Completed",
+    in_progress: "In Progress",
+    locked: "Locked",
+  };
+  return (
+    <section className="osee-daily" aria-label="Daily Learning Progress">
+      <div className="osee-daily-head">
+        <div>
+          <span className="eyebrow">DAILY LEARNING PROGRESS</span>
+          <h2>Target harian 180 menit</h2>
+        </div>
+        <span className={`osee-daily-badge ${daily.complete ? "ok" : ""}`}>
+          {daily.minutes} / {daily.targetMinutes} menit
+        </span>
+      </div>
+      <div
+        className="osee-daily-bar"
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={daily.targetMinutes}
+        aria-valuenow={daily.minutes}
+        aria-label="Progres belajar harian"
+      >
+        <span style={{ width: `${percent}%` }} />
+      </div>
+      <div className="osee-daily-grid">
+        {daily.curricula.map((item) => (
+          <div
+            key={item.key}
+            className={`osee-curriculum ${item.status}`}
+          >
+            <span className="osee-curriculum-num">C{item.curriculum}</span>
+            <div className="osee-curriculum-main">
+              <strong>{item.label || item.key}</strong>
+              <span>
+                {item.minutes} menit · {statusText[item.status] || item.status}
+              </span>
+            </div>
+            <span className={`pd-chip ${item.completed ? "ok" : item.status === "locked" ? "muted" : "warn"}`}>
+              {item.completed ? (
+                <>
+                  <Icon name="check" size={11} /> Completed
+                </>
+              ) : item.status === "locked" ? (
+                <>
+                  <Icon name="lock" size={11} /> Locked
+                </>
+              ) : (
+                "In Progress"
+              )}
+            </span>
+          </div>
+        ))}
+        <div
+          className={`osee-curriculum game ${daily.gameCompleted ? "completed" : "optional"}`}
+        >
+          <span className="osee-curriculum-num">G</span>
+          <div className="osee-curriculum-main">
+            <strong>Game · Roblox</strong>
+            <span>
+              +{daily.gameTargetMinutes} menit opsional ·{" "}
+              {daily.gameCompleted
+                ? "sudah dimainkan"
+                : "tidak menghambat target"}
+            </span>
+          </div>
+          <span className={`pd-chip ${daily.gameCompleted ? "ok" : "muted"}`}>
+            {daily.gameCompleted ? "Completed" : "Opsional"}
+          </span>
+        </div>
+      </div>
+      <p className="osee-daily-note">
+        Target wajib: menyelesaikan 4 kurikulum × 45 menit = 180 menit. Game
+        bersifat opsional.
+        {typeof daily.trackedMinutes === "number"
+          ? ` Waktu belajar aktif tercatat: ${daily.trackedMinutes} menit.`
+          : ""}
+      </p>
+    </section>
+  );
+}
+
+function FeedbackBox({ feedback }) {
+  const fields = [
+    ["motivation", "Motivasi belajar"],
+    ["appreciation", "Apresiasi"],
+    ["note", "Catatan guru"],
+    ["evaluation", "Evaluasi kekurangan"],
+    ["recommendation", "Rekomendasi peningkatan"],
+  ].filter(([key]) => feedback?.[key]);
+  return (
+    <section className="osee-feedback" aria-label="Pesan kura-kura OSEE">
+      <div className="osee-feedback-mascot" aria-hidden="true">
+        <Mascot
+          size={104}
+          variant="catat"
+          speech="Semangat belajarnya, ya!"
+        />
+      </div>
+      <div className="osee-feedback-body">
+        <span className="eyebrow">TURTLE MOTIVATION &amp; TEACHER FEEDBACK</span>
+        <h2>Pesan untukmu</h2>
+        {fields.length ? (
+          <div className="osee-feedback-grid">
+            {fields.map(([key, label]) => (
+              <div key={key} className="osee-feedback-item">
+                <span>{label}</span>
+                <p>{feedback[key]}</p>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="pd-muted">
+            Belum ada catatan guru. Kura-kura OSEE tetap menemani: pelan-pelan
+            juga sampai, satu langkah kecil hari ini tetap berarti!
+          </p>
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -994,6 +1173,7 @@ function MaterialNode({ hari, node, completed, onChanged }) {
   }
 
   const status = completed ? "completed" : node.status || "available";
+  const locked = status === "locked";
   const chipClass = completed
     ? "ok"
     : status === "in_progress"
@@ -1002,46 +1182,64 @@ function MaterialNode({ hari, node, completed, onChanged }) {
         ? "muted"
         : "warn";
   const hasParts = Boolean(
-    parts.video || parts.reading || parts.audio || parts.materials,
+    parts.video ||
+      parts.reading ||
+      parts.audio ||
+      parts.materials ||
+      parts.personalized?.length,
   );
+  const title = node.displayTitle || node.title || node.key;
 
   return (
-    <article className={`pd-material ${completed ? "completed" : ""}`}>
+    <article
+      className={`pd-material ${completed ? "completed" : ""} ${locked ? "is-locked" : ""}`}
+    >
       <div className="pd-row pd-material-top">
         <span className="pd-icon-tile" aria-hidden="true">
-          <Icon name={NODE_ICONS[node.key] || "book"} size={19} />
+          <Icon name={locked ? "lock" : NODE_ICONS[node.key] || "book"} size={19} />
         </span>
         <div className="pd-row-main">
-          <h3 className="pd-row-title">{node.title || node.key}</h3>
+          <h3 className="pd-row-title">{title}</h3>
           <span className="pd-row-meta">
             <Icon name="target" size={12} /> {node.durationMin ?? 45} menit
+            {node.optional ? " · opsional" : ""}
           </span>
         </div>
         <span className={`pd-chip ${chipClass}`}>
           {completed && <Icon name="check" size={11} />}
-          {completed ? "Selesai" : nodeStatusLabel(status)}
+          {completed ? "Completed" : locked ? "Locked" : status === "in_progress" ? "In Progress" : nodeStatusLabel(status)}
         </span>
       </div>
-      {hasParts && (
+      {locked ? (
+        <p className="pd-locked-note">
+          <Icon name="lock" size={14} /> Selesaikan kurikulum sebelumnya
+          terlebih dahulu. Status tersimpan otomatis di akunmu.
+        </p>
+      ) : hasParts ? (
         <div className="pd-material-parts">
           {parts.reading && <ReadingPart reading={parts.reading} />}
           {parts.video && <VideoPart video={parts.video} />}
           {parts.audio && <AudioPart audio={parts.audio} />}
+          {Array.isArray(parts.personalized) && (
+            <PersonalizedPart items={parts.personalized} hari={hari} />
+          )}
           {parts.materials && <MaterialsPart materials={parts.materials} />}
         </div>
+      ) : null}
+      {!locked && (
+        <div className="pd-material-foot">
+          <button
+            type="button"
+            className="pd-btn-outline pd-btn-sm"
+            onClick={complete}
+            disabled={completed || busy}
+          >
+            <Icon name="check" size={14} />
+            {completed ? "Sudah selesai" : busy ? "Menyimpan…" : "Tandai selesai"}
+          </button>
+          {error && <p className="pd-msg err">{error.message}</p>}
+        </div>
       )}
-      <div className="pd-material-foot">
-        <button
-          type="button"
-          className="pd-btn-outline pd-btn-sm"
-          onClick={complete}
-          disabled={completed || busy}
-        >
-          <Icon name="check" size={14} />
-          {completed ? "Sudah selesai" : busy ? "Menyimpan…" : "Tandai selesai"}
-        </button>
-        {error && <p className="pd-msg err">{error.message}</p>}
-      </div>
     </article>
   );
 }
@@ -1108,13 +1306,13 @@ function IntermediateDay({
 
   const nodes = Array.isArray(entry.data?.nodes) ? entry.data.nodes : [];
   const dayProgress = progress?.[String(hari)] || {};
-  const completedCount = nodes.filter(
+  const materialNodes = nodes.filter((node) => node.key !== "roblox");
+  const completedCount = materialNodes.filter(
     (node) => node.completed || dayProgress[node.key],
   ).length;
-  const percent = nodes.length
-    ? Math.round((completedCount / nodes.length) * 100)
+  const percent = materialNodes.length
+    ? Math.round((completedCount / materialNodes.length) * 100)
     : 0;
-  const materialNodes = nodes.filter((node) => node.key !== "roblox");
   const robloxNode = nodes.find((node) => node.key === "roblox");
   const quizNodes = materialNodes.filter((node) => node.parts?.quiz);
   const mentorSessions = (sessions || []).filter(
@@ -1193,8 +1391,8 @@ function IntermediateDay({
           <div className="pd-row-main">
             <strong className="pd-row-title">Status Hari {hari}</strong>
             <span className="pd-row-meta">
-              {completedCount}/{nodes.length} materi selesai ·{" "}
-              {entry.data?.durationMin ?? 45} menit
+              {completedCount}/{materialNodes.length} kurikulum selesai ·{" "}
+              {entry.data?.durationMin ?? 45} menit per kurikulum
             </span>
             <div
               className="pd-progress"
@@ -1228,6 +1426,9 @@ export default function Padepokan() {
   const [diagnostic, setDiagnostic] = useState(null);
   const [sessions, setSessions] = useState([]);
   const [progress, setProgress] = useState({});
+  const [daily, setDaily] = useState(null);
+  const [dailyLoading, setDailyLoading] = useState(false);
+  const [feedback, setFeedback] = useState(null);
   const [error, setError] = useState(null);
   const [dayCache, setDayCache] = useState({});
   const [comparison, setComparison] = useState({
@@ -1284,17 +1485,22 @@ export default function Padepokan() {
         setPhase("disabled");
         return;
       }
-      const [daysRes, diagRes, sessRes, progRes] = await Promise.all([
-        api("/blueprint/days"),
-        api("/blueprint/diagnostic").catch(() => null),
-        api("/blueprint/sessions").catch(() => null),
-        api("/blueprint/progress").catch(() => null),
-      ]);
+      const [daysRes, diagRes, sessRes, progRes, dailyRes, fbRes] =
+        await Promise.all([
+          api("/blueprint/days"),
+          api("/blueprint/diagnostic").catch(() => null),
+          api("/blueprint/sessions").catch(() => null),
+          api("/blueprint/progress").catch(() => null),
+          api("/daily-progress").catch(() => null),
+          api("/feedback/me").catch(() => null),
+        ]);
       const dayList = Array.isArray(daysRes?.days) ? daysRes.days : [];
       setDays(dayList);
       setDiagnostic(diagRes);
       setSessions(Array.isArray(sessRes?.sessions) ? sessRes.sessions : []);
       setProgress(progRes?.days || {});
+      setDaily(dailyRes);
+      setFeedback(fbRes?.feedback ?? null);
       setSelectedHari(bp.currentHari ?? daysRes?.currentHari ?? 0);
       setDayCache({});
       setComparison({ status: "idle", data: null, error: null });
@@ -1347,6 +1553,12 @@ export default function Padepokan() {
       } catch {
         // Progres akan disegarkan lagi saat hari dibuka ulang.
       }
+      try {
+        const dailyRes = await api(`/daily-progress?hari=${hari}`);
+        setDaily(dailyRes);
+      } catch {
+        // Progres harian akan disegarkan lagi saat hari dibuka ulang.
+      }
     },
     [fetchNodes],
   );
@@ -1355,11 +1567,80 @@ export default function Padepokan() {
     load();
   }, [load]);
 
+  const lastActivityRef = useRef(Date.now());
+  useEffect(() => {
+    const bump = () => {
+      lastActivityRef.current = Date.now();
+    };
+    const events = ["pointerdown", "keydown", "touchstart", "scroll"];
+    events.forEach((name) =>
+      window.addEventListener(name, bump, { passive: true }),
+    );
+    return () => {
+      events.forEach((name) => window.removeEventListener(name, bump));
+    };
+  }, []);
+
+  useEffect(() => {
+    if (phase !== "ready" || !blueprint?.enabled) return;
+    if (selectedHari < 2 || selectedHari > 6) return;
+    const entry = dayCache[selectedHari];
+    if (!entry || entry.status !== "ready") return;
+    const nodes = Array.isArray(entry.data?.nodes) ? entry.data.nodes : [];
+    const activeNode =
+      nodes.find(
+        (node) => node.key !== "roblox" && !node.completed && !node.locked,
+      ) || nodes.find((node) => node.key !== "roblox" && !node.locked);
+    if (!activeNode) return;
+    let cancelled = false;
+    const tick = async () => {
+      if (cancelled) return;
+      if (document.visibilityState !== "visible") return;
+      if (Date.now() - lastActivityRef.current > 120000) return;
+      try {
+        await api("/study-time", {
+          method: "POST",
+          body: {
+            day: selectedHari,
+            node: activeNode.key,
+            seconds: 15,
+          },
+        });
+        const dailyRes = await api(`/daily-progress?hari=${selectedHari}`);
+        if (!cancelled) setDaily(dailyRes);
+      } catch {
+        // Aktivitas berikutnya akan mencoba lagi.
+      }
+    };
+    const timer = setInterval(tick, 15000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [phase, blueprint?.enabled, selectedHari, dayCache]);
+
   useEffect(() => {
     if (phase !== "ready" || !blueprint?.enabled) return;
     if (selectedHari < 2 || selectedHari > 6) return;
     fetchNodes(selectedHari);
   }, [selectedHari, phase, blueprint?.enabled, fetchNodes]);
+
+  useEffect(() => {
+    if (phase !== "ready" || !blueprint?.enabled) return;
+    let active = true;
+    setDailyLoading(true);
+    api(`/daily-progress?hari=${selectedHari}`)
+      .then((result) => {
+        if (active) setDaily(result);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setDailyLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [selectedHari, phase, blueprint?.enabled]);
 
   useEffect(() => {
     if (phase !== "ready" || !blueprint?.enabled) return;
@@ -1481,7 +1762,7 @@ export default function Padepokan() {
       : 1;
 
   return (
-    <div className="pd">
+    <div className="pd pd-modern">
       <header className="pd-head">
         <div className="pd-head-copy">
           <h1>
@@ -1519,6 +1800,9 @@ export default function Padepokan() {
           Masuk Kelas Live <Icon name="arrow" size={15} />
         </button>
       </header>
+
+      <DailyProgressCard daily={daily} loading={dailyLoading} />
+      <FeedbackBox feedback={feedback} />
 
       <nav className="pd-days" aria-label="Pilih hari Padepokan">
         {dayItems.map((day) => {

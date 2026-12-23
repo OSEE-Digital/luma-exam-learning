@@ -10,6 +10,7 @@
     "dev": "node scripts/dev.mjs",
     "build": "vite build",
     "start": "node server/index.js",
+    "deploy": "bash scripts/deploy.sh",
     "test": "node --test --test-concurrency=1 tests/*.test.js",
     "test:e2e": "playwright test",
     "validate:content": "node scripts/validate-content.mjs",

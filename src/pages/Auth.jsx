@@ -396,12 +396,11 @@ export default function Auth({ onAuthenticated }) {
                 </button>
               </p>
             ) : (
-              role === "guru" && (
-                <p className="au-guru-note">
-                  Akun Guru langsung membuka dashboard guru. Akun Admin tetap
-                  dibuat oleh Admin.
-                </p>
-              )
+              <p className={`au-guru-note au-role-note is-${role}`}>
+                {role === "guru"
+                  ? "Akun Guru langsung membuka dashboard guru. Akun Admin tetap dibuat oleh Admin."
+                  : "Akun Murid membuka roadmap 7 hari, Padepokan, dan latihan singkat."}
+              </p>
             )}
           </section>
         </main>
